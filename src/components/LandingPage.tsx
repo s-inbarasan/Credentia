@@ -168,67 +168,98 @@ export function LandingPage({ onLogin, onGuest }: LandingPageProps) {
       </AnimatePresence>
 
       <main>
-        {/* Section 1: HERO (Preserving core animations/background) */}
-        <section id="home" className="relative h-screen flex flex-col items-center justify-center pt-24 pb-12 px-6 text-center overflow-hidden">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-            className="z-10 max-w-4xl"
-          >
-            <div className="mb-2 scale-110">
-              <Logo size="lg" glow />
-            </div>
-            
-            <motion.h1 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-              className="text-5xl md:text-7xl font-black uppercase tracking-tighter mb-4 text-glow"
-            >
-              Credentia
-            </motion.h1>
-            
-            <motion.p 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
-              className="text-cyber-blue text-xs md:text-sm font-bold tracking-[0.25em] mb-10 uppercase opacity-80"
-            >
-              Advanced Protection for Your Digital Life
-            </motion.p>
+        {/* Section 1: HERO */}
+        <section
+          id="home"
+          className="relative isolate min-h-[100svh] overflow-hidden px-6 pb-20 pt-28 md:px-12 md:pt-32"
+        >
+          <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
+            <div className="absolute left-[8%] top-[18%] h-72 w-72 rounded-full bg-cyber-blue/10 blur-[120px]" />
+            <div className="absolute bottom-[8%] right-[10%] h-80 w-80 rounded-full bg-cyber-blue/10 blur-[140px]" />
+          </div>
 
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }}
+          <div className="mx-auto grid min-h-[calc(100svh-11rem)] w-full max-w-7xl items-center gap-10 lg:grid-cols-[1.02fr_0.98fr] lg:gap-6">
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5 }}
-              className="flex flex-col sm:flex-row items-center justify-center gap-4"
+              transition={{ duration: 0.75, ease: "easeOut" }}
+              className="relative z-10 flex flex-col items-center text-center lg:items-start lg:text-left"
             >
-              <button 
-                onClick={onLogin}
-                className="w-full sm:w-auto px-10 py-3.5 bg-cyber-blue text-black font-black uppercase tracking-widest rounded-xl hover:bg-cyber-blue/80 hover:scale-105 transition-all shadow-[0_0_30px_rgba(0,242,255,0.3)] hover:shadow-[0_0_40px_rgba(0,242,255,0.5)]"
+              <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-cyber-blue/20 bg-cyber-blue/[0.06] px-4 py-2 text-[10px] font-bold uppercase tracking-[0.22em] text-cyber-blue/90">
+                <span className="h-1.5 w-1.5 rounded-full bg-cyber-blue shadow-[0_0_10px_rgba(0,242,255,0.9)]" />
+                Digital security, made practical
+              </div>
+
+              <motion.h1
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.12, duration: 0.7 }}
+                className="text-5xl font-black uppercase leading-[0.95] tracking-[-0.065em] text-white sm:text-6xl md:text-7xl xl:text-[5.6rem]"
               >
-                LOG IN / SIGN UP
-              </button>
-              <button 
-                onClick={onGuest}
-                className="w-full sm:w-auto px-10 py-3.5 bg-white/5 border border-white/10 text-white font-bold uppercase tracking-widest rounded-xl hover:bg-white/10 hover:border-white/20 transition-all backdrop-blur-sm"
+                Credentia<span className="text-cyber-blue">.</span>
+              </motion.h1>
+
+              <motion.p
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.22, duration: 0.7 }}
+                className="mt-6 max-w-xl text-sm leading-7 text-white/65 sm:text-base md:text-lg"
               >
-                Enter as Guest
-              </button>
+                Learn to recognise digital risks, understand the tools, and build safer habits for everyday life online.
+              </motion.p>
+
+              <motion.div
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.32, duration: 0.7 }}
+                className="mt-9 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row lg:justify-start"
+              >
+                <button
+                  onClick={onLogin}
+                  className="w-full rounded-xl bg-cyber-blue px-8 py-4 text-xs font-black uppercase tracking-[0.16em] text-black shadow-[0_0_30px_rgba(0,242,255,0.22)] transition-all hover:-translate-y-0.5 hover:bg-cyber-blue/90 hover:shadow-[0_0_42px_rgba(0,242,255,0.34)] sm:w-auto"
+                >
+                  Log in / Sign up
+                </button>
+                <button
+                  onClick={onGuest}
+                  className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-8 py-4 text-xs font-bold uppercase tracking-[0.16em] text-white transition-all hover:border-white/30 hover:bg-white/[0.08] sm:w-auto"
+                >
+                  Enter as guest
+                </button>
+              </motion.div>
+
+              <motion.button
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.85, duration: 0.7 }}
+                onClick={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })}
+                className="mt-12 inline-flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.24em] text-white/40 transition-colors hover:text-cyber-blue"
+              >
+                Explore the platform
+                <ChevronDown className="h-4 w-4" />
+              </motion.button>
             </motion.div>
 
-            <motion.div 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 1, duration: 1 }}
-              className="mt-12 flex flex-col items-center gap-2 animate-bounce opacity-40 hover:opacity-100 transition-opacity cursor-pointer"
-              onClick={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94, x: 18 }}
+              animate={{ opacity: 1, scale: 1, x: 0 }}
+              transition={{ duration: 1, delay: 0.12, ease: "easeOut" }}
+              className="relative mx-auto flex w-full max-w-[620px] items-center justify-center lg:justify-end"
             >
-              <span className="text-[10px] uppercase tracking-widest font-bold mb-1">Explore</span>
-              <ChevronDown className="w-5 h-5" />
+              <div className="pointer-events-none absolute inset-[12%] rounded-full bg-cyber-blue/[0.08] blur-[90px]" aria-hidden="true" />
+              <motion.img
+                src="https://i.ibb.co/3Y8tPyym/IMG-20260327-095240.png"
+                alt="Credentia visual identity"
+                loading="eager"
+                decoding="async"
+                fetchPriority="high"
+                draggable={false}
+                animate={{ y: [0, -10, 0] }}
+                transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+                className="relative z-10 block h-auto max-h-[48svh] w-full max-w-[min(78vw,560px)] object-contain drop-shadow-[0_18px_55px_rgba(0,242,255,0.16)] sm:max-h-[58svh] lg:max-h-[68svh]"
+              />
             </motion.div>
-          </motion.div>
+          </div>
         </section>
 
         {/* Section 2: FEATURES */}

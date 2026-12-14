@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://i.ibb.co/vxtyKFgM/credentia.png" width="112" alt="Credentia logo" />
+<img src="./public/assets/logo.webp" width="112" alt="Credentia logo" />
 
 # Credentia
 

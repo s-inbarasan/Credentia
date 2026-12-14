@@ -248,8 +248,8 @@ export function LandingPage({ onLogin, onGuest }: LandingPageProps) {
             >
               <div className="pointer-events-none absolute inset-[12%] rounded-full bg-cyber-blue/[0.08] blur-[90px]" aria-hidden="true" />
               <motion.img
-                src="https://i.ibb.co/3Y8tPyym/IMG-20260327-095240.png"
-                alt="Credentia visual identity"
+                src="/assets/logo.webp"
+                alt="Credentia app icon"
                 loading="eager"
                 decoding="async"
                 fetchPriority="high"

@@ -10,10 +10,6 @@
 
 </div>
 
-<p align="center">
-  <img src="https://s.wordpress.com/mshots/v1/https%3A%2F%2Fcredentia-hq.vercel.app%2F?vpw=1440&vph=900&screen_height=3600&w=1440&format=png" alt="Tall desktop capture of the fully rendered Credentia homepage" width="100%" />
-</p>
-
 ---
 
 ## What is Credentia?

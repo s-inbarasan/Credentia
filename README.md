@@ -6,7 +6,7 @@
 
 **Learn to recognise digital risks. Understand the tools. Build safer habits.**
 
-[Live application](https://credentia-hq.vercel.app) · [Repository](https://github.com/s-inbarasan/Credentia)
+[Live application](https://credentia-hq.vercel.app) · [Repository](https://github.com/s-inbarasan/Credentia) · [Portfolio](https://cook-inbarasan.vercel.app/)
 
 </div>
 
@@ -161,6 +161,8 @@ See [LICENSE.md](./LICENSE.md) for the repository's licensing terms.
 
 <div align="center">
 
-Built by **Inbarasan** · [Portfolio](https://inbarasan-portfolio.vercel.app)
+Built by **Inbarasan** · [Portfolio](https://cook-inbarasan.vercel.app/)
+
+<a href="https://buymeacoffee.com/inbarasan"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="48" /></a>
 
 </div>

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/s-inbarasan/Credentia/main/public/assets/logo.webp" width="112" alt="Credentia logo" />
+<img src="https://i.ibb.co/vxtyKFgM/credentia.png" width="112" alt="Credentia logo" />
 
 # Credentia
 
@@ -11,7 +11,7 @@
 </div>
 
 <p align="center">
-  <img src="https://image.thum.io/get/width/1280/crop/760/https://credentia-hq.vercel.app/" alt="Screenshot of the Credentia live application" width="100%" />
+  <img src="https://s.wordpress.com/mshots/v1/https%3A%2F%2Fcredentia-hq.vercel.app%2F?vpw=1440&vph=900&screen_height=3600&w=1440&format=png" alt="Tall desktop capture of the fully rendered Credentia homepage" width="100%" />
 </p>
 
 ---

@@ -45,7 +45,7 @@ export function Logo({ className, size = 'md', glow = false, variant = 'main' }:
   };
 
   const images = {
-    main: "https://i.ibb.co/3Y8tPyym/IMG-20260327-095240.png"
+    main: "/assets/logo.webp"
   };
 
   // Simple fade-in sequence

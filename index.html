@@ -3,34 +3,86 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/webp" href="/assets/logo.webp" />
-    
-    <!-- Google Site Verification - Required for Branding Verification -->
+    <meta name="theme-color" content="#0A0A0A" />
+    <meta name="application-name" content="Credentia" />
+    <meta name="robots" content="index, follow" />
+
+    <!-- Brand Icons & PWA Manifest -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="canonical" href="https://credentia-hq.vercel.app/" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Prevent theme flash before React hydrates (external file for strict CSP script-src 'self') -->
+    <script src="/theme-init.js"></script>
+
+    <!-- Google Site Verification -->
     <meta name="google-site-verification" content="TxaiBz6k42UY-6eGZ6PWvAFwl_AzsrABU8NqKqThSTM" />
     <meta name="google-site-verification" content="googlec427429792a951e4" />
-    
+
     <!-- Primary Meta Tags -->
-    <title>Credentia | Cybersecurity</title>
-    <meta name="title" content="Credentia | Cybersecurity" />
-    <meta name="description" content="Learn to stay safe online with our interactive cybersecurity hub." />
+    <title>Credentia — Free Browser-First Security, Developer &amp; File Tools</title>
+    <meta name="title" content="Credentia — Free Browser-First Security, Developer &amp; File Tools" />
+    <meta
+      name="description"
+      content="46 practical file, media, text, developer, and security utilities. 44 run strictly inside your browser with no accounts, no uploads, and zero retention."
+    />
 
-    <!-- Open Graph / Facebook -->
+    <!-- Open Graph / Social -->
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Credentia" />
     <meta property="og:url" content="https://credentia-hq.vercel.app/" />
-    <meta property="og:title" content="Credentia | Cybersecurity" />
-    <meta property="og:description" content="Learn to stay safe online with our interactive cybersecurity hub." />
-    <meta property="og:image" content="https://credentia-hq.vercel.app/assets/logo.webp" />
+    <meta property="og:title" content="Credentia — Free Browser-First Security, Developer &amp; File Tools" />
+    <meta
+      property="og:description"
+      content="46 file, media, text, developer, and security utilities running privately in your browser or via 2 stateless live-check proxies."
+    />
+    <meta property="og:image" content="https://credentia-hq.vercel.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Credentia — Private Security, Developer & File Workbench" />
 
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content="https://credentia-hq.vercel.app/" />
-    <meta property="twitter:title" content="Credentia | Cybersecurity" />
-    <meta property="twitter:description" content="Learn to stay safe online with our interactive cybersecurity hub." />
-    <meta property="twitter:image" content="https://i.ibb.co/vxtyKFgM/credentia.png" />
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://credentia-hq.vercel.app/" />
+    <meta name="twitter:title" content="Credentia — Free Browser-First Security, Developer &amp; File Tools" />
+    <meta
+      name="twitter:description"
+      content="46 file, media, text, developer, and security utilities with zero retention and System/Light/Dark themes."
+    />
+    <meta name="twitter:image" content="https://credentia-hq.vercel.app/og-image.png" />
+
+    <!-- Baseline structured data for non-JS crawlers -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Credentia",
+        "url": "https://credentia-hq.vercel.app",
+        "description": "46 browser-first security, developer, file, media, and text utilities with zero retention."
+      }
+    </script>
   </head>
-  <body>
+  <body class="bg-canvas text-ink antialiased">
     <div id="root"></div>
+    <noscript>
+      <main style="max-width:760px;margin:40px auto;padding:24px;font-family:system-ui,sans-serif;line-height:1.6;">
+        <h1>Credentia — Free Security, Developer &amp; File Tools</h1>
+        <p>Credentia offers 46 practical utilities across Files &amp; Data, Images &amp; Audio, Text &amp; Writing, Developer Tools, Passwords &amp; Privacy, and Web, Network &amp; Threats. 44 run strictly inside your browser with zero file uploads and no accounts required.</p>
+        <p>Machine-readable documentation: <a href="/llms.txt">/llms.txt</a> · <a href="/llms-full.txt">/llms-full.txt</a> · <a href="/sitemap.xml">/sitemap.xml</a></p>
+        <p>Please enable JavaScript to use the interactive browser tools.</p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

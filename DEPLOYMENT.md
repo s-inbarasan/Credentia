@@ -1,36 +1,29 @@
-# Credentia deployment notes
+# Deployment Guide
 
-Credentia is built with Vite and includes an Express server entry point plus Vercel API handlers.
+Credentia supports two deployment targets out of the box with zero database setup and no required environment variables.
 
-## Vercel
-
-The repository includes `vercel.json` rewrites and handlers under `api/`. Configure the project environment variables in Vercel before relying on Supabase or provider-backed features.
-
-The Vite client build is produced by:
+## 1. Node.js / Express (`server.ts`)
 
 ```bash
+npm ci
 npm run build
+NODE_ENV=production node server.ts
 ```
 
-The repository's `vercel.json` rewrites application routes to `index.html` and routes API paths under `/api` to the corresponding API endpoints.
+- Serves API routes at `/api/health`, `/api/check-headers`, and `/api/dns`.
+- Returns JSON `404` for unknown `/api/*` paths.
+- Serves static assets from `dist/` and falls back to `dist/index.html` for SPA routes.
+- Disables `x-powered-by`, sets `trust proxy: 1`, and attaches production CSP/HSTS/security headers.
 
-## Node server
+## 2. Vercel Serverless (`vercel.json` + `api/`)
 
-The checked-in `server.ts` entry point starts Express on port 3000. In development it mounts Vite middleware; in production it serves the built `dist` directory.
+- `api/check-headers.ts`, `api/dns.ts`, and `api/health.ts` reuse `api/_security.ts`.
+- `api/openai.ts` is retired and returns `410 Gone`.
+- `vercel.json` applies production security headers globally and preserves `/api/*` routing before SPA fallback rewrites.
 
-```bash
-npm install
-npm run build
-npm start
-```
+## Environment Variables
 
-The current server entry point uses a fixed port value of 3000. Configure the hosting platform accordingly or adapt the server in a separate code change.
+No API keys or secrets are required to run Credentia. Optional runtime setting:
 
-## Before deploying
-
-- Configure the correct Supabase project and verify Row Level Security policies.
-- Keep all provider credentials in server-side environment variables.
-- Verify each Vercel API handler is deployed to the intended runtime.
-- Test account creation, login, progress persistence and sign-out with a non-production account.
-- Test the learning and utility flows on mobile and desktop.
-- Do not describe heuristic analysis as a definitive security scan.
+- `PORT` — HTTP listener port for `server.ts` (default `3000`).
+- `NODE_ENV` — Set to `production` to enable HSTS, strict CSP, and static `dist/` serving.

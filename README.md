@@ -1,164 +1,33 @@
-<div align="center">
-
-<img src="./public/assets/logo.webp" width="112" alt="Credentia logo" />
-
 # Credentia
 
-**Learn to recognise digital risks. Understand the tools. Build safer habits.**
+**Credentia** is a unified security, developer, and everyday file workbench offering **46 practical tools** plus a **Universal File Drop ("Drop anything")** experience — with no accounts, no tracking cookies, and no application database. Optional pinned favorites store only tool identifiers locally in `localStorage`.
 
-[Live application](https://credentia-hq.vercel.app) · [Repository](https://github.com/s-inbarasan/Credentia) · [Portfolio](https://cook-inbarasan.vercel.app/)
+- **44 on-device tools** execute strictly inside browser memory via Web Crypto, Canvas, Web Audio, `DecompressionStream`, local parsers, and Web Workers (lazy-loaded per route).
+- **2 stateless live-check proxy tools** (`/api/check-headers` and `/api/dns`) bypass browser CORS limits strictly to inspect public HTTP response headers and DNS records via Cloudflare DoH.
+- **Universal File Drop** detects dropped or pasted files (images, PDF, CSV, JSON, ZIP, SVG, audio, text, URLs, JWTs, certificates, SSH keys, HTTP messages, email headers) locally in RAM and immediately surfaces matching tools.
 
-</div>
+## Tool Categories (6)
 
----
+1. **Files & Data (6)** — Format & Validate JSON, Preview & Convert CSV, Inspect PDF Details, Open & Inspect ZIP Files, Verify File Checksum, Inspect File Bytes & Hex.
+2. **Images & Audio (5)** — Resize & Convert Images, Remove Hidden Photo Info (EXIF), Preview & Clean SVG, Inspect & Trim Audio, Hide or Read Messages in Images.
+3. **Text & Writing (3)** — Count Words & Text Stats, Compare Two Texts, Convert Case & Clean Text.
+4. **Developer Tools (11)** — Generate UUIDs & Random IDs, Convert Timestamps & Cron, Encode & Decode Text, Test Regular Expressions Safely, Inspect & Verify JWT Tokens, Scan Code for Security Risks, Find Leaked Keys & Passwords, Build Content Security Policy, Generate CDN Integrity Tags, Calculate Risk Score (CVSS), OAuth PKCE & URL Checker.
+5. **Passwords & Privacy (10)** — Check Password Strength & Generate, Generate Security Hashes, Encrypt & Decrypt Text (AES), 2FA Code Generator (TOTP), Inspect SSL/TLS Certificate, Inspect SSH Public Key, Generate Keypair (PEM & JWK), Audit SSH Server Config, Check Browser Privacy Exposure, Inspect Server & Security Logs.
+6. **Web, Network & Threats (11)** — Check Website Security Headers, Look Up DNS & Email Records, Check Suspicious Links & Messages, Detect Lookalike Domain Names, Inspect Email Headers, Build SPF/DMARC/MTA-STS, Extract & Defang Links/IPs/Hashes, Check CORS Sharing Rules, Inspect Raw HTTP Messages, Calculate IP Subnets (CIDR), Look Up Common Network Ports.
 
-## What is Credentia?
-
-Credentia is a cybersecurity learning and awareness application. It combines structured learning modules with practical, browser-based utilities so users can explore common security concepts and understand everyday digital risks.
-
-The project is designed as a learning environment—not as a replacement for a professional security product, penetration test, antivirus, or incident-response service.
-
-## Explore the application
-
-### 📚 Cybersecurity learning hub
-
-The learning content is organised into topics, sections, examples and knowledge checks. The material introduces foundational ideas such as the CIA triad, security mindset, common attack patterns and defensive practices. Topic completion, quiz results and learning progress are represented in the application profile.
-
-### 🧰 Practical security utilities
-
-The current interface includes tools and analysis views such as:
-
-- **Password strength estimate** — evaluates length and character variety using a local heuristic. It is an educational estimate, not a password-cracking benchmark.
-- **Phishing text and URL inspection** — looks for suspicious wording, URL patterns, hosting domains and other warning signs. It can produce false positives and false negatives.
-- **File and image inspection** — includes image metadata/EXIF inspection and image handling utilities.
-- **Hash Lab** — calculates SHA-256 or SHA-512 digests for entered text using the browser's Web Crypto API.
-- **Security suite** — groups the practical utilities into an interactive workspace.
-
-### 👤 Accounts and learning progress
-
-The application includes sign-in, a learner profile, preferences, progress indicators, quiz results and achievement/badge logic. Supabase is used by the application for its backend integration.
-
-### 🤖 AI-assisted interactions
-
-The project includes server-side API integration points for AI-assisted functionality. Availability depends on the configured provider credentials and deployment environment. A configured API endpoint should not be mistaken for a guarantee that every AI feature is enabled in every deployment.
-
-## How the main flow fits together
-
-1. Open the application and explore the learning or tools area.
-2. Choose a learning topic or a practical utility.
-3. Work through the material or provide input to a local analysis tool.
-4. Review the result, explanation and suggested next steps.
-5. Sign in when you want to use the account and progress features.
-
-## Technology
-
-| Area | Technology |
-| --- | --- |
-| UI | React 19, TypeScript |
-| Build and development | Vite 6 |
-| Styling | Tailwind CSS |
-| Motion and interaction | Motion, Sonner |
-| 3D visuals | Three.js, React Three Fiber, Drei |
-| Icons | Lucide React |
-| Backend integration | Supabase |
-| Server/API | Express, Vercel Functions |
-| AI integration | Google GenAI SDK and OpenAI endpoint integration |
-
-## Run locally
-
-### Requirements
-
-- Node.js compatible with the project dependencies
-- npm
-- Supabase project credentials for backend-backed functionality
-- Provider credentials only if you intend to test the corresponding AI integration
-
-### Setup
+## Local Development
 
 ```bash
-git clone https://github.com/s-inbarasan/Credentia.git
-cd Credentia
 npm install
+npm run dev      # Starts Express + Vite dev middleware via tsx server.ts
+npm run lint     # Type-checks TypeScript (tsc --noEmit)
+npm test         # Runs Node unit tests (node --test tests/*.test.ts)
+npm run build    # Builds code-split production client bundle into dist/
 ```
 
-Create a local `.env` file using `.env.example` as a reference. Add the values required by the features you intend to run, then start the development server:
+## Documentation
 
-```bash
-npm run dev
-```
-
-The Express/Vite development server is configured for port `3000`. Open [http://localhost:3000](http://localhost:3000).
-
-### Available scripts
-
-| Command | Purpose |
-| --- | --- |
-| `npm run dev` | Starts the Express server with Vite middleware |
-| `npm run build` | Builds the Vite client |
-| `npm run preview` | Previews the Vite build |
-| `npm run lint` | Runs the TypeScript compiler without emitting files |
-| `npm start` | Starts the server entry point |
-
-## Environment configuration
-
-See [ENVIRONMENT.md](./ENVIRONMENT.md) for the environment variable reference.
-
-At a minimum, configure the Supabase URL and public anon key if you need the connected account and progress features. Keep provider secrets server-side. Values prefixed with `VITE_` are bundled into the browser and must never contain service-role keys or private API credentials.
-
-## Repository map
-
-```text
-Credentia/
-├── api/                 # Vercel API handlers
-├── assets/              # Project assets
-├── electron/            # Desktop packaging/integration files
-├── public/              # Static assets and policy pages
-├── src/
-│   ├── components/      # Learning, login, tools, profile and UI components
-│   ├── data/             # Learning topics and structured content
-│   ├── utils/            # Analysis, badges and shared utilities
-│   ├── App.tsx           # Main application state and navigation
-│   ├── supabase.ts       # Supabase client setup
-│   └── types.ts          # Shared TypeScript models
-├── server.ts             # Express development/production server
-├── supabase_schema.sql   # Supabase schema reference
-└── vite.config.ts        # Vite configuration
-```
-
-## Project documentation
-
-- [Architecture and data flow](./ARCHITECTURE.md)
-- [Environment variables](./ENVIRONMENT.md)
-- [Deployment notes](./DEPLOYMENT.md)
-- [Contributing guide](./CONTRIBUTING.md)
-- [Security policy and reporting](./SECURITY.md)
-- [Design notes](./DESIGN.md)
-- [Code of conduct](./CODE_OF_CONDUCT.md)
-
-## Accuracy and limitations
-
-Credentia's password and phishing checks are heuristic learning aids. They do not query every breach database, prove that a password is safe, or establish that a URL is malicious or harmless. Do not paste real passwords, private documents or sensitive personal information into a public demo.
-
-The application also contains account and backend integrations. Review the current Supabase policies, server-side environment configuration and deployment settings before using it with real user data.
-
-## Contributing
-
-Read [CONTRIBUTING.md](./CONTRIBUTING.md) before submitting a change. Bug reports should include reproducible steps without including passwords, tokens, private records or other sensitive data.
-
-## Security
-
-Please do not publish vulnerability details or credentials in an issue. Follow [SECURITY.md](./SECURITY.md) for private reporting guidance.
-
-## License
-
-See [LICENSE.md](./LICENSE.md) for the repository's licensing terms.
-
----
-
-<div align="center">
-
-Built by **Inbarasan** · [Portfolio](https://cook-inbarasan.vercel.app/)
-
-<a href="https://buymeacoffee.com/inbarasan"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="48" /></a>
-
-</div>
+- [`ARCHITECTURE.md`](./ARCHITECTURE.md) — Execution boundaries, routing, Universal File Drop, and proxy pipeline.
+- [`SECURITY.md`](./SECURITY.md) — Hardening controls, headers, and known limitations.
+- [`DEPLOYMENT.md`](./DEPLOYMENT.md) — Node.js and Vercel deployment instructions.
+- [`PROJECT_PROGRESS.md`](./PROJECT_PROGRESS.md) — Audit log, changes made, verification results, and follow-up maintenance items.

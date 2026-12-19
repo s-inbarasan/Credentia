@@ -1,0 +1,41 @@
+# Credentia — SEO, Google, Bing & AI Discoverability Launch Guide
+
+> Note: This guide describes the setup steps to complete after deploying `https://credentia-hq.vercel.app`. No external domain verification, sitemap submission, or IndexNow ping has been claimed or executed by the build.
+
+## 1. Automated Files Generated on Every Build
+Running `npm run build` (via `prebuild` → `node scripts/generate-seo.mjs`) automatically generates and keeps in sync with `src/data/toolsRegistry.ts`:
+- `/robots.txt` — Allows public routes, blocks `/api/` and error/offline paths, points to `/sitemap.xml`.
+- `/sitemap.xml` — Canonical URLs for the landing page, `/tools`, all 6 `/categories/*`, all 46 `/tools/*`, `/docs`, `/docs/getting-started`, all 46 `/docs/tools/*`, and platform pages (`/security`, `/privacy`, `/terms`, `/about`, `/contact`, `/support`, `/changelog`, `/faq`, `/ai`).
+- `/llms.txt` — Concise machine-readable summary for AI assistants and crawlers.
+- `/llms-full.txt` — Expanded factual catalog of all 46 tools, execution modes, standards, and limits.
+- `/manifest.webmanifest` — Web app identity, theme colors, and PWA icons.
+
+## 2. Google Search Console Setup
+1. Open [Google Search Console](https://search.google.com/search-console).
+2. Add property `https://credentia-hq.vercel.app` (URL-prefix) or verify the root domain via DNS TXT record.
+   - Note: `index.html` retains existing Google site verification meta tags and `public/googlec427429792a951e4.html`.
+3. Once verified, open **Sitemaps** and submit: `https://credentia-hq.vercel.app/sitemap.xml`.
+4. Use **URL Inspection** to check `/`, `/tools`, `/docs`, and representative `/tools/*` routes.
+5. Monitor **Indexing → Pages**, **Core Web Vitals**, and **Search Results** queries weekly.
+
+## 3. Microsoft Bing Webmaster Tools & Copilot Discovery
+1. Open [Bing Webmaster Tools](https://www.bing.com/webmasters).
+2. Import your verified property from Google Search Console (fastest) or verify via DNS TXT / XML file.
+3. Submit `https://credentia-hq.vercel.app/sitemap.xml`.
+4. Bing indexing also feeds Microsoft Copilot discovery automatically once pages are crawled and trusted.
+
+## 4. IndexNow Integration (Optional, Key Stored Securely)
+1. Generate a random 32-character hexadecimal key locally.
+2. Add that exact key as the sole contents of `public/<YOUR_KEY>.txt` and deploy so `https://credentia-hq.vercel.app/<YOUR_KEY>.txt` returns HTTP `200`.
+3. Store the key securely in your environment/CI secret manager as `INDEXNOW_KEY` (never commit secrets).
+4. After major content updates, notify IndexNow-participating search engines:
+   ```bash
+   INDEXNOW_KEY=your-secret-key node scripts/indexnow-submit.mjs
+   ```
+
+## 5. Pre-Launch Checklist
+- [ ] Verify `/favicon.svg`, `/favicon.ico`, `/apple-touch-icon.png`, `/icon-192.png`, `/icon-512.png`, and `/og-image.png` return HTTP `200` on production.
+- [ ] Verify `/sitemap.xml`, `/robots.txt`, `/llms.txt`, `/llms-full.txt`, and `/manifest.webmanifest` return HTTP `200`.
+- [ ] Verify direct page refresh works on nested routes (e.g. `/tools/json-formatter`, `/categories/file-tools`, `/docs/tools/cert-decoder`).
+- [ ] Confirm `/api/health` returns `200 OK` and private IPs still return `403`.
+- [ ] Test System / Light / Dark switching and Universal File Drop on real mobile (375px), tablet (768px), and desktop (1440px) screens.

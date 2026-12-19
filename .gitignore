@@ -1,8 +1,14 @@
 node_modules/
-build/
+.next/
 dist/
+build/
 coverage/
+.cache/
+.turbo/
+.vercel/
+.aistudio/
 .DS_Store
 *.log
 .env*
 !.env.example
+

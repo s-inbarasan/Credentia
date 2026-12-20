@@ -1,105 +1,64 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Terms of Service | Credentia</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Terms of Use — Credentia</title>
     <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #ffffff;
+        --ink: #0d0d0d;
+        --ink-2: #4f4f4f;
+        --muted: #666666;
+        --accent: #b91c1c;
+        --border: #e2e2e2;
+      }
+      @media (prefers-color-scheme: dark) {
         :root {
-            --bg-color: #0A0D14;
-            --text-color: #e2e8f0;
-            --heading-color: #ffffff;
-            --accent-color: #00F2FF;
-            --card-bg: #111827;
-            --border-color: rgba(255, 255, 255, 0.1);
+          --bg: #0a0a0a;
+          --ink: #f5f5f5;
+          --ink-2: #b5b5b5;
+          --muted: #919191;
+          --accent: #f87171;
+          --border: #242424;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { 
-            font-family: 'Inter', system-ui, -apple-system, sans-serif; 
-            background-color: var(--bg-color); 
-            color: var(--text-color); 
-            line-height: 1.7; 
-            -webkit-font-smoothing: antialiased;
-        }
-        .container { max-width: 800px; margin: 0 auto; padding: 40px 20px; }
-        .back { 
-            display: inline-flex; 
-            align-items: center; 
-            color: var(--accent-color); 
-            text-decoration: none; 
-            font-weight: 500; 
-            margin-bottom: 24px; 
-            transition: opacity 0.2s;
-            font-size: 0.95rem;
-            letter-spacing: 0.05em;
-            text-transform: uppercase;
-        }
-        .back:hover { opacity: 0.8; }
-        .back svg { width: 16px; height: 16px; margin-right: 8px; }
-        
-        .header { margin-bottom: 40px; border-bottom: 1px solid var(--border-color); padding-bottom: 30px; }
-        h1 { color: var(--heading-color); font-size: 2.5rem; font-weight: 700; margin-bottom: 10px; letter-spacing: -0.02em; }
-        .meta { color: #94a3b8; font-size: 0.9rem; }
-        
-        .content { background: var(--card-bg); padding: 40px; border-radius: 12px; border: 1px solid var(--border-color); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-        h2 { color: var(--heading-color); font-size: 1.25rem; font-weight: 600; margin-top: 30px; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
-        h2::before { content: ""; display: block; width: 8px; height: 8px; background: var(--accent-color); border-radius: 50%; box-shadow: 0 0 10px var(--accent-color); }
-        p { margin-bottom: 20px; color: #cbd5e1; }
-        ul { margin-bottom: 20px; padding-left: 20px; color: #cbd5e1; }
-        li { margin-bottom: 10px; }
-        
-        .footer { text-align: center; margin-top: 40px; color: #64748b; font-size: 0.85rem; border-top: 1px solid var(--border-color); padding-top: 20px; }
-        
-        @media (max-width: 600px) {
-            h1 { font-size: 2rem; }
-            .content { padding: 24px; }
-        }
+      }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.65;
+      }
+      main {
+        max-width: 780px;
+        margin: 0 auto;
+        padding: 48px 24px;
+      }
+      h1 { font-size: 28px; margin: 0 0 8px; letter-spacing: -0.02em; }
+      h2 { font-size: 17px; margin: 28px 0 8px; color: var(--ink); }
+      p { color: var(--ink-2); font-size: 14px; }
+      .meta { color: var(--muted); font-family: monospace; font-size: 12px; margin-bottom: 28px; }
+      a { color: var(--accent); text-decoration: none; border-bottom: 1px solid currentColor; }
+      a:hover { opacity: 0.8; }
+      hr { border: 0; border-top: 1px solid var(--border); margin: 28px 0; }
     </style>
-</head>
-<body>
-    <div class="container">
-        <a href="/" class="back">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-            Back to App
-        </a>
-        
-        <div class="header">
-            <h1>Terms of Service</h1>
-            <p class="meta">Last Updated: April 18, 2026 • Valid for Credentia Platform</p>
-        </div>
-
-        <div class="content">
-            <p>Welcome to Credentia. By accessing or using our interactive cybersecurity education platform, you agree to be bound by these Terms of Service. Please read them carefully.</p>
-            
-            <h2>1. Appropriate Use & Intent</h2>
-            <p>Our platform simulates cyber attacks and provides educational tools strictly for defensive, educational, and authorized simulation purposes. By using Credentia, you agree to:</p>
-            <ul>
-                <li><strong>Do no harm:</strong> Never apply the techniques learned here against unauthorized targets, public infrastructure, or private systems.</li>
-                <li><strong>Maintain integrity:</strong> Do not attempt to reverse engineer, disrupt, or attack the Credentia platform itself.</li>
-                <li><strong>Act ethically:</strong> Use your skills exclusively as a "white hat" to protect systems, not to exploit them.</li>
-            </ul>
-            <p>Failure to adhere to these rules will result in immediate account termination and potential notification of appropriate authorities.</p>
-
-            <h2>2. Account Security</h2>
-            <p>You are responsible for safeguarding your account credentials. You must notify us immediately of any unauthorized use of your account. We recommend using unique, strong passwords (or our simulated password manager logic) to secure your presence.</p>
-
-            <h2>3. Intellectual Property</h2>
-            <p>All content on the Credentia platform, including the AI Mentor architecture, course curriculums, interactive modules, and UI designs, are the intellectual property of Credentia. You may not distribute, copy, or create derivative works without explicit written permission.</p>
-
-            <h2>4. Disclaimer of Liability</h2>
-            <p>The information and simulated environments are provided "as is" for educational purposes. Credentia makes no warranties regarding the absolute security of your own real-world systems based on our training. We are not responsible for any damage, data loss, or legal repercussions resulting from your application of these concepts outside our simulated environments.</p>
-
-            <h2>5. Service Availability</h2>
-            <p>While we strive for 99.9% uptime, access to the platform may be temporarily suspended for critical security patches, updates, or maintenance. We do not guarantee uninterrupted service.</p>
-
-            <h2>6. Governing Law</h2>
-            <p>These terms shall be governed in accordance with international cybersecurity compliance laws. Any disputes shall be resolved in the applicable jurisdictions specified by the parent operating company.</p>
-        </div>
-        
-        <div class="footer">
-            &copy; 2026 Credentia Security. All rights reserved.
-        </div>
-    </div>
-</body>
+  </head>
+  <body>
+    <main>
+      <h1>Terms of Use</h1>
+      <p class="meta">Credentia Security Workbench · Updated December 19, 2026</p>
+      <p>By using Credentia, you agree to use the platform exclusively for defensive security assessment, system hardening, and educational diagnostics on assets you own or are authorized to inspect.</p>
+      <hr />
+      <h2>1. Prohibited Use</h2>
+      <p>You may not attempt to use Credentia proxy endpoints to probe loopback interfaces, private networks, link-local ranges, or cloud metadata endpoints, nor evade rate limits or disrupt external services.</p>
+      <h2>2. Heuristic Results &amp; Warranty</h2>
+      <p>Results from heuristic analyzers (phishing scoring, password entropy estimates, browser signal weights, and static pattern scans) are informational only and do not guarantee complete detection or compliance. Credentia is provided &ldquo;as is&rdquo; without warranties of uninterrupted availability or accuracy.</p>
+      <h2>3. Key &amp; Data Responsibility</h2>
+      <p>Credentia stores no user keys, files, or ciphertexts. You are responsible for safeguarding passphrases and secrets used inside browser-side cryptographic tools.</p>
+      <hr />
+      <p><a href="/">Return to Credentia</a> · <a href="/privacy.html">Privacy Policy</a></p>
+    </main>
+  </body>
 </html>

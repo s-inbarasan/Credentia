@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /403
+Disallow: /404
+Disallow: /500
+Disallow: /offline
+
+Sitemap: https://credentia-hq.vercel.app/sitemap.xml

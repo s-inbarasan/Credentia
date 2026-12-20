@@ -1,12 +1,13 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
+import { getSecurityHeaders } from './_security.js';
 
-export default function handler(
-  req: VercelRequest,
-  res: VercelResponse
-) {
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) {
-    return res.status(500).json({ error: "OPENAI_API_KEY is not configured" });
+export default function handler(_req: VercelRequest, res: VercelResponse) {
+  const secHeaders = getSecurityHeaders(true);
+  for (const [k, v] of Object.entries(secHeaders)) {
+    res.setHeader(k, v);
   }
-  res.status(200).json({ message: "OpenAI endpoint ready on Vercel" });
+  res.setHeader('Cache-Control', 'no-store');
+  return res.status(410).json({
+    error: 'This endpoint has been retired. Credentia operates strictly as a zero-account, deterministic cybersecurity tools workbench.',
+  });
 }

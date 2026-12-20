@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <rect width="1200" height="630" fill="#0A0A0A"/>
+  <!-- Architectural grid lines -->
+  <g stroke="#1C1C1C" stroke-width="1">
+    <line x1="80" y1="0" x2="80" y2="630"/>
+    <line x1="1120" y1="0" x2="1120" y2="630"/>
+    <line x1="0" y1="80" x2="1200" y2="80"/>
+    <line x1="0" y1="550" x2="1200" y2="550"/>
+  </g>
+  <!-- Sharp crimson left rule -->
+  <rect x="80" y="135" width="8" height="360" fill="#DC2626"/>
+
+  <!-- Geometric mark -->
+  <g transform="translate(132, 138) scale(1.75)">
+    <polygon points="18,6 52,6 44,18 22,18 16,24 16,40 22,46 44,46 52,58 18,58 4,44 4,20" fill="#F5F5F5"/>
+    <polygon points="34,23 58,23 48,32 58,41 34,41 26,32" fill="#DC2626"/>
+  </g>
+
+  <text x="272" y="218" fill="#F5F5F5" font-family="DejaVu Sans, sans-serif" font-size="68" font-weight="700" letter-spacing="8">CREDENTIA</text>
+  <text x="132" y="316" fill="#F5F5F5" font-family="DejaVu Sans, sans-serif" font-size="38" font-weight="600">Private Security, Developer &amp; File Workbench</text>
+  <text x="132" y="370" fill="#9E9E9E" font-family="DejaVu Sans, sans-serif" font-size="23">46 practical utilities. 44 run strictly inside your browser with zero uploads.</text>
+
+  <!-- Minimal metric strip -->
+  <rect x="132" y="422" width="215" height="58" rx="6" fill="#121212" stroke="#282828" stroke-width="1.5"/>
+  <text x="156" y="458" fill="#F5F5F5" font-family="DejaVu Sans Mono, monospace" font-size="20" font-weight="700">44 ON-DEVICE</text>
+
+  <rect x="368" y="422" width="215" height="58" rx="6" fill="#121212" stroke="#282828" stroke-width="1.5"/>
+  <text x="394" y="458" fill="#F5F5F5" font-family="DejaVu Sans Mono, monospace" font-size="20" font-weight="700">2 LIVE PROXIES</text>
+
+  <rect x="604" y="422" width="205" height="58" rx="6" fill="#121212" stroke="#DC2626" stroke-width="1.5"/>
+  <text x="630" y="458" fill="#F87171" font-family="DejaVu Sans Mono, monospace" font-size="20" font-weight="700">0 RETENTION</text>
+
+  <text x="132" y="592" fill="#757575" font-family="DejaVu Sans Mono, monospace" font-size="18">https://credentia-hq.vercel.app</text>
+</svg>

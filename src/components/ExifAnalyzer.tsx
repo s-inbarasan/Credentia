@@ -1,384 +1,457 @@
-import React, { useState, useRef } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { 
-  Aperture as ApertureIcon, 
-  Upload, 
-  Shield, 
-  ShieldAlert, 
-  ShieldCheck, 
-  MapPin, 
-  Calendar, 
-  Camera, 
-  Monitor, 
-  FileText, 
-  Trash2, 
-  Download, 
-  AlertTriangle,
-  Info,
-  ExternalLink,
-  RefreshCw,
-  X
-} from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { Upload, Download, ExternalLink, RefreshCw } from 'lucide-react';
 import exifr from 'exifr';
+import { toast } from 'sonner';
+import { formatBytes } from '../utils/download';
+import { useFileDrop } from '../context/FileDropContext';
+import {
+  ClearAction,
+  CopyButton,
+  DownloadButton,
+  InlineAlert,
+  MetricTile,
+  StatusBadge,
+} from './ui/WorkbenchUI';
 
-interface ExifData {
+const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
+
+interface ExifReport {
   fileName: string;
+  fileSizeBytes: number;
   fileSize: string;
+  mimeType: string;
   format: string;
-  width?: number;
-  height?: number;
+  width: number;
+  height: number;
   make?: string;
   model?: string;
   software?: string;
   dateTime?: string;
   lat?: number;
   lng?: number;
-  raw?: any;
+  tagCount: number;
+  raw: Record<string, unknown> | null;
+}
+
+function sanitizeRawTags(raw: Record<string, unknown> | null): Record<string, unknown> | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const cleaned: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if (value instanceof Uint8Array || value instanceof ArrayBuffer) {
+      cleaned[key] = `[Binary data: ${value instanceof Uint8Array ? value.byteLength : value.byteLength} bytes]`;
+    } else if (value instanceof Date) {
+      cleaned[key] = value.toISOString();
+    } else if (typeof value === 'bigint') {
+      cleaned[key] = value.toString();
+    } else {
+      cleaned[key] = value;
+    }
+  }
+  return cleaned;
 }
 
 export const ExifAnalyzer: React.FC = () => {
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [exifData, setExifData] = useState<ExifData | null>(null);
+  const [exifData, setExifData] = useState<ExifReport | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const [showRawJson, setShowRawJson] = useState(false);
+  const { consumeForTool } = useFileDrop();
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const formatFileSize = (bytes: number) => {
-    if (bytes === 0) return '0 Bytes';
-    const k = 1024;
-    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-  };
-
-  const convertDMSToDecimal = (dms: any, ref: string) => {
-    if (!dms || !ref) return null;
-    const degrees = dms[0].numerator / dms[0].denominator;
-    const minutes = dms[1].numerator / dms[1].denominator;
-    const seconds = dms[2].numerator / dms[2].denominator;
-    let decimal = degrees + minutes / 60 + seconds / 3600;
-    if (ref === 'S' || ref === 'W') decimal = -decimal;
-    return decimal;
-  };
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedFile = e.target.files?.[0];
-    if (selectedFile) {
-      processFile(selectedFile);
+  useEffect(() => {
+    const dropped = consumeForTool('exif-analyzer');
+    if (dropped?.file) {
+      void processFile(dropped.file);
     }
-  };
-
-  const processFile = async (selectedFile: File) => {
-    if (!selectedFile.type.startsWith('image/')) {
-      setError('Please upload a valid image file (JPG, PNG).');
-      return;
-    }
-
-    setFile(selectedFile);
-    setError(null);
-    setExifData(null);
-    setIsAnalyzing(true);
-
-    const reader = new FileReader();
-    reader.onload = async (e) => {
-      const url = e.target?.result as string;
-      setPreviewUrl(url);
-
-      try {
-        // Extract EXIF using exifr
-        const allTags = await exifr.parse(selectedFile, true);
-        const gpsData = await exifr.gps(selectedFile).catch(() => null);
-        
-        const img = new Image();
-        img.onload = () => {
-          setExifData({
-            fileName: selectedFile.name,
-            fileSize: formatFileSize(selectedFile.size),
-            format: selectedFile.type.split('/')[1].toUpperCase(),
-            width: img.width,
-            height: img.height,
-            make: allTags?.Make,
-            model: allTags?.Model,
-            software: allTags?.Software,
-            dateTime: allTags?.DateTimeOriginal?.toString() || allTags?.DateTime?.toString(),
-            lat: gpsData?.latitude || allTags?.latitude,
-            lng: gpsData?.longitude || allTags?.longitude,
-            raw: allTags
-          });
-          setIsAnalyzing(false);
-        };
-        img.src = url;
-      } catch (err) {
-        console.error("Error parsing EXIF:", err);
-        // Still show the image even if EXIF parsing fails
-        const img = new Image();
-        img.onload = () => {
-          setExifData({
-            fileName: selectedFile.name,
-            fileSize: formatFileSize(selectedFile.size),
-            format: selectedFile.type.split('/')[1].toUpperCase(),
-            width: img.width,
-            height: img.height,
-            raw: null
-          });
-          setIsAnalyzing(false);
-        };
-        img.src = url;
-      }
-    };
-    reader.readAsDataURL(selectedFile);
-  };
-
-  const removeMetadata = () => {
-    if (!previewUrl || !file) return;
-
-    const img = new Image();
-    img.onload = () => {
-      const canvas = document.createElement('canvas');
-      canvas.width = img.width;
-      canvas.height = img.height;
-      const ctx = canvas.getContext('2d');
-      if (ctx) {
-        ctx.drawImage(img, 0, 0);
-        const cleanDataUrl = canvas.toDataURL('image/jpeg', 0.9);
-        
-        // Download cleaned image
-        const link = document.createElement('a');
-        link.download = `cleaned_${file.name.split('.')[0]}.jpg`;
-        link.href = cleanDataUrl;
-        link.click();
-      }
-    };
-    img.src = previewUrl;
-  };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [consumeForTool]);
 
   const reset = () => {
     setFile(null);
     setPreviewUrl(null);
     setExifData(null);
     setError(null);
+    setShowRawJson(false);
+    setIsAnalyzing(false);
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
+  const processFile = async (selectedFile: File) => {
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(selectedFile.type)) {
+      setError('Unsupported file format. Please provide a JPEG, PNG, or WebP image.');
+      return;
+    }
+    if (selectedFile.size > MAX_FILE_BYTES) {
+      setError(`File exceeds the 10 MB limit (${formatBytes(selectedFile.size)}). Select a smaller image.`);
+      return;
+    }
+
+    setFile(selectedFile);
+    setError(null);
+    setExifData(null);
+    setShowRawJson(false);
+    setIsAnalyzing(true);
+
+    const reader = new FileReader();
+    reader.onerror = () => {
+      setError('Failed to read the selected image file in the browser.');
+      setIsAnalyzing(false);
+    };
+    reader.onload = async (ev) => {
+      const url = typeof ev.target?.result === 'string' ? ev.target.result : null;
+      if (!url) {
+        setError('Could not decode image preview.');
+        setIsAnalyzing(false);
+        return;
+      }
+      setPreviewUrl(url);
+
+      let rawTags: Record<string, unknown> | null = null;
+      let lat: number | undefined;
+      let lng: number | undefined;
+
+      try {
+        const parsed = (await exifr.parse(selectedFile, true)) as Record<string, unknown> | undefined;
+        rawTags = parsed ? sanitizeRawTags(parsed) : null;
+        const gpsData = await exifr.gps(selectedFile).catch(() => null);
+        if (gpsData && typeof gpsData.latitude === 'number' && typeof gpsData.longitude === 'number') {
+          lat = gpsData.latitude;
+          lng = gpsData.longitude;
+        } else if (typeof rawTags?.latitude === 'number' && typeof rawTags?.longitude === 'number') {
+          lat = rawTags.latitude;
+          lng = rawTags.longitude;
+        }
+      } catch {
+        rawTags = null;
+      }
+
+      const img = new Image();
+      img.onerror = () => {
+        setError('The file could not be decoded as a valid image.');
+        setIsAnalyzing(false);
+      };
+      img.onload = () => {
+        const make = typeof rawTags?.Make === 'string' ? rawTags.Make : undefined;
+        const model = typeof rawTags?.Model === 'string' ? rawTags.Model : undefined;
+        const software = typeof rawTags?.Software === 'string' ? rawTags.Software : undefined;
+        const dateTimeRaw = rawTags?.DateTimeOriginal ?? rawTags?.DateTime;
+        const dateTime = dateTimeRaw ? String(dateTimeRaw) : undefined;
+
+        setExifData({
+          fileName: selectedFile.name,
+          fileSizeBytes: selectedFile.size,
+          fileSize: formatBytes(selectedFile.size),
+          mimeType: selectedFile.type,
+          format: selectedFile.type.split('/')[1].toUpperCase(),
+          width: img.width,
+          height: img.height,
+          make,
+          model,
+          software,
+          dateTime,
+          lat,
+          lng,
+          tagCount: rawTags ? Object.keys(rawTags).length : 0,
+          raw: rawTags,
+        });
+        setIsAnalyzing(false);
+      };
+      img.src = url;
+    };
+    reader.readAsDataURL(selectedFile);
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedFile = e.target.files?.[0];
+    if (selectedFile) processFile(selectedFile);
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragging(false);
+    const droppedFile = e.dataTransfer.files?.[0];
+    if (droppedFile) processFile(droppedFile);
+  };
+
+  const stripAndDownload = () => {
+    if (!previewUrl || !file || !exifData) return;
+
+    const img = new Image();
+    img.onerror = () => {
+      setError('Failed to re-encode image for metadata removal.');
+    };
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width;
+      canvas.height = img.height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        setError('Browser canvas context is unavailable.');
+        return;
+      }
+      ctx.drawImage(img, 0, 0);
+
+      // Preserve transparency for PNG and WebP exports
+      const outMime =
+        file.type === 'image/png'
+          ? 'image/png'
+          : file.type === 'image/webp'
+          ? 'image/webp'
+          : 'image/jpeg';
+      const outExt = outMime === 'image/png' ? 'png' : outMime === 'image/webp' ? 'webp' : 'jpg';
+      const quality = outMime === 'image/jpeg' ? 0.92 : outMime === 'image/webp' ? 0.92 : undefined;
+
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) {
+            setError('Failed to generate sanitized image file.');
+            return;
+          }
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          const baseName = file.name.replace(/\.[^.]+$/, '') || 'image';
+          link.download = `sanitized_${baseName}.${outExt}`;
+          link.href = url;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          toast.success(`Downloaded sanitized_${baseName}.${outExt}`);
+        },
+        outMime,
+        quality
+      );
+    };
+    img.src = previewUrl;
+  };
+
+  const hasSensitiveGps = exifData?.lat !== undefined && exifData?.lng !== undefined;
+  const hasDeviceInfo = Boolean(exifData?.make || exifData?.model);
+  const rawJsonString = exifData?.raw ? JSON.stringify(exifData.raw, null, 2) : '';
+
   return (
-    <div className="bg-cyber-card rounded-2xl border border-white/5 overflow-hidden">
-      <div className="p-5 border-b border-white/5 flex items-center justify-between bg-white/5">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-cyber-blue/10 flex items-center justify-center">
-            <ApertureIcon className="w-5 h-5 text-cyber-blue" />
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs text-ink-3">
+          Inspect EXIF, GPS, and camera metadata in-browser, then export a re-encoded copy stripped of embedded headers.
+        </p>
+        {file && (
+          <ClearAction
+            label="Remove image"
+            title="Clear loaded image?"
+            description="Removes the current image preview and extracted metadata from memory."
+            onConfirmClear={reset}
+          />
+        )}
+      </div>
+
+      {error && <InlineAlert tone="danger" title="Image error">{error}</InlineAlert>}
+
+      {!file ? (
+        <div
+          onDragOver={(e) => {
+            e.preventDefault();
+            setIsDragging(true);
+          }}
+          onDragLeave={() => setIsDragging(false)}
+          onDrop={handleDrop}
+          onClick={() => fileInputRef.current?.click()}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              fileInputRef.current?.click();
+            }
+          }}
+          className={`rounded-md border border-dashed p-10 text-center transition-colors cursor-pointer ${
+            isDragging
+              ? 'border-accent bg-accent-soft'
+              : 'border-strong bg-surface-inset hover:border-accent-border hover:bg-surface'
+          }`}
+        >
+          <input
+            type="file"
+            ref={fileInputRef}
+            onChange={handleFileChange}
+            className="hidden"
+            accept="image/jpeg,image/png,image/webp"
+          />
+          <Upload className="w-6 h-6 text-ink-muted mx-auto mb-3" />
+          <p className="text-sm font-medium text-ink">Drop an image here or click to browse</p>
+          <p className="text-xs text-ink-muted mt-1">
+            Supports JPEG, PNG, and WebP up to 10 MB. Files never leave your browser.
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          {/* Preview & findings */}
+          <div className="space-y-4">
+            <div className="relative rounded-md border border-hairline bg-surface-inset aspect-video flex items-center justify-center overflow-hidden p-2">
+              {previewUrl && (
+                <img
+                  src={previewUrl}
+                  alt={file.name}
+                  className="max-w-full max-h-full object-contain"
+                />
+              )}
+              {isAnalyzing && (
+                <div className="absolute inset-0 bg-canvas/85 flex items-center justify-center gap-2 text-xs text-accent-ink">
+                  <RefreshCw className="w-4 h-4 animate-spin" />
+                  <span>Parsing embedded headers…</span>
+                </div>
+              )}
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <MetricTile label="Dimensions" value={exifData ? `${exifData.width} × ${exifData.height}` : '…'} />
+              <MetricTile label="EXIF Tags Found" value={exifData ? exifData.tagCount : '…'} tone={exifData && exifData.tagCount > 0 ? 'warn' : 'safe'} />
+            </div>
+
+            {exifData && (
+              <div className="space-y-2.5">
+                {hasSensitiveGps && (
+                  <InlineAlert tone="danger" title="GPS Coordinates Exposed">
+                    Exact latitude/longitude tags are embedded in this file and may disclose the capture location.
+                  </InlineAlert>
+                )}
+                {exifData.dateTime && (
+                  <InlineAlert tone="warn" title="Capture Timestamp Found">
+                    Embedded creation time: <span className="font-mono">{exifData.dateTime}</span>
+                  </InlineAlert>
+                )}
+                {hasDeviceInfo && (
+                  <InlineAlert tone="info" title="Hardware Fingerprint Exposed">
+                    Camera/device metadata ({[exifData.make, exifData.model].filter(Boolean).join(' ')}) is present.
+                  </InlineAlert>
+                )}
+                {!hasSensitiveGps && !exifData.dateTime && !hasDeviceInfo && (
+                  <InlineAlert tone="safe" title="No Sensitive Identity Tags Detected">
+                    No GPS coordinates, timestamps, or camera make/model tags were parsed.
+                  </InlineAlert>
+                )}
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={stripAndDownload}
+              disabled={!exifData || isAnalyzing}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-accent hover:bg-accent-hover text-on-accent font-semibold text-xs py-2.5 px-4 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed min-h-[42px]"
+            >
+              <Download className="w-4 h-4" />
+              <span>
+                Strip Metadata & Download ({file.type === 'image/png' ? 'PNG' : file.type === 'image/webp' ? 'WebP' : 'JPEG'})
+              </span>
+            </button>
+            <p className="text-[11px] text-ink-muted leading-relaxed">
+              Re-encoding via HTML Canvas strips EXIF/XMP/IPTC headers and preserves alpha transparency for PNG and WebP files. Note: Lossy JPEG/WebP re-encoding slightly adjusts image compression.
+            </p>
           </div>
-          <div>
-            <h3 className="text-sm font-bold">Metadata Analyzer</h3>
-            <p className="text-[10px] text-white/40 uppercase tracking-widest">Exif & GPS Forensic Tool</p>
+
+          {/* Metadata tables */}
+          <div className="space-y-4">
+            <div className="rounded-md border border-hairline bg-surface-inset divide-y divide-hairline text-xs">
+              <div className="px-4 py-2.5 flex items-center justify-between">
+                <span className="font-medium text-ink-2">File Properties</span>
+                <StatusBadge tone="neutral">{exifData?.format || '…'}</StatusBadge>
+              </div>
+              <div className="px-4 py-2.5 flex justify-between gap-4">
+                <span className="text-ink-muted">Filename</span>
+                <span className="font-mono text-ink truncate">{exifData?.fileName || file.name}</span>
+              </div>
+              <div className="px-4 py-2.5 flex justify-between gap-4">
+                <span className="text-ink-muted">Size</span>
+                <span className="font-mono text-ink">{exifData?.fileSize || formatBytes(file.size)}</span>
+              </div>
+              <div className="px-4 py-2.5 flex justify-between gap-4">
+                <span className="text-ink-muted">Device</span>
+                <span className="font-mono text-ink text-right break-words">
+                  {hasDeviceInfo ? [exifData?.make, exifData?.model].filter(Boolean).join(' ') : 'Not present'}
+                </span>
+              </div>
+              <div className="px-4 py-2.5 flex justify-between gap-4">
+                <span className="text-ink-muted">Software</span>
+                <span className="font-mono text-ink text-right break-all">
+                  {exifData?.software || 'Not present'}
+                </span>
+              </div>
+              <div className="px-4 py-2.5 flex justify-between gap-4">
+                <span className="text-ink-muted">Timestamp</span>
+                <span className="font-mono text-ink text-right break-words">
+                  {exifData?.dateTime || 'Not present'}
+                </span>
+              </div>
+            </div>
+
+            {/* GPS coordinates */}
+            <div className="rounded-md border border-hairline bg-surface-inset p-4 space-y-3 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="font-medium text-ink-2">Geospatial Coordinates</span>
+                <StatusBadge tone={hasSensitiveGps ? 'danger' : 'safe'}>
+                  {hasSensitiveGps ? 'GPS Present' : 'None'}
+                </StatusBadge>
+              </div>
+              {hasSensitiveGps && exifData?.lat !== undefined && exifData?.lng !== undefined ? (
+                <div className="space-y-3">
+                  <div className="grid grid-cols-2 gap-3 font-mono">
+                    <div>
+                      <span className="text-[11px] text-ink-muted block font-sans">Latitude</span>
+                      <span className="text-danger-ink">{exifData.lat.toFixed(6)}</span>
+                    </div>
+                    <div>
+                      <span className="text-[11px] text-ink-muted block font-sans">Longitude</span>
+                      <span className="text-danger-ink">{exifData.lng.toFixed(6)}</span>
+                    </div>
+                  </div>
+                  <a
+                    href={`https://www.openstreetmap.org/?mlat=${encodeURIComponent(String(exifData.lat))}&mlon=${encodeURIComponent(String(exifData.lng))}#map=15/${encodeURIComponent(String(exifData.lat))}/${encodeURIComponent(String(exifData.lng))}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-strong bg-surface-raised hover:bg-surface-hover px-3 py-2 text-xs font-medium text-ink transition-colors"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span>Open coordinates on OpenStreetMap</span>
+                  </a>
+                </div>
+              ) : (
+                <p className="text-ink-muted">No GPS metadata embedded in this image.</p>
+              )}
+            </div>
+
+            {/* Raw metadata JSON */}
+            {exifData?.raw && exifData.tagCount > 0 && (
+              <div className="rounded-md border border-hairline bg-surface-inset overflow-hidden">
+                <div className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-hairline">
+                  <button
+                    type="button"
+                    onClick={() => setShowRawJson((v) => !v)}
+                    className="text-xs font-medium text-accent-ink hover:text-accent-ink cursor-pointer"
+                  >
+                    {showRawJson ? 'Hide raw tags JSON' : `Show raw tags JSON (${exifData.tagCount})`}
+                  </button>
+                  <div className="flex items-center gap-2">
+                    <CopyButton text={rawJsonString} label="Copy JSON" />
+                    <DownloadButton
+                      filename={`${file.name.replace(/\.[^.]+$/, '')}-exif.json`}
+                      jsonData={exifData.raw}
+                      label="Export"
+                    />
+                  </div>
+                </div>
+                {showRawJson && (
+                  <pre className="p-4 text-[11px] font-mono text-ink-3 overflow-x-auto max-h-64 leading-relaxed">
+                    {rawJsonString}
+                  </pre>
+                )}
+              </div>
+            )}
           </div>
         </div>
-        {file && (
-          <button 
-            onClick={reset}
-            className="p-2 hover:bg-white/10 rounded-full transition-colors text-white/40 hover:text-white"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        )}
-      </div>
-
-      <div className="p-6">
-        {!file ? (
-          <div 
-            onClick={() => fileInputRef.current?.click()}
-            className="border-2 border-dashed border-white/10 rounded-2xl p-12 text-center hover:border-cyber-blue/50 hover:bg-cyber-blue/5 transition-all cursor-pointer group"
-          >
-            <input 
-              type="file" 
-              ref={fileInputRef} 
-              onChange={handleFileChange} 
-              className="hidden" 
-              accept="image/jpeg,image/png"
-            />
-            <div className="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
-              <Upload className="w-8 h-8 text-white/20 group-hover:text-cyber-blue" />
-            </div>
-            <h4 className="text-sm font-bold mb-1">Drop image here</h4>
-            <p className="text-xs text-white/40">Supports JPG, PNG (Max 10MB)</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {/* Left Column: Preview & Security Insights */}
-            <div className="space-y-6">
-              <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-black/40 aspect-video flex items-center justify-center">
-                {previewUrl && (
-                  <img src={previewUrl} alt="Preview" className="max-w-full max-h-full object-contain" />
-                )}
-                {isAnalyzing && (
-                  <div className="absolute inset-0 bg-black/60 backdrop-blur-sm flex flex-col items-center justify-center gap-3">
-                    <RefreshCw className="w-8 h-8 text-cyber-blue animate-spin" />
-                    <p className="text-xs font-bold text-cyber-blue animate-pulse">EXTRACTING METADATA...</p>
-                  </div>
-                )}
-              </div>
-
-              {/* Security Insights */}
-              <div className="space-y-3">
-                <h4 className="text-[10px] font-bold uppercase tracking-widest text-white/30 flex items-center gap-2">
-                  <Shield className="w-3 h-3" />
-                  Security Insights
-                </h4>
-                <div className="grid gap-2">
-                  {exifData ? (
-                    <>
-                      {exifData.lat !== undefined && (
-                        <div className="bg-cyber-red/10 border border-cyber-red/30 p-3 rounded-xl flex items-start gap-3">
-                          <ShieldAlert className="w-4 h-4 text-cyber-red shrink-0 mt-0.5" />
-                          <div>
-                            <p className="text-xs font-bold text-cyber-red">GPS Data Found</p>
-                            <p className="text-[10px] text-white/60 leading-relaxed">Exact coordinates are embedded. This reveals your physical location.</p>
-                          </div>
-                        </div>
-                      )}
-                      {exifData.dateTime && (
-                        <div className="bg-cyber-yellow/10 border border-cyber-yellow/30 p-3 rounded-xl flex items-start gap-3">
-                          <AlertTriangle className="w-4 h-4 text-cyber-yellow shrink-0 mt-0.5" />
-                          <div>
-                            <p className="text-xs font-bold text-cyber-yellow">Timestamp Detected</p>
-                            <p className="text-[10px] text-white/60 leading-relaxed">The exact time of capture is visible. Can be used for pattern tracking.</p>
-                          </div>
-                        </div>
-                      )}
-                      {(exifData.make || exifData.model) && (
-                        <div className="bg-cyber-blue/10 border border-cyber-blue/30 p-3 rounded-xl flex items-start gap-3">
-                          <Info className="w-4 h-4 text-cyber-blue shrink-0 mt-0.5" />
-                          <div>
-                            <p className="text-xs font-bold text-cyber-blue">Device Info Exposed</p>
-                            <p className="text-[10px] text-white/60 leading-relaxed">Camera/Phone model is visible. Contributes to digital fingerprinting.</p>
-                          </div>
-                        </div>
-                      )}
-                      {exifData.lat === undefined && !exifData.dateTime && !exifData.make && !exifData.model && (
-                        <div className="bg-cyber-green/10 border border-cyber-green/30 p-3 rounded-xl flex items-start gap-3">
-                          <ShieldCheck className="w-4 h-4 text-cyber-green shrink-0 mt-0.5" />
-                          <div>
-                            <p className="text-xs font-bold text-cyber-green">Clean Metadata</p>
-                            <p className="text-[10px] text-white/60 leading-relaxed">No sensitive EXIF tags were found in this image.</p>
-                          </div>
-                        </div>
-                      )}
-                    </>
-                  ) : (
-                    <div className="h-24 bg-white/5 rounded-xl animate-pulse" />
-                  )}
-                </div>
-              </div>
-
-              <div className="flex gap-3 pt-2">
-                <button 
-                  onClick={removeMetadata}
-                  className="w-full bg-cyber-blue text-black py-4 rounded-xl text-sm font-bold hover:bg-cyber-blue/90 transition-all flex items-center justify-center gap-3 shadow-[0_0_20px_rgba(0,255,255,0.2)]"
-                >
-                  <Download className="w-5 h-5" /> Download Cleaned Image
-                </button>
-              </div>
-            </div>
-
-            {/* Right Column: Data Sections */}
-            <div className="space-y-6">
-              {/* Section 1: Basic Info */}
-              <div className="space-y-3">
-                <h4 className="text-[10px] font-bold uppercase tracking-widest text-white/30 flex items-center gap-2">
-                  <FileText className="w-3 h-3" />
-                  Basic Information
-                </h4>
-                <div className="bg-black/20 rounded-xl border border-white/5 p-4 grid grid-cols-2 gap-4">
-                  <div>
-                    <p className="text-[10px] text-white/40 uppercase mb-1">Filename</p>
-                    <p className="text-xs font-mono truncate">{exifData?.fileName || '...'}</p>
-                  </div>
-                  <div>
-                    <p className="text-[10px] text-white/40 uppercase mb-1">Format</p>
-                    <p className="text-xs font-mono">{exifData?.format || '...'}</p>
-                  </div>
-                  <div>
-                    <p className="text-[10px] text-white/40 uppercase mb-1">Resolution</p>
-                    <p className="text-xs font-mono">{exifData?.width ? `${exifData.width} x ${exifData.height}` : '...'}</p>
-                  </div>
-                  <div>
-                    <p className="text-[10px] text-white/40 uppercase mb-1">File Size</p>
-                    <p className="text-xs font-mono">{exifData?.fileSize || '...'}</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Section 2: Metadata */}
-              <div className="space-y-3">
-                <h4 className="text-[10px] font-bold uppercase tracking-widest text-white/30 flex items-center gap-2">
-                  <Camera className="w-3 h-3" />
-                  Embedded Metadata
-                </h4>
-                <div className="bg-black/20 rounded-xl border border-white/5 p-4 space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-4">
-                    <div className="flex items-center gap-2 shrink-0">
-                      <Monitor className="w-4 h-4 text-white/20" />
-                      <span className="text-xs text-white/60">Device</span>
-                    </div>
-                    <span className="text-xs font-bold sm:text-right break-words">{exifData?.model ? `${exifData.make} ${exifData.model}` : 'Not available'}</span>
-                  </div>
-                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-1 sm:gap-4">
-                    <div className="flex items-center gap-2 shrink-0 mt-0.5">
-                      <Calendar className="w-4 h-4 text-white/20" />
-                      <span className="text-xs text-white/60">Timestamp</span>
-                    </div>
-                    <span className="text-xs font-bold sm:text-right break-words">{exifData?.dateTime || 'Time not available'}</span>
-                  </div>
-                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-1 sm:gap-4">
-                    <div className="flex items-center gap-2 shrink-0 mt-0.5">
-                      <ApertureIcon className="w-4 h-4 text-white/20" />
-                      <span className="text-xs text-white/60">Software</span>
-                    </div>
-                    <span className="text-xs font-bold sm:text-right break-all">{exifData?.software || 'Not available'}</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Section 3: Location */}
-              <div className="space-y-3">
-                <h4 className="text-[10px] font-bold uppercase tracking-widest text-white/30 flex items-center gap-2">
-                  <MapPin className="w-3 h-3" />
-                  Geospatial Data
-                </h4>
-                <div className="bg-black/20 rounded-xl border border-white/5 p-4">
-                  {exifData?.lat !== undefined && exifData?.lng !== undefined ? (
-                    <div className="space-y-4">
-                      <div className="grid grid-cols-2 gap-4">
-                        <div>
-                          <p className="text-[10px] text-white/40 uppercase mb-1">Latitude</p>
-                          <p className="text-xs font-mono text-cyber-red">{Number(exifData.lat).toFixed(6)}</p>
-                        </div>
-                        <div>
-                          <p className="text-[10px] text-white/40 uppercase mb-1">Longitude</p>
-                          <p className="text-xs font-mono text-cyber-red">{Number(exifData.lng).toFixed(6)}</p>
-                        </div>
-                      </div>
-                      <a 
-                        href={`https://www.google.com/maps?q=${exifData.lat},${exifData.lng}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-full bg-white/5 hover:bg-white/10 border border-white/10 py-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2"
-                      >
-                        <ExternalLink className="w-4 h-4" /> View on Map
-                      </a>
-                    </div>
-                  ) : (
-                    <div className="flex flex-col items-center justify-center py-6 text-center">
-                      <MapPin className="w-8 h-8 text-white/10 mb-2" />
-                      <p className="text-xs text-white/40">Location not available</p>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
+      )}
     </div>
   );
 };

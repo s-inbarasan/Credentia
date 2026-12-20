@@ -1,0 +1,281 @@
+# Credentia — Full Documentation & Tool Catalog
+
+Last generated: 2026-12-19
+URL: https://credentia-hq.vercel.app
+Contact: credentiasupport@gmail.com
+License: MIT
+Total utilities: 46 (44 client-side on-device, 2 stateless live-check proxies)
+
+## Overview
+Credentia is a zero-retention utility platform combining everyday file, media, and text utilities with developer and defensive cybersecurity tools. It requires no accounts, sets no tracking cookies, stores no payloads, and uses an original geometric Monochrome + Red design system supporting System, Light, and Dark modes.
+
+## Universal File Drop
+Users can drag and drop files, browse files, or paste content (Ctrl+V / Cmd+V). Files are classified in browser RAM (max 25 MB per file) using magic bytes, MIME types, extensions, and text signatures, then matched with relevant tools pre-loaded with the input.
+
+## Privacy & Security Boundaries
+- On-device tools (44): Execute strictly inside browser memory using native Web APIs (Web Crypto API, Canvas, AudioContext, DecompressionStream, FileReader).
+- Stateless proxies (2):
+  - POST /api/check-headers: Fetches public HTTP/HTTPS response headers to bypass CORS; discards response bodies; blocks RFC 1918, loopback, link-local, metadata, and non-HTTP schemes; rate limited per IP.
+  - GET /api/dns: Forwards allowlisted DNS record queries for valid public domains to Cloudflare DNS-over-HTTPS; no storage; rate limited per IP.
+- Browser storage (optional): Only theme preference (credentia_theme_v1) and user-pinned tool IDs (credentia_pinned_tools_v1) in localStorage.
+
+## Complete Tool Directory (46 Tools)
+
+### Files & Data (6)
+Open, inspect, validate, and convert PDFs, ZIP archives, JSON, CSV tables, checksums, and raw file bytes.
+
+- **Format & Validate JSON** (`https://credentia-hq.vercel.app/tools/json-formatter` | docs: `https://credentia-hq.vercel.app/docs/tools/json-formatter`)
+  - Mode: On-device (browser RAM)
+  - Summary: Pretty-print, minify, sort keys, and pinpoint exact syntax errors in JSON files or pasted data.
+  - Notes: Processed entirely in your browser tab. Files never leave your device.
+  - Standards/Tags: RFC 8259, JSON, Format, Validate, Minify
+- **Preview & Convert CSV** (`https://credentia-hq.vercel.app/tools/csv-converter` | docs: `https://credentia-hq.vercel.app/docs/tools/csv-converter`)
+  - Mode: On-device (browser RAM)
+  - Summary: View CSV or TSV files as a searchable table and convert cleanly between CSV and JSON with safe spreadsheet export.
+  - Notes: Runs locally in browser memory with RFC 4180 quote handling and formula-injection escaping.
+  - Standards/Tags: RFC 4180, CSV, TSV, JSON, Table
+- **Inspect PDF Details** (`https://credentia-hq.vercel.app/tools/pdf-inspector` | docs: `https://credentia-hq.vercel.app/docs/tools/pdf-inspector`)
+  - Mode: On-device (browser RAM)
+  - Summary: Check PDF version, page count, document metadata, encryption status, and potentially risky actions like scripts or embedded files.
+  - Notes: Reads PDF bytes locally in your browser without uploading or executing scripts.
+  - Standards/Tags: ISO 32000, PDF, Metadata, Pages, Safety
+- **Open & Inspect ZIP Files** (`https://credentia-hq.vercel.app/tools/zip-inspector` | docs: `https://credentia-hq.vercel.app/docs/tools/zip-inspector`)
+  - Mode: On-device (browser RAM)
+  - Summary: List every file inside a ZIP, DOCX, XLSX, or JAR archive, check for unsafe extraction paths, and preview or download entries.
+  - Notes: Decompresses supported entries locally via native browser DecompressionStream without uploading.
+  - Standards/Tags: APPNOTE.TXT, ZIP, Archive, Files, Path Check
+- **Verify File Checksum** (`https://credentia-hq.vercel.app/tools/file-integrity-verifier` | docs: `https://credentia-hq.vercel.app/docs/tools/file-integrity-verifier`)
+  - Mode: On-device (browser RAM)
+  - Summary: Calculate SHA-256, SHA-512, and SHA-1 fingerprints for any file and compare against a publisher checksum.
+  - Notes: Uses Web Crypto API in local RAM. No files are uploaded to any server.
+  - Standards/Tags: FIPS 180-4, SHA-256, SHA-512, Checksum, Verify
+- **Inspect File Bytes & Hex** (`https://credentia-hq.vercel.app/tools/binary-inspector` | docs: `https://credentia-hq.vercel.app/docs/tools/binary-inspector`)
+  - Mode: On-device (browser RAM)
+  - Summary: Check true file type signatures, spot mismatched file extensions, view randomness charts, read hex dumps, and pull readable text strings.
+  - Notes: Reads file bytes locally (≤10 MB) — never executes or uploads files.
+  - Standards/Tags: Shannon Entropy, Hex, Entropy, File Type, Strings
+
+### Images & Audio (5)
+Resize and convert photos, remove hidden camera info, clean SVGs safely, inspect audio waveforms, and hide messages.
+
+- **Resize & Convert Images** (`https://credentia-hq.vercel.app/tools/image-converter` | docs: `https://credentia-hq.vercel.app/docs/tools/image-converter`)
+  - Mode: On-device (browser RAM)
+  - Summary: Resize photos, adjust compression quality, and convert between PNG, JPEG, and WebP right inside your browser.
+  - Notes: Canvas rendering happens strictly on your device. Original files are never altered or uploaded.
+  - Standards/Tags: HTML5 Canvas, PNG, JPEG, WebP, Resize, Compress
+- **Remove Hidden Photo Info** (`https://credentia-hq.vercel.app/tools/exif-analyzer` | docs: `https://credentia-hq.vercel.app/docs/tools/exif-analyzer`)
+  - Mode: On-device (browser RAM)
+  - Summary: View camera model, software, dates, and GPS location inside JPEG, PNG, or WebP photos and download a clean stripped copy.
+  - Notes: Runs entirely in browser memory (10 MB limit). Preserves alpha transparency on PNG and WebP exports.
+  - Standards/Tags: EXIF 2.32, EXIF, GPS, Photos, Privacy
+- **Preview & Clean SVG** (`https://credentia-hq.vercel.app/tools/svg-preview` | docs: `https://credentia-hq.vercel.app/docs/tools/svg-preview`)
+  - Mode: On-device (browser RAM)
+  - Summary: Safely preview SVG vector graphics while stripping embedded scripts, unsafe links, and inline event handlers.
+  - Notes: Sanitized SVG previews load inside isolated image tags — never injected directly into the page.
+  - Standards/Tags: SVG 2, SVG, Vector, Clean, Preview
+- **Inspect & Trim Audio** (`https://credentia-hq.vercel.app/tools/audio-inspector` | docs: `https://credentia-hq.vercel.app/docs/tools/audio-inspector`)
+  - Mode: On-device (browser RAM)
+  - Summary: View audio waveform, duration, sample rate, and channels, play it back, and export a trimmed WAV clip.
+  - Notes: Decoded locally via Web Audio API. Audio files never leave your browser.
+  - Standards/Tags: Web Audio API, Audio, Waveform, Trim, WAV
+- **Hide or Read Messages in Images** (`https://credentia-hq.vercel.app/tools/steganography-lab` | docs: `https://credentia-hq.vercel.app/docs/tools/steganography-lab`)
+  - Mode: On-device (browser RAM)
+  - Summary: Hide short text messages inside PNG image pixels or read hidden messages back with capacity tracking.
+  - Notes: Concealment only — combine with Encrypt Text when confidentiality is required.
+  - Standards/Tags: RGB LSB Encoding, PNG, Hide Text, LSB, Pixels
+
+### Text & Writing (3)
+Count words and reading time, compare two drafts side-by-side, change letter case, sort lines, and remove duplicates.
+
+- **Count Words & Text Stats** (`https://credentia-hq.vercel.app/tools/word-counter` | docs: `https://credentia-hq.vercel.app/docs/tools/word-counter`)
+  - Mode: On-device (browser RAM)
+  - Summary: Count words, characters, sentences, paragraphs, reading time, speaking time, and most repeated words instantly.
+  - Notes: Runs offline in browser memory. Text is never saved or transmitted.
+  - Standards/Tags: UTF-8, Words, Characters, Reading Time, Stats
+- **Compare Two Texts** (`https://credentia-hq.vercel.app/tools/text-compare` | docs: `https://credentia-hq.vercel.app/docs/tools/text-compare`)
+  - Mode: On-device (browser RAM)
+  - Summary: Spot every added, removed, or unchanged line between two drafts, configs, or JSON snippets with unified or side-by-side diff.
+  - Notes: Computed locally in your browser. Export results as a standard .diff file.
+  - Standards/Tags: LCS Diff, Diff, Compare, Lines, Text
+- **Convert Case & Clean Text** (`https://credentia-hq.vercel.app/tools/case-formatter` | docs: `https://credentia-hq.vercel.app/docs/tools/case-formatter`)
+  - Mode: On-device (browser RAM)
+  - Summary: Switch between UPPER, lower, Title, camelCase, snake_case, and URL slugs, or trim spaces, sort lines, and remove duplicates.
+  - Notes: Instant offline text formatting with one-click copy and download.
+  - Standards/Tags: Unicode, Case, Slug, Sort, Deduplicate
+
+### Developer Tools (11)
+Generate IDs and timestamps, explain cron schedules, test regexes safely, decode tokens, scan code, and build CSP/SRI tags.
+
+- **Generate UUIDs & Random IDs** (`https://credentia-hq.vercel.app/tools/uuid-generator` | docs: `https://credentia-hq.vercel.app/docs/tools/uuid-generator`)
+  - Mode: On-device (browser RAM)
+  - Summary: Generate secure random UUID v4, time-sortable UUID v7, or compact NanoID strings in bulk with custom formatting.
+  - Notes: Generated locally with Web Crypto CSPRNG.
+  - Standards/Tags: RFC 9562, UUID, UUID v7, NanoID, Random ID
+- **Convert Timestamps & Cron** (`https://credentia-hq.vercel.app/tools/timestamp-converter` | docs: `https://credentia-hq.vercel.app/docs/tools/timestamp-converter`)
+  - Mode: On-device (browser RAM)
+  - Summary: Convert Unix timestamps (seconds or ms) to readable dates and back, or explain 5-field cron schedules with upcoming runs.
+  - Notes: Calculated locally using your browser timezone and UTC.
+  - Standards/Tags: ISO 8601, Unix, Epoch, Date, Cron
+- **Encode & Decode Text** (`https://credentia-hq.vercel.app/tools/cyber-decoder` | docs: `https://credentia-hq.vercel.app/docs/tools/cyber-decoder`)
+  - Mode: On-device (browser RAM)
+  - Summary: Convert text between Base64, Base64URL, Hex, URL encoding, binary, ROT13, and HTML entities with UTF-8 byte counts.
+  - Notes: Pure local string transformations without unsafe HTML parsing.
+  - Standards/Tags: RFC 4648, Base64, URL, Hex, HTML, ROT13
+- **Test Regular Expressions Safely** (`https://credentia-hq.vercel.app/tools/regex-tester` | docs: `https://credentia-hq.vercel.app/docs/tools/regex-tester`)
+  - Mode: On-device (browser RAM)
+  - Summary: Test regex matches and capture groups inside a timeout-guarded Web Worker with warnings for slow backtracking patterns.
+  - Notes: Worker isolation (500 ms limit) keeps your browser tab responsive.
+  - Standards/Tags: ECMAScript RegExp, Regex, ReDoS, Worker, Groups
+- **Inspect & Verify JWT Tokens** (`https://credentia-hq.vercel.app/tools/jwt-inspector` | docs: `https://credentia-hq.vercel.app/docs/tools/jwt-inspector`)
+  - Mode: On-device (browser RAM)
+  - Summary: Decode JWT headers and claims, spot expired or unsafe "alg: none" tokens, and verify HS256/384/512 signatures offline.
+  - Notes: Tokens and test secrets are processed exclusively inside your browser via Web Crypto.
+  - Standards/Tags: RFC 7519, RFC 7515, JWT, Token, HS256, Claims
+- **Scan Code for Security Risks** (`https://credentia-hq.vercel.app/tools/code-scanner` | docs: `https://credentia-hq.vercel.app/docs/tools/code-scanner`)
+  - Mode: On-device (browser RAM)
+  - Summary: Check code snippets across 12 common security rules including SQL concatenation, XSS sinks, hardcoded keys, and weak randomness.
+  - Notes: Heuristic line-based scanner that skips comments. Does not replace full AST or taint analysis.
+  - Standards/Tags: OWASP Top 10, SAST, XSS, SQLi, Secrets
+- **Find Leaked Keys & Passwords** (`https://credentia-hq.vercel.app/tools/secret-scanner` | docs: `https://credentia-hq.vercel.app/docs/tools/secret-scanner`)
+  - Mode: On-device (browser RAM)
+  - Summary: Scan .env, YAML, JSON, and config files for 19 token signatures and suspicious high-randomness values with masked previews.
+  - Notes: Runs strictly in browser memory. Matches are masked and never logged.
+  - Standards/Tags: Offline Heuristics, Secrets, .env, Tokens, API Keys
+- **Build Content Security Policy** (`https://credentia-hq.vercel.app/tools/csp-builder` | docs: `https://credentia-hq.vercel.app/docs/tools/csp-builder`)
+  - Mode: On-device (browser RAM)
+  - Summary: Create Content-Security-Policy rules visually, check existing headers for weak settings, and export HTTP, Nginx, or Caddy snippets.
+  - Notes: Client-side CSP parser and rule grader. Always test in report-only mode first.
+  - Standards/Tags: W3C CSP Level 3, CSP, XSS, Headers, Nginx
+- **Generate CDN Integrity Tags** (`https://credentia-hq.vercel.app/tools/sri-generator` | docs: `https://credentia-hq.vercel.app/docs/tools/sri-generator`)
+  - Mode: On-device (browser RAM)
+  - Summary: Create SHA-256, SHA-384, or SHA-512 integrity hashes and HTML tags for scripts or stylesheets, and verify existing tags.
+  - Notes: Computed locally via Web Crypto API. Files never leave your browser.
+  - Standards/Tags: W3C Subresource Integrity, SRI, CDN, SHA-384, HTML
+- **Calculate Risk Score (CVSS)** (`https://credentia-hq.vercel.app/tools/cvss-calculator` | docs: `https://credentia-hq.vercel.app/docs/tools/cvss-calculator`)
+  - Mode: On-device (browser RAM)
+  - Summary: Compute exact FIRST CVSS v3.1 severity scores, parse vector strings, compare two ratings, and export Markdown advisories.
+  - Notes: Implements the FIRST CVSS v3.1 scoring formula offline.
+  - Standards/Tags: FIRST CVSS v3.1, CVSS, Risk, Severity, Triage
+- **OAuth PKCE & URL Checker** (`https://credentia-hq.vercel.app/tools/oauth-pkce-lab` | docs: `https://credentia-hq.vercel.app/docs/tools/oauth-pkce-lab`)
+  - Mode: On-device (browser RAM)
+  - Summary: Generate secure S256 PKCE codes, state, and nonce values, and check OAuth login URLs for common setup mistakes.
+  - Notes: Uses Web Crypto CSPRNG and SHA-256 strictly in browser memory.
+  - Standards/Tags: RFC 7636, OAuth 2.1, OAuth, PKCE, OIDC, S256
+
+### Passwords & Privacy (10)
+Check password strength, encrypt text, verify hashes, run 2FA codes, generate keys, inspect certificates, and audit browser privacy.
+
+- **Check Password Strength & Generate** (`https://credentia-hq.vercel.app/tools/password-analyzer` | docs: `https://credentia-hq.vercel.app/docs/tools/password-analyzer`)
+  - Mode: On-device (browser RAM)
+  - Summary: Measure how hard a password is to guess, estimate crack time, and create strong random passwords or word passphrases.
+  - Notes: Uses crypto.getRandomValues() strictly inside your browser.
+  - Standards/Tags: NIST SP 800-63B, Password, Strength, Generator, Passphrase
+- **Generate Security Hashes** (`https://credentia-hq.vercel.app/tools/hash-lab` | docs: `https://credentia-hq.vercel.app/docs/tools/hash-lab`)
+  - Mode: On-device (browser RAM)
+  - Summary: Create MD5, SHA-1, SHA-256, SHA-384, and SHA-512 hashes or keyed HMAC signatures, and verify if two digests match.
+  - Notes: Runs in-browser using Web Crypto API and UTF-8 safe MD5.
+  - Standards/Tags: FIPS 180-4, RFC 2104, SHA-256, SHA-512, HMAC, MD5
+- **Encrypt & Decrypt Text (AES)** (`https://credentia-hq.vercel.app/tools/aes-playground` | docs: `https://credentia-hq.vercel.app/docs/tools/aes-playground`)
+  - Mode: On-device (browser RAM)
+  - Summary: Lock or unlock sensitive text with authenticated AES-256-GCM encryption derived from your passphrase using PBKDF2.
+  - Notes: Strictly client-side Web Crypto encryption. Passphrases are never transmitted or stored.
+  - Standards/Tags: NIST SP 800-38D, AES-256, Encrypt, Decrypt, Vault
+- **2FA Code Generator (TOTP)** (`https://credentia-hq.vercel.app/tools/totp-authenticator` | docs: `https://credentia-hq.vercel.app/docs/tools/totp-authenticator`)
+  - Mode: On-device (browser RAM)
+  - Summary: Generate and check 6- or 8-digit one-time login codes (SHA-1/256/512) with live countdowns and otpauth link export.
+  - Notes: Computed locally inside Web Crypto without syncing secrets anywhere.
+  - Standards/Tags: RFC 6238, RFC 4226, 2FA, MFA, TOTP, Codes
+- **Inspect SSL/TLS Certificate** (`https://credentia-hq.vercel.app/tools/cert-decoder` | docs: `https://credentia-hq.vercel.app/docs/tools/cert-decoder`)
+  - Mode: On-device (browser RAM)
+  - Summary: Decode PEM certificates offline to read owner, issuer, expiry date, covered domains (SANs), key type, and fingerprints.
+  - Notes: Pure offline ASN.1 decoder. Does not check online revocation lists.
+  - Standards/Tags: RFC 5280, SSL, TLS, X.509, PEM
+- **Inspect SSH Public Key** (`https://credentia-hq.vercel.app/tools/ssh-key-inspector` | docs: `https://credentia-hq.vercel.app/docs/tools/ssh-key-inspector`)
+  - Mode: On-device (browser RAM)
+  - Summary: Check OpenSSH public keys (Ed25519, RSA, ECDSA, FIDO2) for fingerprints, strength rating, and authorized_keys restrictions.
+  - Notes: Public keys only — rejects private keys. Runs offline via Web Crypto.
+  - Standards/Tags: RFC 4253, SSH, Ed25519, RSA, Fingerprint
+- **Generate Keypair (PEM & JWK)** (`https://credentia-hq.vercel.app/tools/keypair-generator` | docs: `https://credentia-hq.vercel.app/docs/tools/keypair-generator`)
+  - Mode: On-device (browser RAM)
+  - Summary: Create ECDSA or RSA public/private keypairs in your browser, export PEM or JWK, and test live message signing.
+  - Notes: Generated purely in volatile browser RAM via crypto.subtle.generateKey().
+  - Standards/Tags: RFC 7517, RFC 7638, ECDSA, RSA, PEM, JWK
+- **Audit SSH Server Config** (`https://credentia-hq.vercel.app/tools/sshd-auditor` | docs: `https://credentia-hq.vercel.app/docs/tools/sshd-auditor`)
+  - Mode: On-device (browser RAM)
+  - Summary: Check sshd_config files against 16 hardening best practices, flag weak ciphers, and export a cleaned-up configuration.
+  - Notes: Offline config parser covering global settings before Match blocks.
+  - Standards/Tags: CIS Linux Benchmark, OpenSSH, sshd, Hardening, Linux
+- **Check Browser Privacy Exposure** (`https://credentia-hq.vercel.app/tools/browser-fingerprint` | docs: `https://credentia-hq.vercel.app/docs/tools/browser-fingerprint`)
+  - Mode: On-device (browser RAM)
+  - Summary: See what websites can learn about your browser — screen, canvas, WebGL, audio, timezone, and storage — with clear scores.
+  - Notes: Reads signals from this tab locally and never transmits your profile.
+  - Standards/Tags: W3C Fingerprinting Guidance, Privacy, Canvas, WebGL, Tracking
+- **Inspect Server & Security Logs** (`https://credentia-hq.vercel.app/tools/log-analyzer` | docs: `https://credentia-hq.vercel.app/docs/tools/log-analyzer`)
+  - Mode: On-device (browser RAM)
+  - Summary: Spot suspicious requests like SQLi, XSS, Log4Shell, path traversal, scanner bots, and noisy IPs inside Nginx, JSONL, or Syslog files.
+  - Notes: Processes pasted text or uploaded files (≤5 MB) solely in browser RAM.
+  - Standards/Tags: Offline Heuristics, Logs, Nginx, Syslog, Attacks
+
+### Web, Network & Threats (11)
+Check live website headers and DNS records, score suspicious links, inspect email headers, extract IPs, and calculate subnets.
+
+- **Check Website Security Headers** (`https://credentia-hq.vercel.app/tools/header-analyzer` | docs: `https://credentia-hq.vercel.app/docs/tools/header-analyzer`)
+  - Mode: Stateless live-check proxy
+  - Summary: Audit a live website’s HTTP security headers across 9 weighted checks, inspect redirects, and copy ready server fixes.
+  - Notes: Uses the stateless /api/check-headers proxy to bypass browser CORS limits. Private and loopback hosts are blocked.
+  - Standards/Tags: OWASP Secure Headers, Headers, HSTS, CSP, Website
+- **Look Up DNS & Email Records** (`https://credentia-hq.vercel.app/tools/dns-inspector` | docs: `https://credentia-hq.vercel.app/docs/tools/dns-inspector`)
+  - Mode: Stateless live-check proxy
+  - Summary: Check A, AAAA, TXT, MX, NS, CAA, CNAME, and SOA DNS records with automatic SPF and DMARC grading.
+  - Notes: Queries Cloudflare DoH through the stateless /api/dns proxy with an allowlist of 12 record types.
+  - Standards/Tags: RFC 7208, RFC 7489, DNS, SPF, DMARC, MX
+- **Check Suspicious Links & Messages** (`https://credentia-hq.vercel.app/tools/phishing-detector` | docs: `https://credentia-hq.vercel.app/docs/tools/phishing-detector`)
+  - Mode: On-device (browser RAM)
+  - Summary: Scan URLs or suspicious texts for warning signs like fake subdomains, IP addresses, punycode tricks, and urgency cues.
+  - Notes: Offline heuristic analysis only. Never visits or contacts the pasted URL.
+  - Standards/Tags: Offline Heuristics, Phishing, URL, Scam, Safety
+- **Detect Lookalike Domain Names** (`https://credentia-hq.vercel.app/tools/homograph-detector` | docs: `https://credentia-hq.vercel.app/docs/tools/homograph-detector`)
+  - Mode: On-device (browser RAM)
+  - Summary: Decode xn-- Punycode domain names into readable Unicode and highlight deceptive lookalike characters.
+  - Notes: Runs entirely offline using a pure TypeScript Punycode decoder.
+  - Standards/Tags: RFC 3492, UTS #39, Punycode, IDN, Domains, Spoof
+- **Inspect Email Headers** (`https://credentia-hq.vercel.app/tools/email-header-analyzer` | docs: `https://credentia-hq.vercel.app/docs/tools/email-header-analyzer`)
+  - Mode: On-device (browser RAM)
+  - Summary: Check pasted email headers for SPF, DKIM, and DMARC results, mismatched Reply-To addresses, and mail server hops.
+  - Notes: Pasted headers are parsed locally in memory and never uploaded.
+  - Standards/Tags: RFC 5322, RFC 8601, Email, SPF, DKIM, DMARC
+- **Build SPF, DMARC & MTA-STS** (`https://credentia-hq.vercel.app/tools/email-auth-builder` | docs: `https://credentia-hq.vercel.app/docs/tools/email-auth-builder`)
+  - Mode: On-device (browser RAM)
+  - Summary: Check SPF DNS lookup limits, create and grade DMARC records, and generate MTA-STS email security policies.
+  - Notes: Runs offline against pasted records and form fields.
+  - Standards/Tags: RFC 7208, RFC 7489, SPF, DMARC, MTA-STS, Email
+- **Extract & Defang Links, IPs & Hashes** (`https://credentia-hq.vercel.app/tools/ioc-extractor` | docs: `https://credentia-hq.vercel.app/docs/tools/ioc-extractor`)
+  - Mode: On-device (browser RAM)
+  - Summary: Pull IP addresses, URLs, domains, emails, hashes, CVEs, and ATT&CK IDs from messy reports, safely defang links, or export CSV/STIX.
+  - Notes: Pure offline extraction. Never contacts extracted links or addresses.
+  - Standards/Tags: STIX 2.1, IPs, URLs, Hashes, Defang, STIX
+- **Check CORS Sharing Rules** (`https://credentia-hq.vercel.app/tools/cors-analyzer` | docs: `https://credentia-hq.vercel.app/docs/tools/cors-analyzer`)
+  - Mode: On-device (browser RAM)
+  - Summary: Test origin and credential sharing rules for common bypass mistakes and export safer Nginx, Express, or Caddy configs.
+  - Notes: Evaluates CORS rules offline inside your browser.
+  - Standards/Tags: Fetch Standard, CORS, Origins, API, Config
+- **Inspect Raw HTTP Messages** (`https://credentia-hq.vercel.app/tools/http-request-linter` | docs: `https://credentia-hq.vercel.app/docs/tools/http-request-linter`)
+  - Mode: On-device (browser RAM)
+  - Summary: Paste raw HTTP requests or responses to catch conflicting headers, smuggling risks, and weak cookie flags, plus safe cURL export.
+  - Notes: Pure offline RFC linter. Never sends the pasted request.
+  - Standards/Tags: RFC 9110, RFC 9112, HTTP, Cookies, cURL, Headers
+- **Calculate IP Subnets (CIDR)** (`https://credentia-hq.vercel.app/tools/cidr-calculator` | docs: `https://credentia-hq.vercel.app/docs/tools/cidr-calculator`)
+  - Mode: On-device (browser RAM)
+  - Summary: Calculate network ranges, broadcast addresses, usable hosts, binary masks, IP membership checks, and subnet splits.
+  - Notes: Pure bitwise calculation executed offline in your browser tab.
+  - Standards/Tags: RFC 4632, RFC 3021, CIDR, IPv4, IPv6, Subnet
+- **Look Up Common Network Ports** (`https://credentia-hq.vercel.app/tools/port-explorer` | docs: `https://credentia-hq.vercel.app/docs/tools/port-explorer`)
+  - Mode: On-device (browser RAM)
+  - Summary: Search 52 common TCP and UDP ports with plain descriptions, risk notes, and firewall hardening tips.
+  - Notes: Offline local reference database. Does not scan external hosts.
+  - Standards/Tags: IANA Service Registry, Ports, TCP, UDP, Firewall
+
+## Limitations
+- Heuristic checks (phishing scoring, password strength, secret scanning, static code patterns) provide guidance only and do not guarantee complete detection or compliance.
+- Dropped files are capped at 25 MB per file.
+- Offline mode serves cached static shell assets only; live header and DNS checks require internet connectivity.

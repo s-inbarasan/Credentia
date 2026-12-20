@@ -1,0 +1,36 @@
+{
+  "name": "Credentia — Security, Developer & File Workbench",
+  "short_name": "Credentia",
+  "description": "46 practical file, media, text, developer, and security utilities. 44 run strictly inside your browser with zero uploads.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0A0A0A",
+  "theme_color": "#DC2626",
+  "categories": [
+    "utilities",
+    "developer",
+    "security",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

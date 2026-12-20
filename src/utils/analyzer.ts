@@ -1,214 +1,393 @@
+import zxcvbn from 'zxcvbn';
 import { PasswordAnalysis, PhishingAnalysis } from '../types';
 
 export const analyzePassword = (password: string): PasswordAnalysis => {
-  let score = 0;
-  const suggestions: string[] = [];
-
-  if (password.length >= 8) score += 20;
-  else suggestions.push("Increase length to at least 12 characters.");
-
-  if (/[A-Z]/.test(password)) score += 20;
-  else suggestions.push("Add uppercase letters.");
-
-  if (/[a-z]/.test(password)) score += 20;
-  else suggestions.push("Add lowercase letters.");
-
-  if (/[0-9]/.test(password)) score += 20;
-  else suggestions.push("Add numbers.");
-
-  if (/[^A-Za-z0-9]/.test(password)) score += 20;
-  else suggestions.push("Add special symbols.");
-
-  // Common patterns
-  const common = ['password', '123456', 'admin', 'qwerty'];
-  if (common.some(c => password.toLowerCase().includes(c))) {
-    score = Math.max(0, score - 40);
-    suggestions.push("Avoid common words or sequences.");
+  if (!password) {
+    return {
+      strength: 'Very Weak',
+      score: 0,
+      entropyBits: 0,
+      crackTime: 'Instant',
+      crackTimeDisplay: 'Instant (0 seconds)',
+      crackTimes: {
+        onlineThrottled: 'Instant',
+        offlineSlow: 'Instant',
+        offlineFast: 'Instant',
+      },
+      hasLower: false,
+      hasUpper: false,
+      hasDigits: false,
+      hasSymbols: false,
+      length: 0,
+      feedback: {
+        suggestions: ['Enter a password or generate one below to inspect entropy and pattern resilience.'],
+      },
+    };
   }
 
-  let strength: PasswordAnalysis['strength'] = 'Weak';
-  if (score > 40) strength = 'Medium';
-  if (score > 80) strength = 'Strong';
+  const result = zxcvbn(password);
 
-  let crackTime = "Seconds";
-  if (score > 80) crackTime = "Centuries";
-  else if (score > 60) crackTime = "Years";
-  else if (score > 40) crackTime = "Months";
-  else if (score > 20) crackTime = "Days";
+  const hasLower = /[a-z]/.test(password);
+  const hasUpper = /[A-Z]/.test(password);
+  const hasDigits = /[0-9]/.test(password);
+  const hasSymbols = /[^A-Za-z0-9]/.test(password);
 
-  return { strength, score, crackTime, suggestions };
+  let poolSize = 0;
+  if (hasLower) poolSize += 26;
+  if (hasUpper) poolSize += 26;
+  if (hasDigits) poolSize += 10;
+  if (hasSymbols) poolSize += 33;
+
+  const entropyBits = poolSize > 0 ? Math.round(password.length * Math.log2(poolSize)) : 0;
+
+  const scoreMap: Record<number, PasswordAnalysis['strength']> = {
+    0: 'Very Weak',
+    1: 'Weak',
+    2: 'Medium',
+    3: 'Strong',
+    4: 'Very Strong',
+  };
+
+  const crackTimes = {
+    onlineThrottled: String(result.crack_times_display.online_throttling_100_per_hour || 'instant'),
+    offlineSlow: String(result.crack_times_display.offline_slow_hashing_1e4_per_second || 'instant'),
+    offlineFast: String(result.crack_times_display.offline_fast_hashing_1e10_per_second || 'instant'),
+  };
+
+  const suggestions: string[] = [...(result.feedback.suggestions || [])];
+  if (password.length < 14) {
+    suggestions.push('Use at least 14 characters — length dominates brute-force search cost.');
+  }
+  if (!hasSymbols) {
+    suggestions.push('Add symbols or switch to a 5+ word random passphrase.');
+  }
+  if (!hasDigits) {
+    suggestions.push('Include non-sequential numbers to break common word mutations.');
+  }
+  if (!hasUpper) {
+    suggestions.push('Mix uppercase and lowercase characters across non-initial positions.');
+  }
+
+  return {
+    strength: scoreMap[result.score] || 'Medium',
+    score: result.score * 25,
+    entropyBits,
+    crackTime: crackTimes.offlineSlow,
+    crackTimeDisplay: crackTimes.offlineSlow,
+    crackTimes,
+    hasLower,
+    hasUpper,
+    hasDigits,
+    hasSymbols,
+    length: password.length,
+    feedback: {
+      warning: result.feedback.warning || undefined,
+      suggestions: Array.from(new Set(suggestions)),
+    },
+  };
 };
 
-export const analyzePhishing = (text: string): PhishingAnalysis => {
+function calculateShannonEntropy(str: string): number {
+  if (!str) return 0;
+  const freq: Record<string, number> = {};
+  for (const ch of str) {
+    freq[ch] = (freq[ch] || 0) + 1;
+  }
+  let entropy = 0;
+  const len = str.length;
+  for (const count of Object.values(freq)) {
+    const p = count / len;
+    entropy -= p * Math.log2(p);
+  }
+  return entropy;
+}
+
+const SUSPICIOUS_TLDS = new Set([
+  'tk', 'ml', 'ga', 'cf', 'gq', 'zip', 'mov', 'top', 'xyz', 'click', 'rest', 'gq', 'work', 'support', 'cam',
+]);
+
+const SHARED_TUNNEL_DOMAINS = [
+  'trycloudflare.com',
+  'ngrok.io',
+  'ngrok-free.app',
+  'serveo.net',
+  'localtunnel.me',
+  '000webhostapp.com',
+];
+
+const SHARED_HOSTING_DOMAINS = [
+  'pages.dev',
+  'workers.dev',
+  'firebaseapp.com',
+  'web.app',
+  'vercel.app',
+  'netlify.app',
+  'glitch.me',
+  'herokuapp.com',
+];
+
+const URL_SHORTENERS = new Set([
+  'bit.ly', 'tinyurl.com', 't.co', 'rb.gy', 'is.gd', 'cutt.ly', 's.id', 'ow.ly', 'shorturl.at', 'rebrand.ly',
+]);
+
+const BRAND_KEYWORDS = [
+  'paypal', 'microsoft', 'google', 'apple', 'amazon', 'netflix', 'bank', 'chase',
+  'wellsfargo', 'coinbase', 'binance', 'meta', 'instagram', 'outlook', 'office365',
+  'dropbox', 'docusign', 'steam', 'discord', 'ledger', 'metamask',
+];
+
+const SENSITIVE_PATH_WORDS = [
+  'login', 'signin', 'sign-in', 'auth', 'verify', 'verification', 'password',
+  'reset', 'wallet', 'seedphrase', '2fa', 'mfa', 'session', 'billing', 'kyc',
+];
+
+const URGENCY_KEYWORDS = [
+  'urgent', 'immediate action', 'account suspended', 'access terminated', 'account locked',
+  'security alert', 'unauthorized withdrawal', 'unusual activity', 'final notice',
+  'confirm your identity', 'failure to verify', 'within 24 hours', 'law enforcement',
+  'tax penalty', 'wire transfer', 'verify your account',
+];
+
+export const analyzePhishing = (input: string): PhishingAnalysis => {
+  const text = input.trim();
   const reasons: string[] = [];
+  const evidence: PhishingAnalysis['evidence'] = [];
+  const extractedUrls: PhishingAnalysis['extractedUrls'] = [];
+
   const tips: string[] = [
-    "Never click links from unknown senders.",
-    "Check the sender's email address carefully.",
-    "Look for spelling and grammar mistakes.",
-    "Hover over links to see the actual destination URL."
+    'Verify the registered apex domain (the last two labels before the first slash), not the subdomain prefix.',
+    'Navigate directly to official sites using saved bookmarks rather than links in unsolicited messages.',
+    'Be skeptical of deadlines ("within 24 hours") or threats of suspension designed to rush judgment.',
+    'Check message headers or contact the sender on an independently verified phone number or channel.',
   ];
 
-  // 1. URL Extraction & Basic Preprocessing
-  const urlRegex = /(https?:\/\/[^\s]+)/gi;
-  const urls = text.match(urlRegex);
+  if (!text) {
+    return {
+      riskLevel: 'Safe',
+      score: 0,
+      suspicious: false,
+      reasons: [],
+      evidence: [],
+      tips,
+      extractedUrls: [],
+    };
+  }
+
   let totalScore = 0;
 
-  // 2. Keyword Analysis (Text-based)
-  const suspiciousKeywords = [
-    'urgent', 'verify', 'login', 'account', 'suspended', 'bank', 'prize', 'winner', 
-    'click here', 'action required', 'security alert', 'unauthorized', 'access', 
-    'confirm', 'password reset', 'immediate', 'restricted', 'blocked', 'secure link',
-    'payment failed', 'invoice', 'refund', 'tax', 'irs', 'government'
-  ];
-  const foundKeywords = suspiciousKeywords.filter(k => text.toLowerCase().includes(k));
-  
-  if (foundKeywords.length > 2) {
-    totalScore += 30;
-    reasons.push("Highly urgent or suspicious language detected.");
-  } else if (foundKeywords.length > 0) {
-    totalScore += 15;
-    reasons.push("Contains sensitive keywords often used in phishing.");
-  }
+  // Match HTTP(S) URLs, bracketed IPv6 URLs, or bare domains
+  const urlRegex = /(https?:\/\/[^\s<>"{}|\\^`]+|\b[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+\b(?:\/[^\s<>"{}|\\^`]*)?)/gi;
+  const rawMatches = Array.from(new Set(text.match(urlRegex) || [])).slice(0, 8);
 
-  // 3. Advanced URL Analysis
-  if (urls && urls.length > 0) {
-    urls.forEach(urlStr => {
-      try {
-        const url = new URL(urlStr.toLowerCase());
-        const hostname = url.hostname;
-        const pathname = url.pathname;
-        const subdomain = hostname.split('.').slice(0, -2).join('.');
-        const domain = hostname.split('.').slice(-2).join('.');
+  const candidates =
+    rawMatches.length > 0
+      ? rawMatches
+      : text.includes('.') && !text.includes(' ')
+      ? [text]
+      : [];
 
-        // A. Temporary Tunnel / Hosting Domains / URL Shorteners
-        const tempDomains = [
-          'trycloudflare.com', 'ngrok.io', 'ngrok-free.app', 'localtonet.com', 
-          'serveo.net', 'telebit.io', 'pagekite.me', 'localtunnel.me',
-          'webhook.site', 'glitch.me', 'herokuapp.com', '000webhostapp.com',
-          'bit.ly', 'tinyurl.com', 't.co', 'rb.gy', 'is.gd', 's.id', 'cutt.ly',
-          'cloudflare-gateway.com', 'workers.dev', 'pages.dev', 'firebaseapp.com',
-          'web.app', 'github.io', 'vercel.app', 'netlify.app', 'surge.sh'
-        ];
-        
-        if (tempDomains.some(td => hostname.includes(td))) {
-          totalScore += 75; // Guaranteed High Risk
-          reasons.push(`Uses a temporary tunnel, hosting, or URL shortener domain: ${hostname}`);
-        }
+  for (const rawCandidate of candidates) {
+    const cleaned = rawCandidate.replace(/[.,;!?)]+$/, '');
+    // Skip obvious file extensions like "report.pdf" or version numbers like "v2.0"
+    if (/^\d+\.\d+(\.\d+)*$/.test(cleaned)) continue;
 
-        // B. Suspicious TLDs
-        const suspiciousTLDs = ['.xyz', '.top', '.pw', '.tk', '.ga', '.cf', '.ml', '.bid', '.loan', '.download', '.date', '.review', '.country', '.stream', '.gdn', '.mom', '.xin', '.kim', '.men', '.win', '.vip', '.work', '.click', '.link'];
-        if (suspiciousTLDs.some(tld => hostname.endsWith(tld))) {
-          totalScore += 40;
-          reasons.push(`Uses a suspicious or low-cost top-level domain: ${hostname.split('.').pop()}`);
-        }
+    try {
+      const fullUrl = /^https?:\/\//i.test(cleaned) ? cleaned : `https://${cleaned}`;
+      const url = new URL(fullUrl);
+      const hostname = url.hostname.toLowerCase();
+      const pathname = url.pathname.toLowerCase();
+      const isIpv4 = /^(\d{1,3}\.){3}\d{1,3}$/.test(hostname);
+      const isIpv6 = hostname.startsWith('[') && hostname.endsWith(']');
+      const isIp = isIpv4 || isIpv6;
+      const hasPunycode = hostname.includes('xn--') || /[^\u0000-\u007F]/.test(hostname);
 
-        // C. Suspicious Subdomain Patterns
-        if (subdomain) {
-          // Excessive hyphens
-          const hyphenCount = (subdomain.match(/-/g) || []).length;
-          if (hyphenCount >= 3) {
-            totalScore += 40;
-            reasons.push("Excessive hyphens in subdomain, typical of phishing links.");
-          }
+      extractedUrls.push({
+        raw: fullUrl,
+        hostname,
+        protocol: url.protocol,
+        pathname,
+        hasPunycode,
+        isIpAddress: isIp,
+        isIpv6,
+      });
 
-          // Random-looking strings (basic heuristic: length and lack of vowels)
-          if (subdomain.length > 20 && !/[aeiou]{2,}/i.test(subdomain)) {
-            totalScore += 35;
-            reasons.push("Subdomain appears to be a random or generated string.");
-          }
-
-          // Brand Impersonation (Basic)
-          const commonBrands = [
-            'google', 'microsoft', 'facebook', 'apple', 'amazon', 'paypal', 
-            'netflix', 'bank', 'secure', 'support', 'login', 'verify', 
-            'account', 'billing', 'security', 'wallet', 'crypto', 'coinbase', 'binance',
-            'instagram', 'twitter', 'linkedin', 'whatsapp', 'telegram', 'outlook', 'gmail'
-          ];
-          
-          const impersonated = commonBrands.find(brand => {
-            // Check if brand is in subdomain but the main domain is NOT the official one
-            const isOfficial = hostname.endsWith(`${brand}.com`) || hostname.endsWith(`${brand}.net`) || hostname.endsWith(`${brand}.org`) || hostname.endsWith(`${brand}.co`);
-            return subdomain.includes(brand) && !isOfficial;
-          });
-
-          if (impersonated) {
-            totalScore += 60;
-            reasons.push(`Potential brand or service impersonation detected: "${impersonated}" in subdomain.`);
-          }
-        }
-
-        // D. Phishing Keywords in URL
-        const urlKeywords = ['login', 'verify', 'secure', 'account', 'update', 'signin', 'billing', 'portal', 'confirm', 'unauthorized', 'access', 'blocked', 'suspended', 'payment', 'refund', 'invoice'];
-        if (urlKeywords.some(k => hostname.includes(k) || pathname.includes(k))) {
-          totalScore += 25;
-          reasons.push("URL contains phishing-related keywords like 'login' or 'verify'.");
-        }
-
-        // E. IP Address as Hostname
-        const ipRegex = /^(\d{1,3}\.){3}\d{1,3}$/;
-        if (ipRegex.test(hostname)) {
-          totalScore += 75;
-          reasons.push(`Uses a raw IP address (${hostname}) instead of a domain name, highly suspicious.`);
-        }
-
-        // F. Protocol Check
-        if (url.protocol === 'http:') {
-          totalScore += 30;
-          reasons.push("Uses unencrypted HTTP protocol instead of HTTPS.");
-        }
-
-        // G. Long URL Check
-        if (urlStr.length > 100) {
-          totalScore += 15;
-          reasons.push("URL is unusually long, which is often used to hide the true destination.");
-        }
-
-        // H. Excessive Subdomains
-        const subdomainParts = hostname.split('.');
-        if (subdomainParts.length > 4) {
-          totalScore += 35;
-          reasons.push("URL has an unusually high number of subdomains, which is a common obfuscation technique.");
-        }
-
-        // I. Obfuscation Techniques
-        if (urlStr.includes('@')) {
-          totalScore += 60;
-          reasons.push("URL contains an '@' symbol, a common technique to hide the actual destination.");
-        }
-
-        if (pathname.includes('//')) {
-          totalScore += 40;
-          reasons.push("URL contains double slashes in the path, which can be used for obfuscation.");
-        }
-
-        if (hostname.includes('xn--')) {
-          totalScore += 65;
-          reasons.push("Punycode detected in domain, potential homograph attack (impersonating a real domain).");
-        }
-
-        if (/%[0-9a-f]{2}/i.test(urlStr)) {
-          totalScore += 20;
-          reasons.push("URL contains encoded characters, which can be used to hide malicious patterns.");
-        }
-      } catch (e) {
-        totalScore += 10;
-        reasons.push("Contains a malformed or suspicious URL structure.");
+      if (isIp) {
+        totalScore += 65;
+        reasons.push(`Uses raw IP address (${hostname}) instead of a registered domain.`);
+        evidence.push({
+          category: 'IP Literal Host',
+          description: `Destination "${hostname}" uses a direct IP address rather than a verified domain name.`,
+          severity: 'danger',
+        });
       }
-    });
-  } else if (text.length < 50 && foundKeywords.length > 0) {
-    // Short message with keywords but no link (might be a precursor)
-    totalScore += 15;
+
+      if (hasPunycode) {
+        totalScore += 60;
+        reasons.push(`Encoded Unicode / Punycode detected in "${hostname}".`);
+        evidence.push({
+          category: 'IDN / Punycode',
+          description: `Domain "${hostname}" contains non-ASCII or xn-- punycode characters commonly used in lookalike attacks.`,
+          severity: 'danger',
+        });
+      }
+
+      const matchedTunnel = SHARED_TUNNEL_DOMAINS.find((t) => hostname === t || hostname.endsWith(`.${t}`));
+      if (matchedTunnel) {
+        totalScore += 50;
+        reasons.push(`Routed through ephemeral tunnel domain (${matchedTunnel}).`);
+        evidence.push({
+          category: 'Tunnel Infrastructure',
+          description: `"${hostname}" uses ${matchedTunnel}, which is frequently abused for short-lived phishing kits.`,
+          severity: 'danger',
+        });
+      } else {
+        const matchedHost = SHARED_HOSTING_DOMAINS.find((h) => hostname === h || hostname.endsWith(`.${h}`));
+        if (matchedHost) {
+          totalScore += 12;
+          reasons.push(`Hosted on multi-tenant static/cloud platform (${matchedHost}).`);
+          evidence.push({
+            category: 'Shared Hosting',
+            description: `"${hostname}" resides on shared hosting (${matchedHost}). Verify ownership carefully if unexpected.`,
+            severity: 'info',
+          });
+        }
+      }
+
+      if (URL_SHORTENERS.has(hostname)) {
+        totalScore += 25;
+        reasons.push(`URL shortener (${hostname}) masks the final destination.`);
+        evidence.push({
+          category: 'Shortened Link',
+          description: `"${hostname}" obscures the true target host until resolved.`,
+          severity: 'warning',
+        });
+      }
+
+      // Subdomain impersonation check
+      const parts = hostname.split('.');
+      if (parts.length > 2 && !isIp) {
+        const apex = parts.slice(-2).join('.');
+        const subdomains = parts.slice(0, -2).join('.');
+        const impersonated = BRAND_KEYWORDS.find((b) => subdomains.includes(b));
+        if (impersonated && !apex.includes(impersonated)) {
+          totalScore += 55;
+          reasons.push(`Brand keyword "${impersonated}" placed inside subdomain of "${apex}".`);
+          evidence.push({
+            category: 'Brand Subdomain Spoofing',
+            description: `Subdomain references "${impersonated}" while the actual apex domain is "${apex}".`,
+            severity: 'danger',
+          });
+        }
+      }
+
+      // Suspicious TLD check
+      const tld = !isIp && parts.length >= 2 ? parts[parts.length - 1] : '';
+      if (tld && SUSPICIOUS_TLDS.has(tld)) {
+        totalScore += 18;
+        reasons.push(`Uses high-abuse TLD ".${tld}".`);
+        evidence.push({
+          category: 'TLD Reputation',
+          description: `Top-level domain ".${tld}" has a disproportionately high rate of disposable phishing registrations.`,
+          severity: 'warning',
+        });
+      }
+
+      // Embedded userinfo (@ symbol)
+      if (cleaned.includes('@') || url.username || url.password) {
+        totalScore += 55;
+        reasons.push('Contains "@" credential-bypass syntax before the destination host.');
+        evidence.push({
+          category: 'Userinfo Obfuscation',
+          description: 'Browsers ignore text preceding "@" when routing, letting attackers disguise the real host.',
+          severity: 'danger',
+        });
+      }
+
+      // Double percent-encoding check
+      if (/%25[0-9a-f]{2}/i.test(cleaned)) {
+        totalScore += 25;
+        reasons.push('Double percent-encoding detected in URL.');
+        evidence.push({
+          category: 'Encoding Obfuscation',
+          description: 'Nested URL encoding (%25XX) is often used to evade naive string filters.',
+          severity: 'warning',
+        });
+      }
+
+      // Plain HTTP check
+      if (/^http:\/\//i.test(cleaned)) {
+        totalScore += 20;
+        reasons.push('Uses unencrypted HTTP transport instead of HTTPS.');
+        evidence.push({
+          category: 'Unencrypted Transport',
+          description: `Link "${cleaned}" uses plain HTTP, allowing interception or tampering in transit.`,
+          severity: 'warning',
+        });
+      }
+
+      // High-entropy random subdomain check
+      if (!isIp && parts.length > 2) {
+        const subEntropy = calculateShannonEntropy(parts[0]);
+        if (parts[0].length >= 16 && subEntropy > 3.6) {
+          totalScore += 15;
+          reasons.push(`High-entropy subdomain label "${parts[0].slice(0, 20)}..." detected.`);
+          evidence.push({
+            category: 'Randomized Subdomain',
+            description: `Leading label has high Shannon entropy (${subEntropy.toFixed(2)} bits/char), typical of generated phishing links.`,
+            severity: 'warning',
+          });
+        }
+      }
+
+      // Sensitive authentication path words
+      const foundPaths = SENSITIVE_PATH_WORDS.filter((w) => pathname.includes(w));
+      if (foundPaths.length > 0) {
+        totalScore += 15;
+        reasons.push(`Path references authentication actions: ${foundPaths.join(', ')}.`);
+        evidence.push({
+          category: 'Sensitive Endpoint',
+          description: `Path contains credential-related keywords (${foundPaths.join(', ')}). Confirm you initiated this request.`,
+          severity: 'info',
+        });
+      }
+    } catch {
+      totalScore += 10;
+      evidence.push({
+        category: 'Malformed URI',
+        description: `Could not strictly parse "${cleaned}" as a standard RFC 3986 URL.`,
+        severity: 'info',
+      });
+    }
   }
 
-  // 4. Final Risk Scoring
-  let riskLevel: PhishingAnalysis['riskLevel'] = 'Low';
-  if (totalScore >= 70) riskLevel = 'High';
-  else if (totalScore >= 35) riskLevel = 'Medium';
+  // Message social engineering triggers
+  const lowerText = text.toLowerCase();
+  const foundUrgency = URGENCY_KEYWORDS.filter((k) => lowerText.includes(k));
+  if (foundUrgency.length > 0) {
+    totalScore += Math.min(35, foundUrgency.length * 14);
+    reasons.push(`Social-engineering urgency cues found: "${foundUrgency.slice(0, 3).join('", "')}".`);
+    evidence.push({
+      category: 'Social Engineering',
+      description: `Detected ${foundUrgency.length} urgency/coercion phrase(s): ${foundUrgency.join(', ')}.`,
+      severity: foundUrgency.length >= 2 ? 'danger' : 'warning',
+    });
+  }
+
+  const finalScore = Math.min(100, totalScore);
+  let riskLevel: PhishingAnalysis['riskLevel'] = 'Safe';
+  if (finalScore >= 75) riskLevel = 'Critical';
+  else if (finalScore >= 50) riskLevel = 'High';
+  else if (finalScore >= 25) riskLevel = 'Medium';
+  else if (finalScore > 0) riskLevel = 'Low';
 
   return {
     riskLevel,
-    suspicious: totalScore >= 30,
-    reasons: Array.from(new Set(reasons)), // Remove duplicates
-    tips
+    score: finalScore,
+    suspicious: finalScore >= 25,
+    reasons: Array.from(new Set(reasons)),
+    evidence,
+    tips,
+    extractedUrls,
+    extractedUrl: extractedUrls[0],
   };
 };

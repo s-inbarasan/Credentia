@@ -1,5 +1,6 @@
 import React from 'react';
 import { navigate } from '../utils/router';
+import { CLIENT_TOOLS_COUNT, PROXY_TOOLS_COUNT, TOOLS_REGISTRY } from '../data/toolsRegistry';
 import { BackButton } from '../components/ui/WorkbenchUI';
 
 export const PrivacyPage: React.FC = () => (
@@ -13,7 +14,7 @@ export const PrivacyPage: React.FC = () => (
         Privacy Policy
       </h1>
       <p className="text-xs font-mono text-ink-muted">
-        Last updated: December 19, 2026 · Zero-Retention Workbench Model
+        Last updated: December 20, 2026 · Zero-Retention Workbench Model
       </p>
     </header>
 
@@ -26,14 +27,14 @@ export const PrivacyPage: React.FC = () => (
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-base font-semibold text-ink">2. Client-Side Tool Processing (44 Tools &amp; Universal File Drop)</h2>
+        <h2 className="text-base font-semibold text-ink">2. Client-Side Tool Processing ({CLIENT_TOOLS_COUNT} of {TOOLS_REGISTRY.length} Web Tools &amp; Universal File Drop)</h2>
         <p>
-          Files, images, PDFs, ZIP archives, SVGs, audio clips, CSV/JSON data, or text pasted into the Universal File Drop stay solely inside browser memory (RAM) and are never uploaded. All 44 on-device utilities — including file &amp; media converters, text counters/diffs, UUID/timestamp/cron tools, password analysis, hashing/HMAC, AES-256-GCM encryption, Web Crypto keypairs, TOTP codes, SSH &amp; X.509 inspection, encoding/decoding, port reference, CIDR math, CORS analysis, HTTP linting, URL checks, Punycode decoding, email forensics, SPF/DMARC/MTA-STS building, IOC extraction, browser privacy audit, EXIF cleaning, checksums, steganography, log analysis, binary inspection, CSP/SRI builders, CVSS scoring, OAuth PKCE, sshd_config auditing, secret scanning, code scanning, regex testing, and JWT inspection — run locally inside your browser tab.
+          Files, images, PDFs, ZIP archives, SVGs, audio clips, CSV/JSON data, or text pasted into the Universal File Drop stay solely inside browser memory (RAM) and are never uploaded. All {CLIENT_TOOLS_COUNT} on-device web utilities — including file &amp; media converters, text counters/diffs, UUID/timestamp/cron tools, password analysis, hashing/HMAC, PBKDF2 KDF lab, AES-256-GCM encryption, WireGuard config generation, Web Crypto keypairs, TOTP codes, SSH &amp; X.509 inspection, DNSSEC DS calculation, encoding/decoding, port reference, CIDR math, CORS analysis, HTTP linting, URL checks, Punycode decoding, email forensics, SPF/DMARC/MTA-STS building, IOC extraction, browser privacy audit, EXIF cleaning, checksums, steganography, log analysis, binary inspection, CSP/SRI, SBOM/SARIF/YARA tools, CVSS scoring, OAuth PKCE, sshd_config auditing, secret scanning, code scanning, regex testing, JWT inspection, and JWT signing — run locally inside your browser tab.
         </p>
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-base font-semibold text-ink">3. Stateless Proxy Endpoints (2 Tools)</h2>
+        <h2 className="text-base font-semibold text-ink">3. Stateless Proxy Endpoints ({PROXY_TOOLS_COUNT} Tools)</h2>
         <ul className="list-disc pl-5 space-y-1.5">
           <li>
             <strong className="text-ink">HTTP Security Header Analyzer (`/api/check-headers`):</strong> The target URL you submit is fetched server-side to bypass browser CORS restrictions. Only response status codes, redirect metadata, and HTTP headers are returned. Response bodies are discarded immediately and not stored by the application.
@@ -52,7 +53,14 @@ export const PrivacyPage: React.FC = () => (
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-base font-semibold text-ink">5. Browser Local Fonts</h2>
+        <h2 className="text-base font-semibold text-ink">5. Optional Local MCP Server &amp; Credentia Local Engine</h2>
+        <p>
+          If you voluntarily install and launch Credentia’s local Model Context Protocol (MCP) server (<code className="font-mono text-xs text-ink-2">credentia-mcp</code>) or <strong className="text-ink">Credentia Local Engine</strong> for Security Arsenal adapters and Osintgram Base mode, execution runs solely on your machine over STDIO pipes or authenticated loopback HTTP (<code className="font-mono text-xs text-ink-2">127.0.0.1</code>) with zero telemetry sent to Credentia. Local credentials (such as Osintgram HikerAPI keys or isolated sessions stored under <code className="font-mono text-xs text-ink-2">0600</code> file permissions) and research dossiers remain strictly on your device and are never transmitted to the hosted website. Outputs passed to third-party AI clients or upstream OSINT APIs remain subject to those providers’ policies.
+        </p>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="text-base font-semibold text-ink">6. Browser Local Fonts</h2>
         <p>
           Interface typography (`IBM Plex Sans` and `JetBrains Mono`) is loaded from Google Fonts. Your browser may send standard HTTPS request headers to Google’s font CDN when downloading those stylesheets.
         </p>
@@ -89,7 +97,7 @@ export const TermsPage: React.FC = () => (
         Terms of Use
       </h1>
       <p className="text-xs font-mono text-ink-muted">
-        Last updated: December 19, 2026
+        Last updated: December 20, 2026
       </p>
     </header>
 
@@ -118,7 +126,14 @@ export const TermsPage: React.FC = () => (
       <section className="space-y-2">
         <h2 className="text-base font-semibold text-ink">4. Key Management Responsibility</h2>
         <p>
-          When using cryptographic utilities such as AES-256-GCM encryption or TOTP verification, you are solely responsible for securing and backing up your passphrases and secrets. Credentia cannot recover lost keys or encrypted data because nothing is stored server-side.
+          When using cryptographic utilities such as AES-256-GCM encryption, WireGuard key generation, or TOTP verification, you are solely responsible for securing and backing up your passphrases and secrets. Credentia cannot recover lost keys or encrypted data because nothing is stored server-side.
+        </p>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="text-base font-semibold text-ink">5. Local MCP Server, Local Engine &amp; Authorized OSINT Responsibility</h2>
+        <p>
+          When running the optional local <code className="font-mono text-xs text-ink-2">credentia-mcp</code> server or Credentia Local Engine (including Osintgram Base mode), you are responsible for keeping execution strictly within authorized public-information research and systems you own or have permission to assess, safeguarding local loopback tokens and credentials, reviewing actions before enabling <code className="font-mono text-xs text-ink-2">--allow-writes</code>, and never attempting private-profile bypass or unauthorized access.
         </p>
       </section>
 

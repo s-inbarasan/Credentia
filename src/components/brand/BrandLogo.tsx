@@ -66,11 +66,11 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         <BrandMark size={iconSize} title="" />
       </span>
       <span className="flex flex-col leading-none">
-        <span className={cn('font-mono font-bold text-ink', wordClass)}>
+        <span className={cn('font-mono font-semibold text-ink', wordClass)}>
           CREDENTIA
         </span>
         {subtitle && (
-          <span className="text-[10px] text-ink-muted tracking-wide mt-0.5 hidden sm:block">
+          <span className="text-[10px] text-ink-muted tracking-wide mt-0.5 hidden xl:block whitespace-nowrap">
             {subtitle}
           </span>
         )}

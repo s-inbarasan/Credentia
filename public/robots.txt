@@ -1,9 +1,11 @@
 User-agent: *
 Allow: /
+Allow: /.well-known/
 Disallow: /api/
 Disallow: /403
 Disallow: /404
 Disallow: /500
 Disallow: /offline
 
+Agentmap: https://credentia-hq.vercel.app/.well-known/ard.json
 Sitemap: https://credentia-hq.vercel.app/sitemap.xml

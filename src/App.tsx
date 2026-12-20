@@ -1,38 +1,149 @@
-import React, { useEffect } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { Toaster } from 'sonner';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { AppShell } from './components/layout/AppShell';
 import { FileDropProvider } from './context/FileDropContext';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
+import { EngineProvider } from './context/EngineContext';
 import { useRouter } from './utils/router';
 import { applyPageMeta, getPageMeta } from './utils/seo';
 import { HomePage } from './pages/HomePage';
-import { ToolsDirectoryPage } from './pages/ToolsDirectoryPage';
-import { ToolWorkspacePage } from './pages/ToolWorkspacePage';
-import { DocsHomePage, GettingStartedPage, ToolDocPage } from './pages/DocsPages';
-import {
-  AboutPage,
-  AiInfoPage,
-  ChangelogPage,
-  ContactPage,
-  FaqPage,
-  SecurityPage,
-  SupportPage,
-} from './pages/CompanyPages';
-import { PrivacyPage, TermsPage } from './pages/LegalPages';
-import {
-  NotFoundPage,
-  OfflinePage,
-  ServerErrorPage,
-  UnauthorizedPage,
-} from './pages/StatusPages';
+
+// Route-level code splitting so initial page load only fetches HomePage essentials
+const ToolsDirectoryPage = lazy(() =>
+  import('./pages/ToolsDirectoryPage').then((m) => ({ default: m.ToolsDirectoryPage }))
+);
+const ToolWorkspacePage = lazy(() =>
+  import('./pages/ToolWorkspacePage').then((m) => ({ default: m.ToolWorkspacePage }))
+);
+const DocsHomePage = lazy(() =>
+  import('./pages/DocsPages').then((m) => ({ default: m.DocsHomePage }))
+);
+const GettingStartedPage = lazy(() =>
+  import('./pages/DocsPages').then((m) => ({ default: m.GettingStartedPage }))
+);
+const ToolDocPage = lazy(() =>
+  import('./pages/DocsPages').then((m) => ({ default: m.ToolDocPage }))
+);
+const AboutPage = lazy(() =>
+  import('./pages/CompanyPages').then((m) => ({ default: m.AboutPage }))
+);
+const AiInfoPage = lazy(() =>
+  import('./pages/CompanyPages').then((m) => ({ default: m.AiInfoPage }))
+);
+const ChangelogPage = lazy(() =>
+  import('./pages/CompanyPages').then((m) => ({ default: m.ChangelogPage }))
+);
+const ContactPage = lazy(() =>
+  import('./pages/CompanyPages').then((m) => ({ default: m.ContactPage }))
+);
+const FaqPage = lazy(() =>
+  import('./pages/CompanyPages').then((m) => ({ default: m.FaqPage }))
+);
+const SecurityPage = lazy(() =>
+  import('./pages/CompanyPages').then((m) => ({ default: m.SecurityPage }))
+);
+const SupportPage = lazy(() =>
+  import('./pages/CompanyPages').then((m) => ({ default: m.SupportPage }))
+);
+const PrivacyPage = lazy(() =>
+  import('./pages/LegalPages').then((m) => ({ default: m.PrivacyPage }))
+);
+const TermsPage = lazy(() =>
+  import('./pages/LegalPages').then((m) => ({ default: m.TermsPage }))
+);
+const IntegrationsHubPage = lazy(() =>
+  import('./pages/integrations/IntegrationsHubPage').then((m) => ({ default: m.IntegrationsHubPage }))
+);
+const McpOverviewPage = lazy(() =>
+  import('./pages/integrations/McpOverviewPage').then((m) => ({ default: m.McpOverviewPage }))
+);
+const ClientGuidePage = lazy(() =>
+  import('./pages/integrations/ClientGuidePage').then((m) => ({ default: m.ClientGuidePage }))
+);
+const IntegrationsTroubleshootingPage = lazy(() =>
+  import('./pages/integrations/IntegrationsSupportPages').then((m) => ({
+    default: m.IntegrationsTroubleshootingPage,
+  }))
+);
+const IntegrationsChangelogPage = lazy(() =>
+  import('./pages/integrations/IntegrationsSupportPages').then((m) => ({
+    default: m.IntegrationsChangelogPage,
+  }))
+);
+const ArsenalDirectoryPage = lazy(() =>
+  import('./pages/arsenal/ArsenalDirectoryPage').then((m) => ({ default: m.ArsenalDirectoryPage }))
+);
+const ArsenalDetailPage = lazy(() =>
+  import('./pages/arsenal/ArsenalDetailPage').then((m) => ({ default: m.ArsenalDetailPage }))
+);
+const EnginePage = lazy(() =>
+  import('./pages/engine/EnginePage').then((m) => ({ default: m.EnginePage }))
+);
+const NotFoundPage = lazy(() =>
+  import('./pages/StatusPages').then((m) => ({ default: m.NotFoundPage }))
+);
+const OfflinePage = lazy(() =>
+  import('./pages/StatusPages').then((m) => ({ default: m.OfflinePage }))
+);
+const ServerErrorPage = lazy(() =>
+  import('./pages/StatusPages').then((m) => ({ default: m.ServerErrorPage }))
+);
+const UnauthorizedPage = lazy(() =>
+  import('./pages/StatusPages').then((m) => ({ default: m.UnauthorizedPage }))
+);
+
+const RouteFallback: React.FC = () => (
+  <div className="fluid-container py-16 flex items-center justify-center" role="status" aria-live="polite">
+    <div className="inline-flex items-center gap-2.5 text-xs font-mono text-ink-muted">
+      <span className="inline-block h-2 w-2 rounded-full bg-accent animate-pulse" aria-hidden="true" />
+      <span>Loading view…</span>
+    </div>
+  </div>
+);
 
 const AppInner: React.FC = () => {
   const { route, goBack } = useRouter();
   const { resolvedTheme } = useTheme();
 
   useEffect(() => {
+    let active = true;
     applyPageMeta(getPageMeta(route));
+    // Dynamically enrich route metadata for heavy catalog pages without bloating the initial entry chunk
+    if (route.name === 'integrations-client') {
+      import('./data/mcpClients')
+        .then(({ getMcpClientById }) => {
+          if (!active) return;
+          const client = getMcpClientById(route.clientId);
+          if (client) {
+            applyPageMeta({
+              title: `${client.name} MCP Setup Guide — Credentia Integrations`,
+              description: `Copy-ready ${client.configFormat.toUpperCase()} configuration, exact file paths, install, verify, and removal commands for connecting ${client.name} to Credentia MCP.`,
+              path: `/integrations/clients/${client.id}`,
+              type: 'article',
+            });
+          }
+        })
+        .catch(() => {});
+    } else if (route.name === 'arsenal-tool') {
+      import('./data/arsenalRegistry')
+        .then(({ getArsenalToolBySlug }) => {
+          if (!active) return;
+          const item = getArsenalToolBySlug(route.slug);
+          if (item) {
+            applyPageMeta({
+              title: `${item.name} — Setup, Safe Usage & Reference | Credentia Arsenal`,
+              description: `${item.primaryCapability} License: ${item.license}. Platforms: ${item.platforms.join(', ')}.`,
+              path: `/arsenal/${item.slug}`,
+              type: 'article',
+            });
+          }
+        })
+        .catch(() => {});
+    }
+    return () => {
+      active = false;
+    };
   }, [route]);
 
   const renderRoute = () => {
@@ -51,6 +162,22 @@ const AppInner: React.FC = () => {
         return <GettingStartedPage />;
       case 'docs-tool':
         return <ToolDocPage toolId={route.toolId} />;
+      case 'integrations':
+        return <IntegrationsHubPage />;
+      case 'integrations-mcp':
+        return <McpOverviewPage />;
+      case 'integrations-client':
+        return <ClientGuidePage clientId={route.clientId} />;
+      case 'integrations-troubleshooting':
+        return <IntegrationsTroubleshootingPage />;
+      case 'integrations-changelog':
+        return <IntegrationsChangelogPage />;
+      case 'arsenal':
+        return <ArsenalDirectoryPage initialCategory={route.category} />;
+      case 'arsenal-tool':
+        return <ArsenalDetailPage slug={route.slug} />;
+      case 'engine':
+        return <EnginePage />;
       case 'security':
         return <SecurityPage />;
       case 'privacy':
@@ -94,9 +221,13 @@ const AppInner: React.FC = () => {
           },
         }}
       />
-      <FileDropProvider>
-        <AppShell route={route}>{renderRoute()}</AppShell>
-      </FileDropProvider>
+      <EngineProvider>
+        <FileDropProvider>
+          <AppShell route={route}>
+            <Suspense fallback={<RouteFallback />}>{renderRoute()}</Suspense>
+          </AppShell>
+        </FileDropProvider>
+      </EngineProvider>
     </>
   );
 };

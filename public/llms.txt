@@ -1,25 +1,44 @@
 # Credentia
 
-> Free browser-first cybersecurity, developer, file, media, and text utility workbench (46 tools total). 44 tools and the Universal File Drop run strictly inside browser memory with no accounts, no tracking cookies, and zero file uploads. Only 2 optional checks use hardened stateless proxies for public HTTP headers and DNS lookups.
+> Free browser-first cybersecurity, developer, file, media, and text utility workbench (53 web tools: 51 strictly on-device, 2 stateless live-check proxies), plus a zero-dependency local MCP server (52 tools for 18 AI clients), 50 curated open-source Security Arsenal projects across 10 collections (including OSINT & Social Media Intelligence with Osintgram Base mode, GPL-3.0), and Credentia Local Engine v1.1.0.
 
 Canonical site: https://credentia-hq.vercel.app
 Contact: credentiasupport@gmail.com
-License: MIT
+License: MIT (upstream Arsenal tools carry their own OSS licenses; Osintgram is GPL-3.0)
 Support: https://buymeacoffee.com/inbarasan
+ARD Discovery: https://credentia-hq.vercel.app/.well-known/ard.json
 
 ## Key Resources
-- [Tools Directory](https://credentia-hq.vercel.app/tools): Search, filter, and launch all 46 tools.
+- [Tools Directory](https://credentia-hq.vercel.app/tools): Search, filter, and launch all 53 web utilities.
+- [Security Arsenal (50 Projects)](https://credentia-hq.vercel.app/arsenal): Open-source tools across 10 collections including OSINT & Social Media Intelligence.
+- [Osintgram (Base Mode)](https://credentia-hq.vercel.app/arsenal/osintgram): Local-only Datalux/Osintgram v2.x integration (GPL-3.0, zero Ollama/AI required, 29 Base-mode commands).
+- [Credentia Local Engine](https://credentia-hq.vercel.app/engine): Zero-config loopback execution environment (v1.1.0, status: awaiting-release-build).
+- [AI Integrations Hub](https://credentia-hq.vercel.app/integrations): MCP setup guides for 18 AI clients including Codex, Claude, OpenCode, Cursor, Windsurf, Cline, Roo Code, Continue, Zed, VS Code Copilot, Antigravity (CLI & Desktop), AnythingLLM, and LM Studio.
+- [MCP Server Overview](https://credentia-hq.vercel.app/integrations/mcp): Zero-dependency credentia-mcp v1.0.0 (52 tools across 8 namespaces).
 - [Documentation](https://credentia-hq.vercel.app/docs): Plain-language guides for every utility.
 - [Getting Started](https://credentia-hq.vercel.app/docs/getting-started): Universal File Drop, shortcuts, pins, and themes.
-- [Full Documentation for AI](https://credentia-hq.vercel.app/llms-full.txt): Complete factual catalog of all 46 tools.
-- [Security Practices](https://credentia-hq.vercel.app/security): SSRF protections, CSP headers, and browser-side isolation.
+- [Full Documentation for AI](https://credentia-hq.vercel.app/llms-full.txt): Complete factual catalog of all 53 tools, 50 Arsenal projects, and MCP/Engine specifications.
+- [ARD Manifest](https://credentia-hq.vercel.app/.well-known/ard.json): Agentic Resource Discovery v1 JSON catalog.
+- [Security Practices](https://credentia-hq.vercel.app/security): SSRF protections, CSP headers, loopback isolation, and browser-side privacy.
 - [Privacy Policy](https://credentia-hq.vercel.app/privacy): Zero-retention data handling policy.
-- [Sitemap](https://credentia-hq.vercel.app/sitemap.xml): Canonical list of all public URLs.
+- [Sitemap](https://credentia-hq.vercel.app/sitemap.xml): Canonical list of all 199 public URLs.
 
-## Categories
+## Web Tool Categories (6)
 - [Files & Data](https://credentia-hq.vercel.app/categories/file-tools): Open, inspect, validate, and convert PDFs, ZIP archives, JSON, CSV tables, checksums, and raw file bytes.
 - [Images & Audio](https://credentia-hq.vercel.app/categories/media-tools): Resize and convert photos, remove hidden camera info, clean SVGs safely, inspect audio waveforms, and hide messages.
 - [Text & Writing](https://credentia-hq.vercel.app/categories/text-tools): Count words and reading time, compare two drafts side-by-side, change letter case, sort lines, and remove duplicates.
-- [Developer Tools](https://credentia-hq.vercel.app/categories/developer-tools): Generate IDs and timestamps, explain cron schedules, test regexes safely, decode tokens, scan code, and build CSP/SRI tags.
-- [Passwords & Privacy](https://credentia-hq.vercel.app/categories/security-privacy): Check password strength, encrypt text, verify hashes, run 2FA codes, generate keys, inspect certificates, and audit browser privacy.
-- [Web, Network & Threats](https://credentia-hq.vercel.app/categories/web-threat): Check live website headers and DNS records, score suspicious links, inspect email headers, extract IPs, and calculate subnets.
+- [Developer Tools](https://credentia-hq.vercel.app/categories/developer-tools): Generate IDs and timestamps, explain cron schedules, test regexes safely, decode tokens, sign JWTs, and build CSP/SRI tags.
+- [Passwords & Privacy](https://credentia-hq.vercel.app/categories/security-privacy): Check password strength, encrypt text, verify hashes, run 2FA codes, build WireGuard configs, test PBKDF2, and audit certificates.
+- [Web, Network & Threats](https://credentia-hq.vercel.app/categories/web-threat): Check live website headers and DNS records, analyze DNSSEC keys, score suspicious links, inspect email headers, and calculate subnets.
+
+## Security Arsenal Collections (10)
+- [Network Security](https://credentia-hq.vercel.app/arsenal?category=network-security): Packet capture, IDS/IPS engines, network telemetry frameworks, full-packet indexing, and protocol crafting.
+- [Vulnerability Assessment](https://credentia-hq.vercel.app/arsenal?category=vulnerability-assessment): Template-driven CVE checks, web & API DAST scanners, port discovery, HTTP probing, and intercepting proxies.
+- [Threat Detection](https://credentia-hq.vercel.app/arsenal?category=threat-detection): eBPF runtime threat sensors, SQL-powered endpoint telemetry, passive surface discovery, and threat intelligence.
+- [Digital Forensics](https://credentia-hq.vercel.app/arsenal?category=digital-forensics): Disk and memory forensics platforms, endpoint DFIR collection, and timeline triage tooling.
+- [Reverse Engineering](https://credentia-hq.vercel.app/arsenal?category=reverse-engineering): Decompilers, disassemblers, binary analysis suites, Android bytecode reversing, and hex editors.
+- [Malware Analysis](https://credentia-hq.vercel.app/arsenal?category=malware-analysis): Pattern-matching engines, modern Rust YARA-X rule checking, and supply-chain capability analysis.
+- [Identity Security](https://credentia-hq.vercel.app/arsenal?category=identity-security): Graph-based identity attack-path review and external adversary-emulation platform references (managed externally).
+- [Cloud Security](https://credentia-hq.vercel.app/arsenal?category=cloud-security): Multi-cloud posture audits, compliance assessments, and CIS Kubernetes benchmarking.
+- [Developer Security](https://credentia-hq.vercel.app/arsenal?category=developer-security): SAST, IaC policy-as-code, secret detection, SBOM generation, container scanning, and software provenance.
+- [OSINT & Social Media Intelligence](https://credentia-hq.vercel.app/arsenal?category=osint-social): Authorized public-information social media reconnaissance, metadata analysis, and research dossiers executed strictly locally.

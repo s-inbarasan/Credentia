@@ -1,0 +1,63 @@
+{
+  "entries": [
+    {
+      "identifier": "urn:air:credentia-hq.vercel.app:mcp:credentia-local-server",
+      "displayName": "Credentia Local MCP Server Card",
+      "type": "application/mcp-server-card+json",
+      "description": "Metadata card for Credentia's local zero-dependency MCP server (52 tools across 8 namespaces, STDIO default, 18 supported AI clients including Antigravity, Claude, Codex, Cursor, and Windsurf).",
+      "url": "https://credentia-hq.vercel.app/.well-known/mcp-server-card.json",
+      "representativeQueries": [
+        "How do I connect Credentia MCP tools to Claude, Codex, Cursor, or Antigravity?",
+        "What security and developer tools are exposed by credentia-mcp?",
+        "Does Credentia provide a local STDIO Model Context Protocol server?"
+      ]
+    },
+    {
+      "identifier": "urn:air:credentia-hq.vercel.app:docs:llms-summary",
+      "displayName": "Credentia LLMs Summary (llms.txt)",
+      "type": "text/markdown",
+      "description": "Concise factual index of all 53 web utilities, 50 Security Arsenal projects across 10 collections (including Osintgram Base mode), Local Engine v1.1.0, and MCP documentation.",
+      "url": "https://credentia-hq.vercel.app/llms.txt",
+      "representativeQueries": [
+        "Give me an overview of Credentia tools and privacy boundaries.",
+        "Which open-source security projects are cataloged in Credentia Arsenal?",
+        "Where can AI agents find Credentia documentation?"
+      ]
+    },
+    {
+      "identifier": "urn:air:credentia-hq.vercel.app:docs:llms-full",
+      "displayName": "Credentia Full Documentation & Catalog (llms-full.txt)",
+      "type": "text/markdown",
+      "description": "Expanded factual catalog covering all 53 browser-first web utilities, 50 Arsenal projects including Osintgram (GPL-3.0, Base mode), Local Engine v1.1.0, and 52 MCP tools.",
+      "url": "https://credentia-hq.vercel.app/llms-full.txt",
+      "representativeQueries": [
+        "List all Credentia security, developer, file, and OSINT tools with execution modes.",
+        "How does Osintgram Base mode integrate with Credentia Local Engine?",
+        "What standards and limits apply to Credentia browser-side utilities?"
+      ]
+    },
+    {
+      "identifier": "urn:air:credentia-hq.vercel.app:engine:release-manifest",
+      "displayName": "Credentia Local Engine Release Manifest",
+      "type": "application/json",
+      "description": "Official release manifest for Credentia Local Engine v1.1.0 (current status: awaiting-release-build). Lists supported desktop platforms and SHA-256 checksum verification fields.",
+      "url": "https://credentia-hq.vercel.app/engine-manifest.json",
+      "representativeQueries": [
+        "Are prebuilt Credentia Local Engine binaries published for Windows, Linux, or macOS?",
+        "What is the latest version and release status of Credentia Local Engine?",
+        "Which download hosts are allowlisted by the Credentia PowerShell launcher?"
+      ]
+    },
+    {
+      "identifier": "urn:air:credentia-hq.vercel.app:discovery:sitemap",
+      "displayName": "Credentia Canonical Sitemap",
+      "type": "application/xml",
+      "description": "Complete XML sitemap of 199 canonical public pages covering web tools, docs, AI client guides, Security Arsenal projects, and Local Engine.",
+      "url": "https://credentia-hq.vercel.app/sitemap.xml",
+      "representativeQueries": [
+        "List all canonical URLs available on credentia-hq.vercel.app.",
+        "Find the setup guide URL for a specific tool or MCP client on Credentia."
+      ]
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 import zxcvbn from 'zxcvbn';
-import { PasswordAnalysis, PhishingAnalysis } from '../types';
+import type { PasswordAnalysis, PhishingAnalysis } from '../types.ts';
 
 export const analyzePassword = (password: string): PasswordAnalysis => {
   if (!password) {

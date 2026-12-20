@@ -8,6 +8,14 @@ export type Route =
   | { name: 'docs' }
   | { name: 'docs-getting-started' }
   | { name: 'docs-tool'; toolId: string }
+  | { name: 'integrations' }
+  | { name: 'integrations-mcp' }
+  | { name: 'integrations-client'; clientId: string }
+  | { name: 'integrations-troubleshooting' }
+  | { name: 'integrations-changelog' }
+  | { name: 'arsenal'; category?: string }
+  | { name: 'arsenal-tool'; slug: string }
+  | { name: 'engine' }
   | { name: 'security' }
   | { name: 'privacy' }
   | { name: 'terms' }
@@ -48,6 +56,25 @@ export function parseRoute(pathname: string, search = ''): Route {
     if (toolId) return { name: 'docs-tool', toolId: decodeURIComponent(toolId) };
     return { name: 'docs' };
   }
+  if (cleanPath === '/integrations') return { name: 'integrations' };
+  if (cleanPath === '/integrations/mcp') return { name: 'integrations-mcp' };
+  if (cleanPath === '/integrations/troubleshooting') return { name: 'integrations-troubleshooting' };
+  if (cleanPath === '/integrations/changelog') return { name: 'integrations-changelog' };
+  if (cleanPath.startsWith('/integrations/clients/')) {
+    const clientId = cleanPath.slice('/integrations/clients/'.length).split('/')[0];
+    if (clientId) return { name: 'integrations-client', clientId: decodeURIComponent(clientId) };
+    return { name: 'integrations' };
+  }
+  if (cleanPath === '/arsenal') {
+    const category = params.get('category') || undefined;
+    return { name: 'arsenal', category };
+  }
+  if (cleanPath.startsWith('/arsenal/')) {
+    const slug = cleanPath.slice('/arsenal/'.length).split('/')[0];
+    if (slug) return { name: 'arsenal-tool', slug: decodeURIComponent(slug) };
+    return { name: 'arsenal' };
+  }
+  if (cleanPath === '/engine') return { name: 'engine' };
   if (cleanPath === '/security') return { name: 'security' };
   if (cleanPath === '/privacy') return { name: 'privacy' };
   if (cleanPath === '/terms') return { name: 'terms' };

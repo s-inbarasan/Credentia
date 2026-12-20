@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "1.0",
+  "name": "credentia-mcp",
+  "displayName": "Credentia Local MCP Server",
+  "version": "1.0.0",
+  "description": "Zero-dependency Node.js 22+ Model Context Protocol server exposing 52 security, file, document, image, developer, text, network, and workspace tools locally over STDIO (default) or opt-in authenticated loopback Streamable HTTP.",
+  "homepage": "https://credentia-hq.vercel.app/integrations/mcp",
+  "documentationUrl": "https://credentia-hq.vercel.app/integrations",
+  "hostingMode": "local-only",
+  "transports": [
+    {
+      "type": "stdio",
+      "default": true,
+      "command": "node mcp/server.ts",
+      "requiresRuntime": "Node.js >= 22"
+    },
+    {
+      "type": "streamable-http",
+      "default": false,
+      "bind": "127.0.0.1",
+      "authentication": "Bearer CREDENTIA_MCP_TOKEN (16+ chars)"
+    }
+  ],
+  "capabilities": {
+    "tools": 52,
+    "browserOnlyWebTools": 6,
+    "namespaces": [
+      "security",
+      "files",
+      "documents",
+      "images",
+      "developer",
+      "text",
+      "network",
+      "workspace"
+    ],
+    "schemaHash": null
+  },
+  "supportedClients": [
+    "ChatGPT Desktop",
+    "Codex CLI",
+    "Codex IDE Extension",
+    "Claude Desktop",
+    "Claude Code",
+    "OpenCode",
+    "Hermes Agent",
+    "Cursor",
+    "Windsurf",
+    "Cline",
+    "Roo Code",
+    "Continue",
+    "Zed",
+    "VS Code (GitHub Copilot)",
+    "Antigravity (CLI & Desktop)",
+    "AnythingLLM",
+    "LM Studio",
+    "Other Compatible MCP Clients"
+  ]
+}

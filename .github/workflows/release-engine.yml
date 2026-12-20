@@ -1,0 +1,60 @@
+name: Release Credentia Local Engine
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'engine-v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-engine:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: windows-x64
+            file: credentia-engine-windows-x64.exe
+          - os: ubuntu-latest
+            platform: linux-x64
+            file: credentia-engine-linux-x64
+          - os: macos-latest
+            platform: darwin-arm64
+            file: credentia-engine-darwin-arm64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build self-contained binary (Node 22 SEA)
+        run: node scripts/build-engine-sea.mjs --platform ${{ matrix.platform }} --out dist-engine
+      - name: Upload binary and checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: engine-${{ matrix.platform }}
+          path: |
+            dist-engine/${{ matrix.file }}
+            dist-engine/${{ matrix.file }}.sha256
+
+  publish-release:
+    needs: build-engine
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/engine-v')
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Combine SHA256SUMS.txt
+        run: |
+          cat artifacts/*/*.sha256 > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/*/*
+            SHA256SUMS.txt

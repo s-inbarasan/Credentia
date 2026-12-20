@@ -1,5 +1,5 @@
 import React, { Suspense, useEffect, useRef } from 'react';
-import { ArrowLeft, ArrowRight, Bookmark, ChevronRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bookmark, ChevronRight, Share2, Link2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { navigate } from '../utils/router';
 import {
@@ -57,8 +57,30 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({ toolId, on
   const ToolComponent = tool.component;
   const pinned = isPinned(tool.id);
 
+  const handleShareTool = async () => {
+    const url = window.location.href;
+    if (navigator.share && /mobile|android|iphone|ipad/i.test(navigator.userAgent)) {
+      try {
+        await navigator.share({
+          title: `${tool.name} | Credentia`,
+          text: `${tool.name} (${tool.technicalTerm}) - ${tool.description}`,
+          url,
+        });
+        return;
+      } catch {
+        // user cancel
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success(`Copied direct link for ${tool.shortName}`);
+    } catch {
+      toast.error('Could not copy link to clipboard');
+    }
+  };
+
   return (
-    <div className="mx-auto w-full max-w-[1440px] 3xl:max-w-[1680px] px-4 sm:px-6 lg:px-8 py-8 lg:py-10 space-y-6">
+    <div className="fluid-container py-6 sm:py-8 lg:py-10 space-y-6">
       {/* Breadcrumb & Back bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-ink-muted">
@@ -112,7 +134,7 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({ toolId, on
           {/* Tool Header */}
           <div className="rounded-lg border border-hairline bg-surface p-4 sm:p-6 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-              <div className="space-y-1.5 min-w-0">
+              <div className="space-y-2 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <h1
                     ref={headingRef}
@@ -125,28 +147,48 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({ toolId, on
                     {tool.executionMode === 'client' ? 'In-Browser' : 'Stateless Proxy'}
                   </StatusBadge>
                 </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="inline-flex items-center gap-1 font-mono text-[11px] text-accent-ink bg-accent-soft/40 border border-accent-border/40 px-2.5 py-1 rounded">
+                    <span className="font-medium">{tool.technicalTerm}</span>
+                  </div>
+                </div>
+
                 <p className="text-xs sm:text-sm text-ink-3 leading-relaxed">
                   {tool.description}
                 </p>
               </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  const added = togglePin(tool.id);
-                  toast.success(added ? `Pinned ${tool.shortName} locally` : `Unpinned ${tool.shortName}`);
-                }}
-                aria-pressed={pinned}
-                className={cn(
-                  'inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer shrink-0 min-h-[36px]',
-                  pinned
-                    ? 'border-accent-border bg-accent-soft text-accent-ink'
-                    : 'border-hairline bg-surface-inset text-ink-3 hover:text-ink hover:border-strong'
-                )}
-              >
-                <Bookmark aria-hidden="true" className={cn('w-3.5 h-3.5', pinned && 'fill-current')} />
-                <span>{pinned ? 'Pinned' : 'Pin'}</span>
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleShareTool}
+                  aria-label={`Share ${tool.name}`}
+                  title="Share or copy direct tool link"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-hairline bg-surface-inset text-ink-3 hover:text-ink hover:border-strong px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer min-h-[36px]"
+                >
+                  <Share2 aria-hidden="true" className="w-3.5 h-3.5" />
+                  <span>Share</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    const added = togglePin(tool.id);
+                    toast.success(added ? `Pinned ${tool.shortName} locally` : `Unpinned ${tool.shortName}`);
+                  }}
+                  aria-pressed={pinned}
+                  className={cn(
+                    'inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer shrink-0 min-h-[36px]',
+                    pinned
+                      ? 'border-accent-border bg-accent-soft text-accent-ink'
+                      : 'border-hairline bg-surface-inset text-ink-3 hover:text-ink hover:border-strong'
+                  )}
+                >
+                  <Bookmark aria-hidden="true" className={cn('w-3.5 h-3.5', pinned && 'fill-current')} />
+                  <span>{pinned ? 'Pinned' : 'Pin'}</span>
+                </button>
+              </div>
             </div>
 
             <div className="pt-3 border-t border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">

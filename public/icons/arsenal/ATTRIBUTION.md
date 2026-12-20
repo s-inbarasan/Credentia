@@ -1,0 +1,12 @@
+# Security Arsenal Icon Attribution
+
+All icons in this directory are verified project logos or official GitHub organization avatars bundled locally to preserve Credentia's strict Content Security Policy (`img-src 'self' data: blob:;`) and guarantee offline availability.
+
+All product names, logos, and trademarks remain the property of their respective maintainers and organizations. Inclusion identifies curated open-source security software and does not imply endorsement.
+
+## Sources
+
+- **Dashboard Icons** (`https://github.com/homarr-labs/dashboard-icons`, Apache-2.0): `cosign.svg`
+- **Simple Icons** (`https://github.com/simple-icons/simple-icons`, CC0-1.0): `cilium.svg`, `falco.svg`, `trivy.svg`, `wireshark.svg`, `yara.svg` (VirusTotal mark)
+- **Official Project Repositories / Websites / GitHub Organization Avatars**:
+  - `arkime.png` (`arkime/arkime`), `autopsy.png` (`sleuthkit/autopsy`), `bloodhound-ce.png` (`SpecterOps/BloodHound`), `cdxgen.png` (`CycloneDX/cdxgen`), `checkov.png` (`bridgecrewio/checkov`), `cutter.svg` (`rizinorg/cutter`), `dalfox.svg` (`hahwul/dalfox`), `ffuf.png` (`ffuf/ffuf`), `ghidra.png` (`NationalSecurityAgency/ghidra`), `gitleaks.png` (`gitleaks/gitleaks`), `grype.png` (`anchore/grype`), `httpx.png` (`projectdiscovery/httpx`), `imhex.svg` (`WerWolv/ImHex`), `jadx.svg` (`skylot/jadx`), `katana.png` (`projectdiscovery/katana`), `kube-bench.png` (`aquasecurity/kube-bench`), `malcontent.png` (`chainguard-dev/malcontent`), `mitmproxy.png` (`mitmproxy/mitmproxy`), `mitre-caldera.jpg` (`mitre/caldera`), `naabu.png` (`projectdiscovery/naabu`), `nmap.png` (`nmap.org`), `nuclei.png` (`projectdiscovery/nuclei`), `opencti.png` (`OpenCTI-Platform/opencti`), `opengrep.png` (`opengrep/opengrep`), `osintgram.png` (`Datalux/Osintgram`, GPL-3.0), `osquery.png` (`osquery/osquery`), `osv-scanner.png` (`google/osv-scanner`), `prowler.jpg` (`prowler-cloud/prowler`), `radare2.png` (`radareorg/radare2`), `scapy.png` (`secdev/scapy`), `schemathesis.png` (`schemathesis/schemathesis`), `scoutsuite.jpg` (`nccgroup/ScoutSuite`), `semgrep.png` (`semgrep/semgrep`), `slsa-verifier.png` (`slsa-framework/slsa-verifier`), `subfinder.png` (`projectdiscovery/subfinder`), `suricata.jpg` (`OISF/suricata`), `syft.png` (`anchore/syft`), `trufflehog.png` (`trufflesecurity/trufflehog`), `velociraptor.png` (`Velocidex/velociraptor`), `volatility3.png` (`volatilityfoundation/volatility3`), `zaproxy.png` (`zaproxy/zaproxy`), `zeek.png` (`zeek/zeek`).

@@ -23,6 +23,6 @@
     "allowImportingTsExtensions": true,
     "noEmit": true
   },
-  "include": ["src", "server.ts", "api"],
+  "include": ["src", "server.ts", "api", "mcp", "engine"],
   "exclude": ["node_modules", "dist"]
 }

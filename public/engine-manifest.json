@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "name": "credentia-local-engine",
+  "version": "1.1.0",
+  "status": "awaiting-release-build",
+  "releaseWorkflow": ".github/workflows/release-engine.yml",
+  "allowedDownloadHosts": [
+    "credentia-hq.vercel.app",
+    "github.com",
+    "objects.githubusercontent.com",
+    "release-assets.githubusercontent.com"
+  ],
+  "notes": "Self-contained single-executable binaries (Node.js 22 SEA — zero Node.js, Python, Docker, or WSL required on user machines) are built and SHA-256 hashed via .github/workflows/release-engine.yml. Checksums stay null until official release artifacts are published — bootstrap scripts refuse to execute unverified files.",
+  "platforms": {
+    "windows-x64": {
+      "filename": "credentia-engine-windows-x64.exe",
+      "published": false,
+      "url": null,
+      "sha256": null,
+      "sizeBytes": null,
+      "signed": false
+    },
+    "windows-arm64": {
+      "filename": "credentia-engine-windows-arm64.exe",
+      "published": false,
+      "url": null,
+      "sha256": null,
+      "sizeBytes": null,
+      "signed": false
+    },
+    "linux-x64": {
+      "filename": "credentia-engine-linux-x64",
+      "published": false,
+      "url": null,
+      "sha256": null,
+      "sizeBytes": null,
+      "signed": false
+    },
+    "darwin-arm64": {
+      "filename": "credentia-engine-darwin-arm64",
+      "published": false,
+      "url": null,
+      "sha256": null,
+      "sizeBytes": null,
+      "signed": false
+    },
+    "darwin-x64": {
+      "filename": "credentia-engine-darwin-x64",
+      "published": false,
+      "url": null,
+      "sha256": null,
+      "sizeBytes": null,
+      "signed": false
+    }
+  }
+}

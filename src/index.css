@@ -282,6 +282,57 @@ html.dark {
   border-radius: 3px;
 }
 
+/* Fluid mathematical responsive helpers (320px → 3840px) */
+:root {
+  --space-page-x: clamp(1rem, 0.5rem + 2vw, 2.25rem);
+  --space-section-y: clamp(2rem, 1.2rem + 2.5vw, 4rem);
+  --fluid-hero-title: clamp(1.625rem, 1.05rem + 2.1vw, 2.75rem);
+  --fluid-page-title: clamp(1.5rem, 1.15rem + 1.25vw, 2.25rem);
+  --fluid-body: clamp(0.8125rem, 0.78rem + 0.16vw, 0.96875rem);
+}
+
+.fluid-container {
+  width: 100%;
+  max-width: min(1440px, 100%);
+  margin-inline: auto;
+  padding-inline: max(var(--space-page-x), env(safe-area-inset-left, 0px)) max(var(--space-page-x), env(safe-area-inset-right, 0px));
+}
+
+.fluid-hero-title {
+  font-size: var(--fluid-hero-title);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.fluid-page-title {
+  font-size: var(--fluid-page-title);
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.safe-pad-bottom {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+}
+
+.hero-viewport {
+  padding-block: clamp(1.5rem, 3vh, 2.75rem);
+}
+
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1280px) {
+  .hero-viewport {
+    min-height: min(calc(100dvh - 4rem), 840px);
+    display: flex;
+    align-items: center;
+  }
+}
+
+pre,
+code {
+  overflow-wrap: anywhere;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

@@ -1,10 +1,21 @@
 import React from 'react';
-import { ArrowRight, Bookmark, ChevronRight } from 'lucide-react';
+import { ArrowRight, Bookmark, ChevronRight, Link2 } from 'lucide-react';
+import { toast } from 'sonner';
 import { navigate } from '../utils/router';
-import { TOOL_CATEGORIES, TOOLS_REGISTRY, getCategoryById, getToolsByCategory } from '../data/toolsRegistry';
+import { TOOL_CATEGORIES, TOOLS_REGISTRY, ToolDefinition, getCategoryById, getToolsByCategory } from '../data/toolsRegistry';
 import { usePinnedTools } from '../hooks/usePinnedTools';
 import { UniversalFileDrop } from '../components/ui/UniversalFileDrop';
 import { StatusBadge } from '../components/ui/WorkbenchUI';
+import { ClientBrandMark } from '../components/integrations/ClientBrandMark';
+import { ArsenalLogo } from '../components/arsenal/ArsenalLogo';
+import {
+  HOME_FEATURED_ARSENAL,
+  HOME_FEATURED_MCP_CLIENTS,
+  TOTAL_ARSENAL_COLLECTIONS,
+  TOTAL_ARSENAL_PROJECTS,
+  TOTAL_MCP_CLIENTS,
+} from '../data/homeHighlights';
+import mcpManifest from '../data/mcpManifest.generated.json';
 
 export const HomePage: React.FC = () => {
   const featuredTools = TOOLS_REGISTRY.filter((t) => t.featured);
@@ -13,18 +24,42 @@ export const HomePage: React.FC = () => {
   const clientCount = TOOLS_REGISTRY.filter((t) => t.executionMode === 'client').length;
   const proxyCount = TOOLS_REGISTRY.filter((t) => t.executionMode === 'stateless-proxy').length;
 
+  const handleShareTool = async (e: React.MouseEvent, tool: ToolDefinition) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const url = `${window.location.origin}/tools/${tool.id}`;
+    if (navigator.share && /mobile|android|iphone|ipad/i.test(navigator.userAgent)) {
+      try {
+        await navigator.share({
+          title: `${tool.name} | Credentia`,
+          text: `${tool.name} (${tool.technicalTerm}) - ${tool.description}`,
+          url,
+        });
+        return;
+      } catch {
+        // user cancel
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success(`Copied direct link for ${tool.shortName}`);
+    } catch {
+      toast.error('Could not copy link to clipboard');
+    }
+  };
+
   return (
     <div>
-      {/* Full-Viewport Dynamic Hero with Drop Anything Experience */}
-      <section className="border-b border-hairline bg-workbench-grid min-h-[calc(100dvh-4rem)] flex items-center">
-        <div className="mx-auto w-full max-w-[1440px] 3xl:max-w-[1680px] px-4 sm:px-6 lg:px-8 py-6 sm:py-10 lg:py-14">
-          <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 sm:gap-8 xl:gap-12 items-center">
-            <div className="xl:col-span-6 space-y-4 sm:space-y-5">
+      {/* Dynamic Hero with Drop Anything Experience (orientation-aware for portrait/landscape tablets) */}
+      <section className="border-b border-hairline bg-workbench-grid hero-viewport">
+        <div className="fluid-container py-4 sm:py-6 lg:py-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 xl:gap-12 items-center">
+            <div className="lg:col-span-6 space-y-4 sm:space-y-5 min-w-0">
               <div className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-accent-ink">
                 Security, Developer &amp; File Workbench
               </div>
 
-              <h1 className="text-[26px] sm:text-4xl lg:text-[44px] font-semibold tracking-tight text-ink leading-[1.1]">
+              <h1 className="fluid-hero-title font-semibold text-ink">
                 Drop a file, pick a tool, finish the job privately.
               </h1>
 
@@ -79,7 +114,7 @@ export const HomePage: React.FC = () => {
               </div>
             </div>
 
-            <div className="xl:col-span-6 min-w-0">
+            <div className="lg:col-span-6 min-w-0">
               <UniversalFileDrop />
             </div>
           </div>
@@ -88,11 +123,8 @@ export const HomePage: React.FC = () => {
 
       {/* Optional Local Pinned Tools Strip */}
       {pinnedTools.length > 0 && (
-        <section
-          aria-label="Pinned tools"
-          className="border-b border-hairline bg-surface-inset"
-        >
-          <div className="mx-auto w-full max-w-[1440px] 3xl:max-w-[1680px] px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center gap-3">
+        <section aria-label="Pinned tools" className="border-b border-hairline bg-surface-inset">
+          <div className="fluid-container py-4 flex flex-wrap items-center gap-3">
             <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-ink-muted shrink-0">
               <Bookmark aria-hidden="true" className="w-3.5 h-3.5 text-accent-ink" />
               Pinned:
@@ -115,7 +147,7 @@ export const HomePage: React.FC = () => {
 
       {/* Categories Grid */}
       <section className="border-b border-hairline">
-        <div className="mx-auto w-full max-w-[1440px] 3xl:max-w-[1680px] px-4 sm:px-6 lg:px-8 py-12 lg:py-16 space-y-8">
+        <div className="fluid-container py-12 lg:py-16 space-y-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="space-y-1.5">
               <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted">
@@ -128,7 +160,7 @@ export const HomePage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/tools')}
-              className="inline-flex items-center gap-1 text-xs font-medium text-accent-ink cursor-pointer self-start sm:self-auto"
+              className="inline-flex items-center gap-1 text-xs font-medium text-accent-ink cursor-pointer self-start sm:self-auto min-h-[38px]"
             >
               <span>View all {TOOLS_REGISTRY.length} tools</span>
               <ChevronRight className="w-3.5 h-3.5" />
@@ -147,7 +179,7 @@ export const HomePage: React.FC = () => {
                     e.preventDefault();
                     navigate(`/categories/${category.id}`);
                   }}
-                  className="text-left rounded-md border border-hairline bg-surface hover:border-strong hover:bg-surface-raised p-5 transition-colors flex flex-col justify-between gap-4 group"
+                  className="text-left rounded-md border border-hairline bg-surface hover:border-strong hover:bg-surface-raised p-5 transition-colors flex flex-col justify-between gap-4 group min-w-0"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
@@ -176,7 +208,7 @@ export const HomePage: React.FC = () => {
 
       {/* Featured Tools */}
       <section className="border-b border-hairline bg-surface-inset/70">
-        <div className="mx-auto w-full max-w-[1440px] 3xl:max-w-[1680px] px-4 sm:px-6 lg:px-8 py-12 lg:py-16 space-y-8">
+        <div className="fluid-container py-12 lg:py-16 space-y-8">
           <div className="space-y-1.5">
             <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted">
               Popular Tools
@@ -198,7 +230,7 @@ export const HomePage: React.FC = () => {
                     e.preventDefault();
                     navigate(`/tools/${tool.id}`);
                   }}
-                  className="text-left rounded-md border border-hairline bg-surface hover:border-strong hover:bg-surface-raised p-5 transition-colors flex flex-col justify-between gap-4 group"
+                  className="text-left rounded-md border border-hairline bg-surface hover:border-strong hover:bg-surface-raised p-5 transition-colors flex flex-col justify-between gap-4 group min-w-0"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-3">
@@ -209,21 +241,35 @@ export const HomePage: React.FC = () => {
                         {tool.executionMode === 'client' ? 'On-Device' : 'Live Check'}
                       </StatusBadge>
                     </div>
-                    <div className="space-y-1.5">
-                      <h3 className="text-sm font-semibold text-ink group-hover:text-accent-ink transition-colors">
+                    <div className="space-y-2">
+                      <h3 className="text-sm font-semibold text-ink group-hover:text-accent-ink transition-colors leading-snug">
                         {tool.name}
                       </h3>
-                      <p className="text-xs text-ink-muted leading-relaxed">
+                      <div className="inline-flex items-center gap-1 font-mono text-[11px] text-accent-ink bg-accent-soft/40 border border-accent-border/40 px-2 py-0.5 rounded truncate max-w-full">
+                        <span className="truncate">{tool.technicalTerm}</span>
+                      </div>
+                      <p className="text-xs text-ink-muted leading-relaxed line-clamp-2">
                         {tool.description}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between pt-3 border-t border-hairline text-[11px] font-mono text-ink-muted">
-                    <span>{tool.standards[0] || tool.tags[0]}</span>
-                    <span className="inline-flex items-center gap-1 text-ink-3 group-hover:text-accent-ink">
-                      Open <ArrowRight className="w-3 h-3" />
-                    </span>
+                  <div className="flex items-center justify-between pt-3 border-t border-hairline text-[11px] font-mono text-ink-muted gap-2">
+                    <span className="truncate max-w-[120px]">{tool.standards[0] || tool.tags[0]}</span>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={(e) => handleShareTool(e, tool)}
+                        className="inline-flex items-center gap-1 text-[11px] text-ink-muted hover:text-ink transition-colors cursor-pointer px-1.5 py-0.5 rounded hover:bg-surface-raised border border-transparent hover:border-hairline"
+                        title="Copy direct tool link"
+                      >
+                        <Link2 className="w-3 h-3 text-ink-subtle" />
+                        <span>Share</span>
+                      </button>
+                      <span className="inline-flex items-center gap-1 text-ink-3 group-hover:text-accent-ink font-sans text-xs font-medium">
+                        Open <ArrowRight className="w-3 h-3" />
+                      </span>
+                    </div>
                   </div>
                 </a>
               );
@@ -232,9 +278,151 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* Honest Privacy Summary (Architecture page removed) */}
+      {/* AI Agent & MCP Integrations Section */}
+      <section className="border-b border-hairline">
+        <div className="fluid-container py-12 lg:py-16 space-y-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="space-y-1.5 max-w-2xl">
+              <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent-ink">
+                AI Agent &amp; MCP Ecosystem
+              </span>
+              <h2 className="text-2xl font-semibold tracking-tight text-ink">
+                Run Credentia inside your AI coding tools
+              </h2>
+              <p className="text-xs sm:text-sm text-ink-3 leading-relaxed">
+                One local zero-dependency MCP server exposes {mcpManifest.totalMcpTools} tools across 8 namespaces over STDIO by default—plus opt-in authenticated Streamable HTTP.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => navigate('/integrations')}
+                className="inline-flex items-center gap-1.5 rounded-md bg-accent hover:bg-accent-hover text-on-accent text-xs font-semibold px-4 py-2.5 cursor-pointer min-h-[42px]"
+              >
+                <span>All {TOTAL_MCP_CLIENTS} integrations</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/integrations/mcp')}
+                className="inline-flex items-center gap-1.5 rounded-md border border-strong bg-surface hover:bg-surface-raised text-ink text-xs font-medium px-3.5 py-2.5 cursor-pointer min-h-[42px]"
+              >
+                <span>MCP overview</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {HOME_FEATURED_MCP_CLIENTS.map((client) => (
+              <a
+                key={client.id}
+                href={`/integrations/clients/${client.id}`}
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
+                  navigate(`/integrations/clients/${client.id}`);
+                }}
+                className="rounded-md border border-hairline bg-surface hover:border-strong hover:bg-surface-raised p-4 transition-colors flex flex-col justify-between gap-3 group min-w-0"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <ClientBrandMark clientId={client.id} monogram={client.monogram} size="sm" />
+                    <div className="min-w-0">
+                      <h3 className="text-xs font-semibold text-ink group-hover:text-accent-ink truncate">
+                        {client.name}
+                      </h3>
+                      <div className="font-mono text-[10px] text-ink-muted truncate">
+                        {client.configFormat.toUpperCase()} · {client.transports.includes('streamable-http') ? 'STDIO / HTTP' : 'STDIO'}
+                      </div>
+                    </div>
+                  </div>
+                  <StatusBadge tone={client.status === 'verified' ? 'safe' : 'info'}>
+                    {client.status === 'verified' ? 'Verified' : 'Supported'}
+                  </StatusBadge>
+                </div>
+                <p className="text-[11px] text-ink-muted leading-relaxed line-clamp-2">
+                  {client.description}
+                </p>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 2027 Open-Source Security Arsenal Section */}
+      <section className="border-b border-hairline">
+        <div className="fluid-container py-12 lg:py-16 space-y-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="space-y-1.5 max-w-2xl">
+              <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent-ink">
+                Open-Source Security Arsenal · 2027
+              </span>
+              <h2 className="text-2xl font-semibold tracking-tight text-ink">
+                Curated, real-execution security tooling
+              </h2>
+              <p className="text-xs sm:text-sm text-ink-3 leading-relaxed">
+                {TOTAL_ARSENAL_PROJECTS} verified open-source projects across {TOTAL_ARSENAL_COLLECTIONS} collections—including OSINT &amp; Social Media Intelligence (with Osintgram Base mode, GPL-3.0), vulnerability assessment, DFIR, cloud/eBPF, and SBOM research.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 shrink-0 self-start sm:self-auto">
+              <button
+                type="button"
+                onClick={() => navigate('/arsenal')}
+                className="inline-flex items-center gap-1.5 rounded-md bg-accent hover:bg-accent-hover text-on-accent text-xs font-semibold px-4 py-2.5 cursor-pointer min-h-[42px]"
+              >
+                <span>Explore {TOTAL_ARSENAL_PROJECTS} projects</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/engine')}
+                className="inline-flex items-center gap-1.5 rounded-md border border-strong bg-surface hover:bg-surface-raised text-ink text-xs font-medium px-3.5 py-2.5 cursor-pointer min-h-[42px]"
+              >
+                <span>Local Engine</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {HOME_FEATURED_ARSENAL.map((tool) => (
+              <a
+                key={tool.slug}
+                href={`/arsenal/${tool.slug}`}
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
+                  navigate(`/arsenal/${tool.slug}`);
+                }}
+                className="rounded-md border border-hairline bg-surface hover:border-strong hover:bg-surface-raised p-4 transition-colors flex flex-col justify-between gap-3 group min-w-0"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <ArsenalLogo tool={tool} size="sm" />
+                    <div className="min-w-0">
+                      <h3 className="text-xs font-semibold text-ink group-hover:text-accent-ink truncate">
+                        {tool.name}
+                      </h3>
+                      <div className="font-mono text-[10px] text-ink-muted truncate">
+                        {tool.license} · {tool.techStack[0]}
+                      </div>
+                    </div>
+                  </div>
+                  {tool.emerging2027 && (
+                    <StatusBadge tone="danger">2027</StatusBadge>
+                  )}
+                </div>
+                <p className="text-[11px] text-ink-muted leading-relaxed line-clamp-2">
+                  {tool.primaryCapability}
+                </p>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Honest Privacy Summary */}
       <section>
-        <div className="mx-auto w-full max-w-[1440px] 3xl:max-w-[1680px] px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+        <div className="fluid-container py-12 lg:py-16">
           <div className="rounded-lg border border-hairline bg-surface p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-2.5 max-w-2xl">
               <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted">

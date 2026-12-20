@@ -20,13 +20,14 @@ export const DocsHomePage: React.FC = () => {
       (t) =>
         t.name.toLowerCase().includes(q) ||
         t.shortName.toLowerCase().includes(q) ||
+        t.technicalTerm.toLowerCase().includes(q) ||
         t.description.toLowerCase().includes(q) ||
         t.tags.some((tag) => tag.toLowerCase().includes(q))
     );
   }, [query]);
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] 3xl:max-w-[1680px] px-4 sm:px-6 lg:px-8 py-6 sm:py-10 lg:py-12 space-y-8 sm:space-y-10">
+    <div className="fluid-container py-6 sm:py-10 lg:py-12 space-y-8 sm:space-y-10">
       <div className="flex items-center justify-between gap-3">
         <BackButton fallback="/" />
       </div>
@@ -85,10 +86,60 @@ export const DocsHomePage: React.FC = () => {
             03 / Machine Index
           </div>
           <h2 className="text-sm font-semibold text-ink group-hover:text-accent-ink transition-colors">
-            AI &amp; Machine-Readable Docs
+            AI &amp; ARD Discovery
           </h2>
           <p className="text-xs text-ink-muted leading-relaxed">
-            Direct access to /llms.txt, /llms-full.txt, /sitemap.xml, and /robots.txt.
+            Direct access to /.well-known/ard.json, /llms.txt, /llms-full.txt, /sitemap.xml, and /robots.txt.
+          </p>
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <button
+          type="button"
+          onClick={() => navigate('/arsenal/osintgram')}
+          className="text-left rounded-lg border border-hairline bg-surface hover:border-strong hover:bg-surface-raised p-5 transition-colors cursor-pointer space-y-2 group"
+        >
+          <div className="font-mono text-[10px] uppercase tracking-wider text-accent-ink">
+            04 / OSINT Collection
+          </div>
+          <h2 className="text-sm font-semibold text-ink group-hover:text-accent-ink transition-colors">
+            Security Arsenal &amp; Osintgram
+          </h2>
+          <p className="text-xs text-ink-muted leading-relaxed">
+            50 open-source security projects across 10 collections including Osintgram Base mode (GPL-3.0, zero AI).
+          </p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => navigate('/engine')}
+          className="text-left rounded-lg border border-hairline bg-surface hover:border-strong hover:bg-surface-raised p-5 transition-colors cursor-pointer space-y-2 group"
+        >
+          <div className="font-mono text-[10px] uppercase tracking-wider text-accent-ink">
+            05 / Local Execution
+          </div>
+          <h2 className="text-sm font-semibold text-ink group-hover:text-accent-ink transition-colors">
+            Credentia Local Engine
+          </h2>
+          <p className="text-xs text-ink-muted leading-relaxed">
+            One-command loopback execution for OS-dependent tools plus browser Web Worker Lab.
+          </p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => navigate('/integrations')}
+          className="text-left rounded-lg border border-hairline bg-surface hover:border-strong hover:bg-surface-raised p-5 transition-colors cursor-pointer space-y-2 group"
+        >
+          <div className="font-mono text-[10px] uppercase tracking-wider text-accent-ink">
+            06 / MCP Hub
+          </div>
+          <h2 className="text-sm font-semibold text-ink group-hover:text-accent-ink transition-colors">
+            AI Integrations (18 Clients)
+          </h2>
+          <p className="text-xs text-ink-muted leading-relaxed">
+            STDIO &amp; local HTTP MCP setup guides for Codex, Claude, Cursor, Antigravity, Windsurf, and LM Studio.
           </p>
         </button>
       </div>
@@ -134,9 +185,12 @@ export const DocsHomePage: React.FC = () => {
                       {tool.executionMode === 'client' ? 'On-Device' : 'Proxy'}
                     </StatusBadge>
                   </div>
-                  <h3 className="text-sm font-semibold text-ink group-hover:text-accent-ink transition-colors">
+                  <h3 className="text-sm font-semibold text-ink group-hover:text-accent-ink transition-colors leading-snug">
                     {tool.name}
                   </h3>
+                  <div className="inline-flex items-center gap-1 font-mono text-[10px] text-accent-ink bg-accent-soft/40 border border-accent-border/40 px-1.5 py-0.5 rounded truncate max-w-full">
+                    <span className="truncate">{tool.technicalTerm}</span>
+                  </div>
                   <p className="text-xs text-ink-muted line-clamp-2 leading-relaxed">
                     {tool.description}
                   </p>
@@ -273,6 +327,9 @@ export const ToolDocPage: React.FC<{ toolId: string }> = ({ toolId }) => {
             {isClient ? 'On-Device (Browser RAM)' : 'Stateless Live-Check Proxy'}
           </StatusBadge>
           {category && <StatusBadge tone="neutral">{category.label}</StatusBadge>}
+          <span className="font-mono text-xs text-accent-ink bg-accent-soft/50 border border-accent-border/50 px-2 py-0.5 rounded">
+            {tool.technicalTerm}
+          </span>
         </div>
         <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">
           {tool.name}

@@ -48,17 +48,19 @@
   <body>
     <main>
       <h1>Privacy Policy</h1>
-      <p class="meta">Credentia Security Workbench · Updated December 19, 2026</p>
-      <p>Credentia is a free, zero-retention security, developer, and file workbench consisting of 46 utilities. We do not require accounts, do not operate an application database, and do not set tracking cookies. Optional pinned favorites save only tool IDs in browser localStorage and can be cleared anytime. Dropped files stay strictly inside browser RAM and are never uploaded.</p>
+      <p class="meta">Credentia Security Workbench · Updated December 20, 2026</p>
+      <p>Credentia is a free, zero-retention security, developer, and file workbench consisting of 53 web utilities, 50 curated Security Arsenal references across 10 collections, an optional Local Engine, and a local MCP server. We do not require accounts, do not operate an application database, and do not set tracking cookies. Optional pinned favorites save only tool IDs in browser localStorage and can be cleared anytime. Dropped files stay strictly inside browser RAM and are never uploaded.</p>
       <hr />
-      <h2>1. Client-Side Processing (44 Tools &amp; Universal File Drop)</h2>
-      <p>File and media tools (JSON, CSV, PDF, ZIP, images, SVG sanitizer, audio waveform/WAV trim, checksums, binary inspection), text utilities (word counter, text comparison, case &amp; line formatter), developer tools (UUID/NanoID, timestamp/cron, encoders, regex/ReDoS, JWT, code/secret scanners, CSP/SRI, CVSS, OAuth PKCE), and security tools (passwords, hashing/HMAC, AES-256-GCM, TOTP, SSH &amp; X.509, keypairs, sshd_config, browser privacy, logs, EXIF cleaning, steganography, URL/email forensics, CIDR, ports, CORS, HTTP linting, IOC extraction) execute solely inside your browser memory.</p>
+      <h2>1. Client-Side Processing (51 Tools &amp; Universal File Drop)</h2>
+      <p>File and media tools (JSON, CSV, PDF, ZIP, images, SVG sanitizer, audio waveform/WAV trim, checksums, binary inspection), text utilities (word counter, text comparison, case &amp; line formatter), developer tools (UUID/NanoID, timestamp/cron, encoders, regex/ReDoS, JWT signer/inspector, code/secret/SBOM/SARIF/YARA tools, CSP/SRI, CVSS, OAuth PKCE), and security tools (passwords, hashing/HMAC, PBKDF2, AES-256-GCM, WireGuard, TOTP, SSH &amp; X.509, keypairs, DNSSEC, sshd_config, browser privacy, logs, EXIF cleaning, steganography, URL/email forensics, CIDR, ports, CORS, HTTP linting, IOC extraction) execute solely inside your browser memory.</p>
       <h2>2. Stateless Proxy Endpoints (2 Tools)</h2>
       <ul>
         <li><strong>HTTP Security Header Analyzer (/api/check-headers):</strong> Fetches response headers for user-submitted public HTTP/HTTPS URLs to bypass CORS restrictions. Response bodies are discarded immediately and nothing is stored.</li>
         <li><strong>DNS &amp; Email Auth Inspector (/api/dns):</strong> Forwards validated domain names and allowlisted DNS record types to Cloudflare DNS-over-HTTPS and returns results directly without persistence.</li>
       </ul>
-      <h2>3. Rate Limiting &amp; Infrastructure</h2>
+      <h2>3. Optional Local Engine, Osintgram Base Mode &amp; MCP Server</h2>
+      <p>If you choose to launch the optional Credentia Local Engine or <code>credentia-mcp</code> on your own machine, execution remains local over loopback (<code>127.0.0.1</code>) or STDIO pipes. Osintgram Base-mode credentials (such as a HikerAPI key or secondary session) and cached dossiers are saved strictly on your local filesystem (<code>0600</code> permissions) and are never uploaded to the hosted Credentia website.</p>
+      <h2>4. Rate Limiting &amp; Infrastructure</h2>
       <p>Short-lived in-memory counters track request counts per IP address to prevent proxy abuse and reset automatically every minute. Standard hosting providers and upstream DNS resolvers may maintain transient transport logs under their own policies.</p>
       <hr />
       <p><a href="/">Return to Credentia</a> · <a href="/terms.html">Terms of Use</a></p>

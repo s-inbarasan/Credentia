@@ -4,6 +4,12 @@ import {
   getCategoryById,
   getToolById,
 } from '../data/toolsRegistry';
+import {
+  TOTAL_ARSENAL_COLLECTIONS,
+  TOTAL_ARSENAL_PROJECTS,
+  TOTAL_MCP_CLIENTS,
+} from '../data/homeHighlights';
+import mcpManifest from '../data/mcpManifest.generated.json';
 
 export const SITE_URL = 'https://credentia-hq.vercel.app';
 export const SITE_NAME = 'Credentia';
@@ -88,9 +94,8 @@ export function getPageMeta(route: Route): PageMeta {
 
     case 'tools':
       return {
-        title: 'Tools Directory — All 46 Free Online Utilities | Credentia',
-        description:
-          'Browse, search, filter, and pin 46 file conversion, media, text, developer, and cybersecurity utilities. Most run strictly on-device with zero file uploads.',
+        title: `Tools Directory — All ${count} Free Online Utilities | Credentia`,
+        description: `Browse, search, filter, and pin ${count} file conversion, media, text, developer, and cybersecurity utilities. ${clientCount} run strictly on-device with zero file uploads.`,
         path: '/tools',
         jsonLd: [buildBreadcrumb([{ name: 'Home', path: '/' }, { name: 'Tools', path: '/tools' }])],
       };
@@ -159,8 +164,7 @@ export function getPageMeta(route: Route): PageMeta {
     case 'docs':
       return {
         title: 'Documentation — Tool Guides & Privacy Reference | Credentia',
-        description:
-          'Complete guides, supported formats, privacy boundaries, and limitations for all 46 Credentia utilities.',
+        description: `Complete guides, supported formats, privacy boundaries, and limitations for all ${count} Credentia utilities.`,
         path: '/docs',
         type: 'article',
         jsonLd: [buildBreadcrumb([{ name: 'Home', path: '/' }, { name: 'Docs', path: '/docs' }])],
@@ -207,11 +211,97 @@ export function getPageMeta(route: Route): PageMeta {
       };
     }
 
+    case 'integrations':
+      return {
+        title: 'AI Integrations Hub — MCP Setup Guides for 18 Clients | Credentia',
+        description: `Connect Credentia’s local MCP server (${mcpManifest.totalMcpTools} tools across 8 namespaces) to Codex, Claude, OpenCode, Cursor, Windsurf, Cline, Roo Code, Continue, Zed, VS Code Copilot, Antigravity (CLI & Desktop), AnythingLLM, and LM Studio.`,
+        path: '/integrations',
+        jsonLd: [buildBreadcrumb([{ name: 'Home', path: '/' }, { name: 'AI Integrations', path: '/integrations' }])],
+      };
+
+    case 'integrations-mcp':
+      return {
+        title: 'Credentia MCP Server Overview, Architecture & Diagnostics',
+        description: `Zero-dependency Node.js MCP server exposing ${mcpManifest.totalMcpTools} tools over STDIO and opt-in authenticated Streamable HTTP, with workspace sandboxing and compatibility manifest syncing.`,
+        path: '/integrations/mcp',
+        type: 'article',
+        jsonLd: [
+          buildBreadcrumb([
+            { name: 'Home', path: '/' },
+            { name: 'AI Integrations', path: '/integrations' },
+            { name: 'MCP Overview', path: '/integrations/mcp' },
+          ]),
+        ],
+      };
+
+    case 'integrations-client':
+      return {
+        title: `${route.clientId} MCP Setup Guide — Credentia Integrations`,
+        description: `Copy-ready configuration, exact file paths, install, verify, and removal commands for connecting ${route.clientId} to Credentia MCP.`,
+        path: `/integrations/clients/${route.clientId}`,
+        type: 'article',
+        jsonLd: [
+          buildBreadcrumb([
+            { name: 'Home', path: '/' },
+            { name: 'AI Integrations', path: '/integrations' },
+            { name: route.clientId, path: `/integrations/clients/${route.clientId}` },
+          ]),
+        ],
+      };
+
+    case 'integrations-troubleshooting':
+      return {
+        title: 'MCP Troubleshooting & Recovery — Credentia Integrations',
+        description: 'Solutions for Node version, path, cached tool list, workspace permission, SSRF, and Streamable HTTP auth issues with Credentia MCP.',
+        path: '/integrations/troubleshooting',
+        type: 'article',
+      };
+
+    case 'integrations-changelog':
+      return {
+        title: 'MCP Server Changelog & Compatibility Matrix — Credentia',
+        description: `Release history, schema hash tracking, and compatibility matrix across ${TOTAL_MCP_CLIENTS} AI clients for credentia-mcp.`,
+        path: '/integrations/changelog',
+        type: 'article',
+      };
+
+    case 'arsenal':
+      return {
+        title: `2027 Security Arsenal — ${TOTAL_ARSENAL_PROJECTS} Verified Open-Source Tools | Credentia`,
+        description: `Curated directory of ${TOTAL_ARSENAL_PROJECTS} actively maintained open-source cybersecurity tools across ${TOTAL_ARSENAL_COLLECTIONS} collections including OSINT & Social Media Intelligence (with Osintgram Base mode).`,
+        path: '/arsenal',
+        jsonLd: [buildBreadcrumb([{ name: 'Home', path: '/' }, { name: 'Security Arsenal', path: '/arsenal' }])],
+      };
+
+    case 'arsenal-tool':
+      return {
+        title: `${route.slug} — Setup, Safe Usage & Reference | Credentia Arsenal`,
+        description: `Verified open-source security tool reference, install commands, and Local Engine controls for ${route.slug}.`,
+        path: `/arsenal/${route.slug}`,
+        type: 'article',
+        jsonLd: [
+          buildBreadcrumb([
+            { name: 'Home', path: '/' },
+            { name: 'Security Arsenal', path: '/arsenal' },
+            { name: route.slug, path: `/arsenal/${route.slug}` },
+          ]),
+        ],
+      };
+
+    case 'engine':
+      return {
+        title: 'Credentia Local Engine — Loopback Security Workstation Runner',
+        description:
+          'Cross-platform loopback-only runner for verified open-source cybersecurity tools with Bearer auth, SHA-256 release verification, workspace confinement, and live SSE streaming.',
+        path: '/engine',
+        jsonLd: [buildBreadcrumb([{ name: 'Home', path: '/' }, { name: 'Local Engine', path: '/engine' }])],
+      };
+
     case 'security':
       return {
         title: 'Security Practices & Data Handling — Credentia',
         description:
-          'How Credentia protects user privacy with client-side execution, SSRF-hardened stateless proxies, strict CSP headers, and zero data retention.',
+          'How Credentia protects user privacy with client-side execution, local STDIO MCP sandboxing, SSRF-hardened stateless proxies, strict CSP headers, and zero data retention.',
         path: '/security',
         type: 'article',
       };
@@ -219,8 +309,7 @@ export function getPageMeta(route: Route): PageMeta {
     case 'privacy':
       return {
         title: 'Privacy Policy — Credentia',
-        description:
-          'Credentia requires no accounts, sets no tracking cookies, stores no payloads, and processes 44 of 46 utilities strictly inside browser memory.',
+        description: `Credentia requires no accounts, sets no tracking cookies, stores no payloads, and processes ${clientCount} of ${count} web utilities strictly inside browser memory.`,
         path: '/privacy',
         type: 'article',
       };
@@ -262,8 +351,7 @@ export function getPageMeta(route: Route): PageMeta {
     case 'changelog':
       return {
         title: 'Changelog — Product Updates | Credentia',
-        description:
-          'Verified release history for Credentia including the Monochrome + Red design system, Universal File Drop, and 46 utilities.',
+        description: `Verified release history for Credentia including ${count} web utilities and the Universal AI Agent & MCP Integration Hub.`,
         path: '/changelog',
         type: 'article',
       };

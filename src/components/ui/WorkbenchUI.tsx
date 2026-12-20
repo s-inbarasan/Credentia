@@ -490,3 +490,26 @@ export const ClearAction: React.FC<{
     </>
   );
 };
+
+/* -------------------------------------------------------------------------- */
+/* PanelCard                                                                  */
+/* -------------------------------------------------------------------------- */
+export const PanelCard: React.FC<{
+  title: string;
+  subtitle?: string;
+  actions?: React.ReactNode;
+  className?: string;
+  children: React.ReactNode;
+}> = ({ title, subtitle, actions, className, children }) => (
+  <section className={cn('rounded-md border border-hairline bg-surface overflow-hidden', className)}>
+    <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-hairline bg-surface-inset">
+      <div className="min-w-0 space-y-0.5">
+        <h2 className="text-xs sm:text-sm font-semibold text-ink">{title}</h2>
+        {subtitle && <p className="text-[11px] text-ink-muted leading-snug">{subtitle}</p>}
+      </div>
+      {actions && <div className="shrink-0">{actions}</div>}
+    </div>
+    <div className="p-4">{children}</div>
+  </section>
+);
+

@@ -31,6 +31,10 @@ const FAQ_ITEMS = [
     q: 'What file size limits apply to dropped files?',
     a: 'The Universal File Drop enforces a 25 MB per-file limit so mobile and desktop browsers stay fast and avoid running out of tab memory.',
   },
+  {
+    q: 'How does the optional local MCP server stay secure?',
+    a: 'credentia-mcp runs locally over STDIO pipes with zero listening network port by default. Filesystem access is restricted to --workspace via realpath containment, writes are disabled unless launched with --allow-writes and called with confirmed: true, live network checks enforce SSRF protections (and can be disabled via --no-network), and opt-in Streamable HTTP binds to 127.0.0.1 with mandatory Bearer token auth.',
+  },
 ];
 
 export const SecurityPage: React.FC = () => (
@@ -83,6 +87,13 @@ export const SecurityPage: React.FC = () => (
         <h2 className="text-base font-semibold text-ink">HTTP security headers &amp; service worker rules</h2>
         <p>
           Responses include strict <code className="font-mono text-xs text-ink-2">Content-Security-Policy</code>, <code className="font-mono text-xs text-ink-2">X-Content-Type-Options: nosniff</code>, <code className="font-mono text-xs text-ink-2">Referrer-Policy</code>, <code className="font-mono text-xs text-ink-2">Permissions-Policy</code>, and HSTS headers. The optional service worker caches only static public assets and never caches <code className="font-mono text-xs text-ink-2">/api/*</code> requests or user inputs.
+        </p>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="text-base font-semibold text-ink">Local MCP server sandboxing (credentia-mcp)</h2>
+        <p>
+          The optional local MCP server uses STDIO by default (no open TCP port), enforces approved <code className="font-mono text-xs text-ink-2">--workspace</code> realpath containment with symlink-escape blocking, disables writes unless both <code className="font-mono text-xs text-ink-2">--allow-writes</code> and <code className="font-mono text-xs text-ink-2">confirmed: true</code> are supplied, creates timestamped backups before modifying files, redacts secrets in stderr logs, and requires a 16+ char <code className="font-mono text-xs text-ink-2">CREDENTIA_MCP_TOKEN</code> when opting into local Streamable HTTP.
         </p>
       </section>
 
@@ -241,6 +252,54 @@ export const ChangelogPage: React.FC = () => {
   const entries = [
     {
       date: 'December 2026',
+      tag: 'Discovery & Performance',
+      title: 'Agentic Resource Discovery (ARD), Static Prerendering & Route Code Splitting',
+      items: [
+        'Added /.well-known/ard.json (ARD v1 spec), /.well-known/mcp-server-card.json, Link rel="ard" headers, <link rel="ard">, and Agentmap directive in robots.txt.',
+        'Added X-Frame-Options: SAMEORIGIN and CSP frame-ancestors \'self\' while preserving loopback Local Engine connectivity.',
+        'Added build-time static homepage HTML prerendering, route-level React.lazy() code splitting, trimmed unused IBM Plex Sans 700 font weight, and fluid CSS clamp() responsiveness.',
+      ],
+    },
+    {
+      date: 'December 2026',
+      tag: 'Local Engine & OSINT',
+      title: 'Zero-Config Local Engine v1.1.0, Antigravity & Osintgram Base Mode (GPL-3.0)',
+      items: [
+        'Launched Credentia Local Engine v1.1.0 (/engine) with ephemeral 256-bit Bearer tokens, rate limiting, live CPU/RAM/disk metrics, browser Web Worker Lab, and one-command launchers (engine.ps1 / engine.sh).',
+        'Integrated Datalux/Osintgram in Base mode only (29 commands, zero Ollama/AI) under the OSINT & Social Media Intelligence Arsenal collection (/arsenal/osintgram).',
+        'Replaced Gemini CLI with Google Antigravity (CLI & Desktop App) across the AI Integrations Hub and mcp-sync workflow (52 MCP tools across 8 namespaces).',
+      ],
+    },
+    {
+      date: 'December 2026',
+      tag: 'Security Arsenal',
+      title: '50 Open-Source Security Projects Across 10 Collections + 3 Research Tools',
+      items: [
+        'Launched /arsenal covering 50 actively maintained open-source security projects with verified repositories, licenses, local logos, and safe authorized command builders.',
+        'Added SBOM Analyzer, SARIF Report Viewer, and YARA Rule Linter (expanding the web workbench to 53 utilities: 51 on-device + 2 stateless proxies).',
+      ],
+    },
+    {
+      date: 'December 2026',
+      tag: 'MCP Hub',
+      title: 'Universal AI Agent & MCP Integration Hub',
+      items: [
+        'Launched the zero-dependency credentia-mcp server exposing 52 functional tools across 8 namespaces over STDIO (default) and opt-in authenticated Streamable HTTP.',
+        'Added dedicated hub routes: /integrations, /integrations/mcp, /integrations/clients/:client (18 verified client guides), /integrations/troubleshooting, and /integrations/changelog.',
+        'Added SHA-256 canonical capability manifest syncing (mcp/compatibility-manifest.json) and safe cross-platform setup scripts (setup.mjs, install.ps1, install.sh) with backups and merge preservation.',
+      ],
+    },
+    {
+      date: 'December 2026',
+      tag: 'Utilities',
+      title: '50 Web Tools, Technical Terms, Quick Find & Direct Sharing',
+      items: [
+        'Added 4 advanced on-device tools: WireGuard Config Generator, JWT Signer & Verifier, DNSSEC DS Record Calculator, and PBKDF2 Key Derivation Lab.',
+        'Added technicalTerm labels across all tool cards and upgraded Quick Find (/ and Cmd/Ctrl+K) plus direct Share links.',
+      ],
+    },
+    {
+      date: 'December 2026',
       tag: 'Launch Polish',
       title: 'Brand Identity, SEO Routes, Documentation & Mobile Responsiveness',
       items: [
@@ -354,10 +413,15 @@ export const FaqPage: React.FC = () => {
 
 export const AiInfoPage: React.FC = () => {
   const resources = [
-    { path: '/llms.txt', desc: 'Concise structured summary of Credentia, capabilities, privacy boundaries, and canonical routes.' },
-    { path: '/llms-full.txt', desc: 'Expanded factual documentation listing every one of the 46 tools, formats, standards, and execution modes.' },
+    { path: '/.well-known/ard.json', desc: 'Agentic Resource Discovery (ARD v1) JSON catalog indexing verified Credentia endpoints and schemas.' },
+    { path: '/.well-known/mcp-server-card.json', desc: 'Machine-readable server card describing local credentia-mcp transports and namespaces.' },
+    { path: '/llms.txt', desc: 'Concise structured summary of Credentia web tools, Security Arsenal (incl. Osintgram Base mode), Local Engine, MCP server, and privacy boundaries.' },
+    { path: '/llms-full.txt', desc: `Expanded factual documentation listing all ${TOOLS_REGISTRY.length} web tools, 50 Security Arsenal projects across 10 collections, Local Engine v1.1.0, and 52 MCP tools.` },
+    { path: '/integrations/mcp', desc: 'Credentia MCP Server architecture, compatibility manifest, and 18 client setup guides (including Antigravity, Codex, Claude, Cursor).' },
+    { path: '/arsenal/osintgram', desc: 'Osintgram (Datalux/Osintgram, GPL-3.0) Base-mode integration under OSINT & Social Media Intelligence.' },
+    { path: '/engine', desc: 'Credentia Local Engine console, Web Worker Lab, and release manifest (/engine-manifest.json).' },
     { path: '/sitemap.xml', desc: 'Automatically generated XML sitemap of all canonical public URLs.' },
-    { path: '/robots.txt', desc: 'Search engine and AI crawler directives referencing the sitemap.' },
+    { path: '/robots.txt', desc: 'Search engine and AI crawler directives referencing both the ARD Agentmap and XML sitemap.' },
     { path: '/manifest.webmanifest', desc: 'Web app identity, theme colors, and installable PWA icons.' },
   ];
 

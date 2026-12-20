@@ -387,6 +387,7 @@ export function extractClientIp(headers: Record<string, string | string[] | unde
 
 export function getSecurityHeaders(isProd: boolean): Record<string, string> {
   const headers: Record<string, string> = {
+    'X-Frame-Options': 'SAMEORIGIN',
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'strict-origin-when-cross-origin',
     'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
@@ -402,11 +403,12 @@ export function getSecurityHeaders(isProd: boolean): Record<string, string> {
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com data:",
       "img-src 'self' data: blob:",
-      "connect-src 'self' https://cloudflare-dns.com",
+      "connect-src 'self' https://cloudflare-dns.com http://127.0.0.1:47821 http://localhost:47821",
       "worker-src 'self' blob:",
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",
+      "frame-ancestors 'self'",
     ].join('; ');
   }
 

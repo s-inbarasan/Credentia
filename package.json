@@ -7,12 +7,19 @@
     "dev": "tsx server.ts",
     "seo": "node scripts/generate-seo.mjs",
     "prebuild": "node scripts/generate-seo.mjs",
-    "build": "vite build",
+    "build": "vite build && node scripts/prerender-home.mjs",
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
     "test": "node --test tests/*.test.ts",
-    "start": "node server.ts"
+    "start": "node server.ts",
+    "mcp:start": "node mcp/server.ts",
+    "mcp:http": "node mcp/server.ts --transport http",
+    "mcp:check": "node mcp/server.ts --check",
+    "mcp:sync": "node scripts/mcp/sync-capabilities.mjs",
+    "mcp:setup": "node scripts/mcp/setup.mjs",
+    "engine": "node engine/server.ts",
+    "engine:check": "node engine/server.ts --check"
   },
   "dependencies": {
     "@google/genai": "^1.29.0",

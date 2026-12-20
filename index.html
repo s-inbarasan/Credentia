@@ -2,12 +2,12 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#0A0A0A" />
     <meta name="application-name" content="Credentia" />
     <meta name="robots" content="index, follow" />
 
-    <!-- Brand Icons & PWA Manifest -->
+    <!-- Brand Icons, PWA Manifest & Agentic Resource Discovery -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
@@ -15,15 +15,17 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="canonical" href="https://credentia-hq.vercel.app/" />
+    <link rel="ard" href="https://credentia-hq.vercel.app/.well-known/ard.json" type="application/json" />
 
+    <!-- Minimal font weights with display=swap -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
 
-    <!-- Prevent theme flash before React hydrates (external file for strict CSP script-src 'self') -->
+    <!-- Prevent theme flash before React mounts (kept synchronous intentionally for zero FOUC) -->
     <script src="/theme-init.js"></script>
 
     <!-- Google Site Verification -->
@@ -35,7 +37,7 @@
     <meta name="title" content="Credentia — Free Browser-First Security, Developer &amp; File Tools" />
     <meta
       name="description"
-      content="46 practical file, media, text, developer, and security utilities. 44 run strictly inside your browser with no accounts, no uploads, and zero retention."
+      content="53 practical file, media, text, developer, and security utilities (51 run strictly in your browser), plus 52 local MCP tools, 50 open-source Arsenal projects across 10 collections including OSINT, and Credentia Local Engine."
     />
 
     <!-- Open Graph / Social -->
@@ -45,12 +47,12 @@
     <meta property="og:title" content="Credentia — Free Browser-First Security, Developer &amp; File Tools" />
     <meta
       property="og:description"
-      content="46 file, media, text, developer, and security utilities running privately in your browser or via 2 stateless live-check proxies."
+      content="53 file, media, text, developer, and security utilities (51 browser-side, 2 stateless live-check proxies), 52 MCP tools for 18 AI clients, and 50 Security Arsenal projects including Osintgram."
     />
     <meta property="og:image" content="https://credentia-hq.vercel.app/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Credentia — Private Security, Developer & File Workbench" />
+    <meta property="og:image:alt" content="Credentia — Private Security, Developer &amp; File Workbench" />
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -58,7 +60,7 @@
     <meta name="twitter:title" content="Credentia — Free Browser-First Security, Developer &amp; File Tools" />
     <meta
       name="twitter:description"
-      content="46 file, media, text, developer, and security utilities with zero retention and System/Light/Dark themes."
+      content="53 private browser-first utilities, 52 local MCP tools, 50 Security Arsenal projects across 10 collections, and zero retention."
     />
     <meta name="twitter:image" content="https://credentia-hq.vercel.app/og-image.png" />
 
@@ -69,20 +71,12 @@
         "@type": "WebSite",
         "name": "Credentia",
         "url": "https://credentia-hq.vercel.app",
-        "description": "46 browser-first security, developer, file, media, and text utilities with zero retention."
+        "description": "53 browser-first security, developer, file, media, and text utilities (51 on-device, 2 stateless proxies), 52 local MCP tools, and 50 Security Arsenal projects across 10 collections."
       }
     </script>
   </head>
   <body class="bg-canvas text-ink antialiased">
     <div id="root"></div>
-    <noscript>
-      <main style="max-width:760px;margin:40px auto;padding:24px;font-family:system-ui,sans-serif;line-height:1.6;">
-        <h1>Credentia — Free Security, Developer &amp; File Tools</h1>
-        <p>Credentia offers 46 practical utilities across Files &amp; Data, Images &amp; Audio, Text &amp; Writing, Developer Tools, Passwords &amp; Privacy, and Web, Network &amp; Threats. 44 run strictly inside your browser with zero file uploads and no accounts required.</p>
-        <p>Machine-readable documentation: <a href="/llms.txt">/llms.txt</a> · <a href="/llms-full.txt">/llms-full.txt</a> · <a href="/sitemap.xml">/sitemap.xml</a></p>
-        <p>Please enable JavaScript to use the interactive browser tools.</p>
-      </main>
-    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

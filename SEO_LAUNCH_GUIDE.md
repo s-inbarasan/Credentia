@@ -3,19 +3,22 @@
 > Note: This guide describes the setup steps to complete after deploying `https://credentia-hq.vercel.app`. No external domain verification, sitemap submission, or IndexNow ping has been claimed or executed by the build.
 
 ## 1. Automated Files Generated on Every Build
-Running `npm run build` (via `prebuild` → `node scripts/generate-seo.mjs`) automatically generates and keeps in sync with `src/data/toolsRegistry.ts`:
-- `/robots.txt` — Allows public routes, blocks `/api/` and error/offline paths, points to `/sitemap.xml`.
-- `/sitemap.xml` — Canonical URLs for the landing page, `/tools`, all 6 `/categories/*`, all 46 `/tools/*`, `/docs`, `/docs/getting-started`, all 46 `/docs/tools/*`, and platform pages (`/security`, `/privacy`, `/terms`, `/about`, `/contact`, `/support`, `/changelog`, `/faq`, `/ai`).
-- `/llms.txt` — Concise machine-readable summary for AI assistants and crawlers.
-- `/llms-full.txt` — Expanded factual catalog of all 46 tools, execution modes, standards, and limits.
+Running `npm run build` (`prebuild` → `node scripts/generate-seo.mjs`, `vite build`, then `node scripts/prerender-home.mjs`) automatically generates and keeps in sync with `src/data/toolsRegistry.ts`, `src/data/arsenal*.ts`, and `mcp/compatibility-manifest.json`:
+- `/robots.txt` — Allows public routes and `/.well-known/`, blocks `/api/` and error/offline paths, and declares `Agentmap: https://credentia-hq.vercel.app/.well-known/ard.json` + `Sitemap:`.
+- `/sitemap.xml` — Canonical URLs for `/`, `/tools`, `/categories/*` (6), `/tools/*` (53), `/docs`, `/docs/getting-started`, `/docs/tools/*` (53), `/arsenal`, `/arsenal/*` (50 incl. `/arsenal/osintgram`), `/engine`, `/integrations*` (22), and platform pages.
+- `/llms.txt` — Concise machine-readable summary covering Web Tools, Security Arsenal (incl. Osintgram Base mode), Local Engine, MCP, and ARD.
+- `/llms-full.txt` — Expanded factual catalog of all 53 web utilities, 50 Arsenal projects across 10 collections, Local Engine v1.1.0, and 52 MCP tools across 18 AI clients (including Antigravity).
+- `/.well-known/ard.json` — Valid Agentic Resource Discovery (ARD v1) JSON manifest (`entries` using `urn:air:credentia-hq.vercel.app:...` identifiers and canonical URLs).
+- `/.well-known/mcp-server-card.json` — Honest metadata card describing the local-only `credentia-mcp` server.
 - `/manifest.webmanifest` — Web app identity, theme colors, and PWA icons.
+- `dist/index.html` — Static prerendered semantic homepage HTML injected inside `<div id="root">...</div>` so search and LLM crawlers read real content before JS executes.
 
 ## 2. Google Search Console Setup
 1. Open [Google Search Console](https://search.google.com/search-console).
 2. Add property `https://credentia-hq.vercel.app` (URL-prefix) or verify the root domain via DNS TXT record.
    - Note: `index.html` retains existing Google site verification meta tags and `public/googlec427429792a951e4.html`.
 3. Once verified, open **Sitemaps** and submit: `https://credentia-hq.vercel.app/sitemap.xml`.
-4. Use **URL Inspection** to check `/`, `/tools`, `/docs`, and representative `/tools/*` routes.
+4. Use **URL Inspection** to check `/`, `/tools`, `/arsenal`, `/arsenal/osintgram`, `/engine`, and representative `/tools/*` routes.
 5. Monitor **Indexing → Pages**, **Core Web Vitals**, and **Search Results** queries weekly.
 
 ## 3. Microsoft Bing Webmaster Tools & Copilot Discovery
@@ -35,7 +38,9 @@ Running `npm run build` (via `prebuild` → `node scripts/generate-seo.mjs`) aut
 
 ## 5. Pre-Launch Checklist
 - [ ] Verify `/favicon.svg`, `/favicon.ico`, `/apple-touch-icon.png`, `/icon-192.png`, `/icon-512.png`, and `/og-image.png` return HTTP `200` on production.
+- [ ] Verify `/.well-known/ard.json` and `/.well-known/mcp-server-card.json` return HTTP `200` with `Content-Type: application/json; charset=utf-8` (never SPA HTML).
 - [ ] Verify `/sitemap.xml`, `/robots.txt`, `/llms.txt`, `/llms-full.txt`, and `/manifest.webmanifest` return HTTP `200`.
-- [ ] Verify direct page refresh works on nested routes (e.g. `/tools/json-formatter`, `/categories/file-tools`, `/docs/tools/cert-decoder`).
+- [ ] Verify security response headers (`X-Frame-Options: SAMEORIGIN`, `Content-Security-Policy` with `frame-ancestors 'self'`, `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Link: ... rel="ard"`).
+- [ ] Verify direct page refresh works on nested routes (e.g. `/tools/json-formatter`, `/arsenal/osintgram`, `/engine`, `/integrations/clients/antigravity`).
 - [ ] Confirm `/api/health` returns `200 OK` and private IPs still return `403`.
-- [ ] Test System / Light / Dark switching and Universal File Drop on real mobile (375px), tablet (768px), and desktop (1440px) screens.
+- [ ] Test System / Light / Dark switching and Universal File Drop on mobile (375px), tablet (768px), and desktop (1440px) screens.

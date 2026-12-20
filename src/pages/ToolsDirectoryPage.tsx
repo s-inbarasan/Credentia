@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { Search, ArrowRight, X, Bookmark } from 'lucide-react';
+import { Search, ArrowRight, X, Bookmark, Link2, Share2, Check } from 'lucide-react';
 import { toast } from 'sonner';
 import { navigate } from '../utils/router';
 import {
@@ -9,6 +9,7 @@ import {
   PROXY_TOOLS_COUNT,
   ToolCategoryId,
   ExecutionMode,
+  ToolDefinition,
   getCategoryById,
 } from '../data/toolsRegistry';
 import { usePinnedTools } from '../hooks/usePinnedTools';
@@ -70,6 +71,7 @@ export const ToolsDirectoryPage: React.FC<ToolsDirectoryPageProps> = ({ initialC
       return (
         tool.name.toLowerCase().includes(q) ||
         tool.shortName.toLowerCase().includes(q) ||
+        tool.technicalTerm.toLowerCase().includes(q) ||
         tool.description.toLowerCase().includes(q) ||
         tool.tags.some((tag) => tag.toLowerCase().includes(q)) ||
         tool.standards.some((s) => s.toLowerCase().includes(q))
@@ -93,6 +95,30 @@ export const ToolsDirectoryPage: React.FC<ToolsDirectoryPageProps> = ({ initialC
     toast.success(added ? `Pinned ${toolName} locally` : `Unpinned ${toolName}`);
   };
 
+  const handleShareTool = async (e: React.MouseEvent, tool: ToolDefinition) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const url = `${window.location.origin}/tools/${tool.id}`;
+    if (navigator.share && /mobile|android|iphone|ipad/i.test(navigator.userAgent)) {
+      try {
+        await navigator.share({
+          title: `${tool.name} | Credentia`,
+          text: `${tool.name} (${tool.technicalTerm}) - ${tool.description}`,
+          url,
+        });
+        return;
+      } catch {
+        // User cancelled or share failed, fallback to clipboard
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success(`Copied direct link for ${tool.shortName}`);
+    } catch {
+      toast.error('Could not copy link to clipboard');
+    }
+  };
+
   const resetFilters = () => {
     setQuery('');
     setExecutionFilter('all');
@@ -104,7 +130,7 @@ export const ToolsDirectoryPage: React.FC<ToolsDirectoryPageProps> = ({ initialC
     query.trim() !== '' || selectedCategory !== 'all' || executionFilter !== 'all' || pinnedOnly;
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] 3xl:max-w-[1680px] px-4 sm:px-6 lg:px-8 py-6 sm:py-10 lg:py-12 space-y-8">
+    <div className="fluid-container py-6 sm:py-10 lg:py-12 space-y-8">
       <div className="flex items-center justify-between gap-3">
         <BackButton fallback="/" />
       </div>
@@ -323,6 +349,15 @@ export const ToolsDirectoryPage: React.FC<ToolsDirectoryPageProps> = ({ initialC
                       </StatusBadge>
                       <button
                         type="button"
+                        onClick={(e) => handleShareTool(e, tool)}
+                        aria-label={`Share direct link for ${tool.name}`}
+                        title="Share or copy direct link"
+                        className="inline-flex items-center justify-center rounded border border-hairline bg-surface-inset text-ink-muted hover:text-ink hover:border-strong p-1.5 transition-colors cursor-pointer min-w-[32px] min-h-[32px]"
+                      >
+                        <Share2 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
                         onClick={(e) => handleTogglePin(e, tool.id, tool.shortName)}
                         aria-pressed={pinned}
                         aria-label={pinned ? `Unpin ${tool.name}` : `Pin ${tool.name} locally`}
@@ -346,12 +381,15 @@ export const ToolsDirectoryPage: React.FC<ToolsDirectoryPageProps> = ({ initialC
                       e.preventDefault();
                       navigate(`/tools/${tool.id}`);
                     }}
-                    className="block space-y-1.5 focus:outline-none rounded"
+                    className="block space-y-2 focus:outline-none rounded"
                   >
-                    <h2 className="text-sm font-semibold text-ink group-hover:text-accent-ink transition-colors">
+                    <h2 className="text-sm font-semibold text-ink group-hover:text-accent-ink transition-colors leading-snug">
                       {tool.name}
                     </h2>
-                    <p className="text-xs text-ink-muted leading-relaxed">
+                    <div className="inline-flex items-center gap-1 font-mono text-[11px] text-accent-ink bg-accent-soft/40 border border-accent-border/40 px-2 py-0.5 rounded truncate max-w-full">
+                      <span className="truncate">{tool.technicalTerm}</span>
+                    </div>
+                    <p className="text-xs text-ink-muted leading-relaxed line-clamp-3">
                       {tool.description}
                     </p>
                   </a>
@@ -368,18 +406,29 @@ export const ToolsDirectoryPage: React.FC<ToolsDirectoryPageProps> = ({ initialC
                       </span>
                     ))}
                   </div>
-                  <a
-                    href={`/tools/${tool.id}`}
-                    onClick={(e) => {
-                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-                      e.preventDefault();
-                      navigate(`/tools/${tool.id}`);
-                    }}
-                    className="flex items-center justify-between text-xs text-ink-3 group-hover:text-accent-ink font-medium"
-                  >
-                    <span>Open workspace</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </a>
+                  <div className="flex items-center justify-between gap-2">
+                    <a
+                      href={`/tools/${tool.id}`}
+                      onClick={(e) => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                        e.preventDefault();
+                        navigate(`/tools/${tool.id}`);
+                      }}
+                      className="inline-flex items-center gap-1.5 text-xs text-ink-3 group-hover:text-accent-ink font-medium"
+                    >
+                      <span>Open workspace</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={(e) => handleShareTool(e, tool)}
+                      className="inline-flex items-center gap-1 text-[11px] font-mono text-ink-muted hover:text-ink transition-colors cursor-pointer px-2 py-1 rounded hover:bg-surface-raised border border-transparent hover:border-hairline"
+                      title="Copy direct tool link"
+                    >
+                      <Link2 className="w-3 h-3 text-ink-subtle" />
+                      <span>Share link</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             );

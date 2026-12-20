@@ -1,0 +1,1080 @@
+{
+  "manifestVersion": "1.0",
+  "serverName": "credentia-mcp",
+  "serverVersion": "1.0.0",
+  "generatedAt": "2026-12-20T10:00:51.859Z",
+  "supportedProtocolVersions": [
+    "2025-11-25",
+    "2025-06-18",
+    "2025-03-26",
+    "2024-11-05"
+  ],
+  "catalogHash": "1876f4b05072e67f",
+  "totalMcpTools": 52,
+  "browserOnlyCount": 6,
+  "namespaceCounts": {
+    "security": 22,
+    "files": 6,
+    "documents": 1,
+    "images": 1,
+    "developer": 11,
+    "text": 3,
+    "network": 4,
+    "workspace": 4
+  },
+  "tools": [
+    {
+      "name": "developer.code_scan",
+      "namespace": "developer",
+      "title": "Static Code Security Pattern Scanner",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "1c4a3f4933bf7971",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "code-scanner",
+      "supportedFormats": [
+        "text/plain",
+        ".ts",
+        ".js",
+        ".py",
+        ".go"
+      ]
+    },
+    {
+      "name": "developer.cors_analyze",
+      "namespace": "developer",
+      "title": "CORS Policy Analyzer",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "946cbf7704ab8eb4",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "cors-analyzer",
+      "supportedFormats": [
+        "text/plain"
+      ]
+    },
+    {
+      "name": "developer.csp_evaluate",
+      "namespace": "developer",
+      "title": "Content Security Policy Auditor",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "9afb045adea0fddc",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "csp-builder",
+      "supportedFormats": [
+        "text/plain"
+      ]
+    },
+    {
+      "name": "developer.encode_decode",
+      "namespace": "developer",
+      "title": "Encode / Decode Text (Base64, Hex, URL, ROT13)",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "5627bbef4fa6f07c",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "cyber-decoder",
+      "supportedFormats": [
+        "text/plain"
+      ]
+    },
+    {
+      "name": "developer.generate_ids",
+      "namespace": "developer",
+      "title": "UUID v4/v7 & NanoID Generator",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "9b71e0003d91131c",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "uuid-generator",
+      "supportedFormats": [
+        "text/plain"
+      ]
+    },
+    {
+      "name": "developer.http_lint",
+      "namespace": "developer",
+      "title": "Raw HTTP Request/Response Linter",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "69307e55cbdd53c0",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "http-request-linter",
+      "supportedFormats": [
+        "message/http",
+        "text/plain"
+      ]
+    },
+    {
+      "name": "developer.jwt_inspect_verify",
+      "namespace": "developer",
+      "title": "JWT Inspector & Verifier",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "20e9501ad734f770",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "jwt-inspector",
+      "supportedFormats": [
+        "text/plain"
+      ]
+    },
+    {
+      "name": "developer.jwt_sign",
+      "namespace": "developer",
+      "title": "JWT Builder & Signer Lab",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "3f7884e236037785",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "jwt-signer",
+      "supportedFormats": [
+        "application/json"
+      ]
+    },
+    {
+      "name": "developer.regex_test",
+      "namespace": "developer",
+      "title": "Safe Regex Tester",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "b95624c1ce6710a5",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "regex-tester",
+      "supportedFormats": [
+        "text/plain"
+      ]
+    },
+    {
+      "name": "developer.sri_generate",
+      "namespace": "developer",
+      "title": "Subresource Integrity (SRI) Generator",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "96216c44017e13a9",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "sri-generator",
+      "supportedFormats": [
+        "text/javascript",
+        "text/css"
+      ]
+    },
+    {
+      "name": "developer.timestamp_cron",
+      "namespace": "developer",
+      "title": "Timestamp Converter & Cron Explainer",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "0bb788f8a1e55f90",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "timestamp-converter",
+      "supportedFormats": [
+        "text/plain"
+      ]
+    },
+    {
+      "name": "documents.inspect_pdf",
+      "namespace": "documents",
+      "title": "PDF Structure & Safety Inspector",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "eeb41689bb21bc08",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "pdf-inspector",
+      "supportedFormats": [
+        "application/pdf",
+        ".pdf"
+      ]
+    },
+    {
+      "name": "files.csv_convert",
+      "namespace": "files",
+      "title": "CSV / TSV Parser & JSON Converter",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "45e5c8955ef71e4e",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "csv-converter",
+      "supportedFormats": [
+        "text/csv",
+        "text/tab-separated-values",
+        "application/json"
+      ]
+    },
+    {
+      "name": "files.detect_kind",
+      "namespace": "files",
+      "title": "Detect File Type & Suggested Tools",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "c192b08cf7dc633a",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": null,
+      "supportedFormats": [
+        "*/*"
+      ]
+    },
+    {
+      "name": "files.inspect_binary",
+      "namespace": "files",
+      "title": "Binary Magic-Byte, Entropy & Hex Inspector",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "515211ebed123e58",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "binary-inspector",
+      "supportedFormats": [
+        "application/octet-stream",
+        "*/*"
+      ]
+    },
+    {
+      "name": "files.inspect_zip",
+      "namespace": "files",
+      "title": "ZIP / Office / JAR Archive Inspector",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "c6390263fe694fd4",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "zip-inspector",
+      "supportedFormats": [
+        ".zip",
+        ".docx",
+        ".xlsx",
+        ".jar"
+      ]
+    },
+    {
+      "name": "files.json_format",
+      "namespace": "files",
+      "title": "JSON Validator, Formatter & Key Sorter",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "7f649d81d84996b9",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "json-formatter",
+      "supportedFormats": [
+        "application/json",
+        ".json"
+      ]
+    },
+    {
+      "name": "files.verify_checksum",
+      "namespace": "files",
+      "title": "Compute & Verify File Checksum",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "33b2986ddab2568b",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "file-integrity-verifier",
+      "supportedFormats": [
+        "*/*"
+      ]
+    },
+    {
+      "name": "images.sanitize_svg",
+      "namespace": "images",
+      "title": "SVG Sanitizer & XSS Auditor",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "729c96a5bd405a40",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "svg-preview",
+      "supportedFormats": [
+        "image/svg+xml",
+        ".svg"
+      ]
+    },
+    {
+      "name": "network.check_headers",
+      "namespace": "network",
+      "title": "Live HTTP Security Header Checker (SSRF-Hardened)",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "2074d2b2250e053e",
+      "executionMode": "remote-api-backed",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "header-analyzer",
+      "supportedFormats": [
+        "text/uri-list"
+      ]
+    },
+    {
+      "name": "network.cidr_calculate",
+      "namespace": "network",
+      "title": "IPv4 / IPv6 CIDR Subnet Calculator",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "8a0b320aad5f7a09",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "cidr-calculator",
+      "supportedFormats": [
+        "text/plain"
+      ]
+    },
+    {
+      "name": "network.dns_lookup",
+      "namespace": "network",
+      "title": "Live DNS-over-HTTPS Lookup",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "4c9d72af6af3e144",
+      "executionMode": "remote-api-backed",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "dns-inspector",
+      "supportedFormats": [
+        "text/plain"
+      ]
+    },
+    {
+      "name": "network.port_lookup",
+      "namespace": "network",
+      "title": "Common TCP/UDP Port Reference",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "da7b59a4d9d291c5",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "port-explorer",
+      "supportedFormats": [
+        "text/plain"
+      ]
+    },
+    {
+      "name": "security.aes_gcm",
+      "namespace": "security",
+      "title": "AES-256-GCM Encrypt / Decrypt",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "0cc2aad87a8e684f",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "aes-playground",
+      "supportedFormats": [
+        "text/plain",
+        "application/json"
+      ]
+    },
+    {
+      "name": "security.analyze_logs",
+      "namespace": "security",
+      "title": "Server & Security Log Analyzer",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "5ad1a115f8fb088d",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "log-analyzer",
+      "supportedFormats": [
+        "text/plain",
+        ".log",
+        ".jsonl"
+      ]
+    },
+    {
+      "name": "security.analyze_phishing",
+      "namespace": "security",
+      "title": "Phishing Link & Message Scorer",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "fccfdd67e56d8d16",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "phishing-detector",
+      "supportedFormats": [
+        "text/plain",
+        "text/uri-list"
+      ]
+    },
+    {
+      "name": "security.audit_sshd_config",
+      "namespace": "security",
+      "title": "OpenSSH sshd_config Auditor",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "2cc19baf0446fc59",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "sshd-auditor",
+      "supportedFormats": [
+        "text/plain",
+        "sshd_config"
+      ]
+    },
+    {
+      "name": "security.cvss_calculate",
+      "namespace": "security",
+      "title": "FIRST CVSS v3.1 Calculator",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "ed508e43fcc893b2",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "cvss-calculator",
+      "supportedFormats": [
+        "text/plain"
+      ]
+    },
+    {
+      "name": "security.decode_x509_cert",
+      "namespace": "security",
+      "title": "X.509 SSL/TLS Certificate Decoder",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "7b9e44bb684ca461",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "cert-decoder",
+      "supportedFormats": [
+        "application/x-pem-file",
+        ".pem",
+        ".crt"
+      ]
+    },
+    {
+      "name": "security.dnssec_ds_calculate",
+      "namespace": "security",
+      "title": "DNSSEC Key Tag & DS Record Calculator",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "16a763fc77eb8684",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "dnssec-analyzer",
+      "supportedFormats": [
+        "text/plain"
+      ]
+    },
+    {
+      "name": "security.email_auth_audit",
+      "namespace": "security",
+      "title": "SPF, DMARC & MTA-STS Auditor/Builder",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "ff7bf390a57a71f2",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "email-auth-builder",
+      "supportedFormats": [
+        "text/plain"
+      ]
+    },
+    {
+      "name": "security.email_header_analyze",
+      "namespace": "security",
+      "title": "Email Header & Auth-Results Analyzer",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "88f424f74d127d55",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "email-header-analyzer",
+      "supportedFormats": [
+        "text/plain",
+        "message/rfc822"
+      ]
+    },
+    {
+      "name": "security.extract_iocs",
+      "namespace": "security",
+      "title": "IOC Extractor & Defanger",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "e402c7861e5ee772",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "ioc-extractor",
+      "supportedFormats": [
+        "text/plain",
+        "application/json"
+      ]
+    },
+    {
+      "name": "security.hash",
+      "namespace": "security",
+      "title": "Cryptographic Hash & HMAC Generator",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "cc9085601909ead6",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "hash-lab",
+      "supportedFormats": [
+        "text/plain"
+      ]
+    },
+    {
+      "name": "security.inspect_ssh_key",
+      "namespace": "security",
+      "title": "SSH Public Key Inspector",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "0d6ca3374a3889f9",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "ssh-key-inspector",
+      "supportedFormats": [
+        "text/plain",
+        ".pub"
+      ]
+    },
+    {
+      "name": "security.kdf_pbkdf2",
+      "namespace": "security",
+      "title": "PBKDF2 Key Derivation Lab",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "9f6481d4b27bfb55",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "kdf-lab",
+      "supportedFormats": [
+        "text/plain"
+      ]
+    },
+    {
+      "name": "security.keypair_generate",
+      "namespace": "security",
+      "title": "Generate Asymmetric Key Pair (PEM)",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "57a40a3cb5ee7133",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "keypair-generator",
+      "supportedFormats": [
+        "application/x-pem-file"
+      ]
+    },
+    {
+      "name": "security.oauth_pkce_audit",
+      "namespace": "security",
+      "title": "OAuth 2.1 PKCE Generator & URL Auditor",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "46bea79f0f1a31f0",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "oauth-pkce-lab",
+      "supportedFormats": [
+        "text/uri-list"
+      ]
+    },
+    {
+      "name": "security.password_analyze",
+      "namespace": "security",
+      "title": "Password Strength Analyzer",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "bbdaff8eefa37ba6",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "password-analyzer",
+      "supportedFormats": [
+        "text/plain"
+      ]
+    },
+    {
+      "name": "security.sarif_parse",
+      "namespace": "security",
+      "title": "SARIF v2.1.0 Findings Parser",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "3ff97a379bbe7989",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "sarif-viewer",
+      "supportedFormats": [
+        "application/json"
+      ]
+    },
+    {
+      "name": "security.sbom_analyze",
+      "namespace": "security",
+      "title": "SBOM Analyzer (CycloneDX / SPDX)",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "b36489456d494329",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "sbom-analyzer",
+      "supportedFormats": [
+        "application/json"
+      ]
+    },
+    {
+      "name": "security.scan_secrets",
+      "namespace": "security",
+      "title": "Secret & Token Scanner",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "e7a8ce12bbcd0aac",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "secret-scanner",
+      "supportedFormats": [
+        "text/plain",
+        ".env",
+        "application/json",
+        "text/yaml"
+      ]
+    },
+    {
+      "name": "security.totp_generate",
+      "namespace": "security",
+      "title": "TOTP 2FA Code Generator",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "240be405d5e28284",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "totp-authenticator",
+      "supportedFormats": [
+        "text/plain"
+      ]
+    },
+    {
+      "name": "security.wireguard_generate",
+      "namespace": "security",
+      "title": "WireGuard Keypair & Config Builder",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "d622d28669e37d89",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "wireguard-config",
+      "supportedFormats": [
+        "text/plain",
+        ".conf"
+      ]
+    },
+    {
+      "name": "security.yara_lint",
+      "namespace": "security",
+      "title": "YARA & YARA-X Static Rule Linter",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "37f36d9e35237559",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "yara-linter",
+      "supportedFormats": [
+        "text/plain"
+      ]
+    },
+    {
+      "name": "text.analyze_stats",
+      "namespace": "text",
+      "title": "Word Counter & Readability Stats",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "1b6ae2f6fa31c5b6",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "word-counter",
+      "supportedFormats": [
+        "text/plain",
+        "text/markdown"
+      ]
+    },
+    {
+      "name": "text.convert_case",
+      "namespace": "text",
+      "title": "Text Case & Cleanup Transformer",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "eba8fa2fe2ee4a94",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "case-formatter",
+      "supportedFormats": [
+        "text/plain"
+      ]
+    },
+    {
+      "name": "text.diff",
+      "namespace": "text",
+      "title": "LCS Line Diff Comparator",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "7fda848ac36e58bb",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "text-compare",
+      "supportedFormats": [
+        "text/plain"
+      ]
+    },
+    {
+      "name": "workspace.get_policy",
+      "namespace": "workspace",
+      "title": "Inspect Approved Workspace Policy",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "acd5eff09e02eb70",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": null,
+      "supportedFormats": [
+        "application/json"
+      ]
+    },
+    {
+      "name": "workspace.list_files",
+      "namespace": "workspace",
+      "title": "List Approved Workspace Files",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "11aea1b911fab857",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": null,
+      "supportedFormats": [
+        "application/json"
+      ]
+    },
+    {
+      "name": "workspace.read_file",
+      "namespace": "workspace",
+      "title": "Read Approved Workspace File",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "934f6bc46f30fdb2",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": null,
+      "supportedFormats": [
+        "text/plain"
+      ]
+    },
+    {
+      "name": "workspace.write_file",
+      "namespace": "workspace",
+      "title": "Write Approved Workspace File (Opt-In)",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "d15ebca0497c3a22",
+      "executionMode": "local-mcp",
+      "readOnly": false,
+      "destructive": true,
+      "deprecated": false,
+      "webToolId": null,
+      "supportedFormats": [
+        "text/plain"
+      ]
+    }
+  ],
+  "browserOnlyTools": [
+    {
+      "webToolId": "browser-fingerprint",
+      "name": "Check Browser Privacy Exposure",
+      "reason": "Reads live Navigator, WebGL, Canvas, and AudioContext signals from the user’s browser tab."
+    },
+    {
+      "webToolId": "image-converter",
+      "name": "Resize & Convert Images",
+      "reason": "Uses HTML5 Canvas raster decoding/encoding inside the browser tab with zero native binary dependencies.",
+      "mcpAlternative": "files.inspect_binary"
+    },
+    {
+      "webToolId": "exif-analyzer",
+      "name": "Remove Hidden Photo Info",
+      "reason": "Uses browser-side canvas re-encoding and exifr UI workflow to produce clean downloadable copies.",
+      "mcpAlternative": "files.detect_kind"
+    },
+    {
+      "webToolId": "audio-inspector",
+      "name": "Inspect & Trim Audio",
+      "reason": "Uses the Web Audio API (AudioContext) for waveform decoding, playback, and WAV trimming.",
+      "mcpAlternative": "files.detect_kind"
+    },
+    {
+      "webToolId": "steganography-lab",
+      "name": "Hide or Read Messages in Images",
+      "reason": "Uses HTML5 Canvas pixel manipulation for interactive PNG LSB encoding/decoding."
+    },
+    {
+      "webToolId": "homograph-detector",
+      "name": "Detect Lookalike Domain Names",
+      "reason": "Available via phishing URL heuristic checks; dedicated Punycode UTS #39 visual comparison UI runs in the browser.",
+      "mcpAlternative": "security.analyze_phishing"
+    }
+  ],
+  "clientCompatibility": [
+    {
+      "clientId": "chatgpt-desktop",
+      "name": "ChatGPT Desktop",
+      "transport": "stdio+http",
+      "status": "supported",
+      "minProtocolVersion": "2025-03-26",
+      "restartRequiredOnCatalogChange": true
+    },
+    {
+      "clientId": "codex-cli",
+      "name": "Codex CLI",
+      "transport": "stdio+http",
+      "status": "verified",
+      "minProtocolVersion": "2025-03-26",
+      "restartRequiredOnCatalogChange": true
+    },
+    {
+      "clientId": "codex-ide",
+      "name": "Codex IDE Extension",
+      "transport": "stdio+http",
+      "status": "verified",
+      "minProtocolVersion": "2025-03-26",
+      "restartRequiredOnCatalogChange": true
+    },
+    {
+      "clientId": "claude-desktop",
+      "name": "Claude Desktop",
+      "transport": "stdio",
+      "status": "verified",
+      "minProtocolVersion": "2024-11-05",
+      "restartRequiredOnCatalogChange": true
+    },
+    {
+      "clientId": "claude-code",
+      "name": "Claude Code",
+      "transport": "stdio+http",
+      "status": "verified",
+      "minProtocolVersion": "2025-03-26",
+      "restartRequiredOnCatalogChange": false
+    },
+    {
+      "clientId": "opencode",
+      "name": "OpenCode",
+      "transport": "stdio+http",
+      "status": "verified",
+      "minProtocolVersion": "2025-03-26",
+      "restartRequiredOnCatalogChange": true
+    },
+    {
+      "clientId": "hermes-agent",
+      "name": "Hermes Agent",
+      "transport": "stdio+http",
+      "status": "experimental",
+      "minProtocolVersion": "2024-11-05",
+      "restartRequiredOnCatalogChange": true
+    },
+    {
+      "clientId": "cursor",
+      "name": "Cursor",
+      "transport": "stdio+http",
+      "status": "verified",
+      "minProtocolVersion": "2024-11-05",
+      "restartRequiredOnCatalogChange": true
+    },
+    {
+      "clientId": "windsurf",
+      "name": "Windsurf",
+      "transport": "stdio+http",
+      "status": "verified",
+      "minProtocolVersion": "2024-11-05",
+      "restartRequiredOnCatalogChange": true
+    },
+    {
+      "clientId": "cline",
+      "name": "Cline",
+      "transport": "stdio+http",
+      "status": "verified",
+      "minProtocolVersion": "2024-11-05",
+      "restartRequiredOnCatalogChange": false
+    },
+    {
+      "clientId": "roo-code",
+      "name": "Roo Code",
+      "transport": "stdio+http",
+      "status": "verified",
+      "minProtocolVersion": "2024-11-05",
+      "restartRequiredOnCatalogChange": false
+    },
+    {
+      "clientId": "continue",
+      "name": "Continue",
+      "transport": "stdio+http",
+      "status": "supported",
+      "minProtocolVersion": "2024-11-05",
+      "restartRequiredOnCatalogChange": true
+    },
+    {
+      "clientId": "zed",
+      "name": "Zed",
+      "transport": "stdio",
+      "status": "supported",
+      "minProtocolVersion": "2024-11-05",
+      "restartRequiredOnCatalogChange": true
+    },
+    {
+      "clientId": "vscode-copilot",
+      "name": "VS Code (GitHub Copilot)",
+      "transport": "stdio+http",
+      "status": "verified",
+      "minProtocolVersion": "2025-03-26",
+      "restartRequiredOnCatalogChange": false
+    },
+    {
+      "clientId": "antigravity",
+      "name": "Antigravity (CLI & Desktop)",
+      "transport": "stdio+http",
+      "status": "verified",
+      "minProtocolVersion": "2025-03-26",
+      "restartRequiredOnCatalogChange": true
+    },
+    {
+      "clientId": "anythingllm",
+      "name": "AnythingLLM",
+      "transport": "stdio+http",
+      "status": "supported",
+      "minProtocolVersion": "2024-11-05",
+      "restartRequiredOnCatalogChange": true
+    },
+    {
+      "clientId": "lm-studio",
+      "name": "LM Studio",
+      "transport": "stdio+http",
+      "status": "supported",
+      "minProtocolVersion": "2025-03-26",
+      "restartRequiredOnCatalogChange": true
+    },
+    {
+      "clientId": "generic-mcp",
+      "name": "Other Compatible MCP Clients",
+      "transport": "stdio+http",
+      "status": "supported",
+      "minProtocolVersion": "2024-11-05",
+      "restartRequiredOnCatalogChange": true
+    }
+  ],
+  "coverage": {
+    "webToolsTotal": 53,
+    "mappedToMcp": [
+      "aes-playground",
+      "binary-inspector",
+      "case-formatter",
+      "cert-decoder",
+      "cidr-calculator",
+      "code-scanner",
+      "cors-analyzer",
+      "csp-builder",
+      "csv-converter",
+      "cvss-calculator",
+      "cyber-decoder",
+      "dns-inspector",
+      "dnssec-analyzer",
+      "email-auth-builder",
+      "email-header-analyzer",
+      "file-integrity-verifier",
+      "hash-lab",
+      "header-analyzer",
+      "http-request-linter",
+      "ioc-extractor",
+      "json-formatter",
+      "jwt-inspector",
+      "jwt-signer",
+      "kdf-lab",
+      "keypair-generator",
+      "log-analyzer",
+      "oauth-pkce-lab",
+      "password-analyzer",
+      "pdf-inspector",
+      "phishing-detector",
+      "port-explorer",
+      "regex-tester",
+      "sarif-viewer",
+      "sbom-analyzer",
+      "secret-scanner",
+      "sri-generator",
+      "ssh-key-inspector",
+      "sshd-auditor",
+      "svg-preview",
+      "text-compare",
+      "timestamp-converter",
+      "totp-authenticator",
+      "uuid-generator",
+      "wireguard-config",
+      "word-counter",
+      "yara-linter",
+      "zip-inspector"
+    ],
+    "browserOnly": [
+      "audio-inspector",
+      "browser-fingerprint",
+      "exif-analyzer",
+      "homograph-detector",
+      "image-converter",
+      "steganography-lab"
+    ],
+    "unmappedWebTools": []
+  }
+}

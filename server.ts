@@ -203,14 +203,49 @@ async function startServer() {
     app.use(
       express.static(distPath, {
         maxAge: '1d',
+        dotfiles: 'allow',
         setHeaders: (res, filePath) => {
           if (filePath.endsWith('.html')) {
             res.setHeader('Cache-Control', 'no-cache');
+            if (filePath.endsWith(path.sep + 'index.html')) {
+              res.setHeader(
+                'Link',
+                '<https://credentia-hq.vercel.app/.well-known/ard.json>; rel="ard"'
+              );
+            }
+          } else if (filePath.endsWith(`${path.sep}sw.js`)) {
+            res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+            res.setHeader('Service-Worker-Allowed', '/');
+          } else if (filePath.includes(`${path.sep}.well-known${path.sep}`) && filePath.endsWith('.json')) {
+            res.setHeader('Content-Type', 'application/json; charset=utf-8');
+            res.setHeader('Access-Control-Allow-Origin', '*');
+            res.setHeader('Cache-Control', 'public, max-age=3600');
+          } else if (filePath.endsWith('engine.ps1') || filePath.endsWith('engine.sh')) {
+            res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+            res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+          } else if (filePath.endsWith('engine-manifest.json')) {
+            res.setHeader('Content-Type', 'application/json; charset=utf-8');
+            res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+          } else if (
+            filePath.includes(`${path.sep}assets${path.sep}`) &&
+            /\.(js|css|woff2)$/i.test(filePath)
+          ) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          } else if (/\.(png|jpg|jpeg|webp|svg|ico)$/i.test(filePath)) {
+            res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
           }
         },
       })
     );
+    app.use('/.well-known', (_req, res) => {
+      res.status(404).json({ error: 'Well-known resource not found.' });
+    });
     app.get('*', (_req, res) => {
+      res.setHeader('Cache-Control', 'no-cache');
+      res.setHeader(
+        'Link',
+        '<https://credentia-hq.vercel.app/.well-known/ard.json>; rel="ard"'
+      );
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }

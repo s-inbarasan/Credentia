@@ -6,7 +6,7 @@ import {
   Check,
   Lock,
   Monitor,
-  ShieldAlert,
+  AlertTriangle,
   Terminal,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -216,7 +216,7 @@ export const McpOverviewPage: React.FC = () => {
         </div>
 
         <div className="rounded-md border border-hairline bg-surface-inset p-5 flex items-start gap-3">
-          <ShieldAlert className="w-4 h-4 text-accent-ink shrink-0 mt-0.5" />
+          <AlertTriangle className="w-4 h-4 text-accent-ink shrink-0 mt-0.5" />
           <div className="text-xs text-ink-3 leading-relaxed space-y-1">
             <p className="font-semibold text-ink">Opt-in Streamable HTTP security requirements</p>
             <p>

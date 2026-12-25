@@ -1,9 +1,89 @@
 # Credentia — Project Progress & Audit Log
 
-**Last updated:** December 20, 2026
-**Status:** Phases 1–14 complete; **Phase 14** smart image/asset caching, explicit image dimensions, zero-cookie & header audit, tablet/navigation polish, AI one-click setup prompts, and pre-deployment verification complete — **53 web tools** (**51** on-device, **2** stateless proxies), **52 MCP tools** (+ **6** browser-only), **18 client guides** (incl. Antigravity), **50 Arsenal projects across 10 collections** (incl. `osint-social` / **Osintgram Base mode**), **50 Engine adapters** (`v1.1.0`).
+**Last updated:** December 23, 2026
+**Status:** Phases 1–17 complete; **Phase 17** **Web Vulnerability Master** + **ASCII Pixel Studio** (`avishek-coding/Ascii-Pixel` genuine `eye.mp4` demo, browser Canvas & GIF89a export, optional isolated Local Engine Python venv) + `dnsx`, `Retire.js`, & `Ascii-Pixel` Arsenal adapters (`65` web tools across `7` categories: **54** on-device, **11** stateless live-check/ephemeral/media proxy endpoints; **58** Security Arsenal projects across **11** collections; **58/58** Local Engine `v1.1.0` adapter parity + `/v1/vuln-master/*` + `/v1/ascii-pixel/*` routes; **63** MCP tools + **7** browser-only; `106/106` tests passing) complete and build-verified.
 
 ## Stage Checklist
+
+### Phase 17 — Web Vulnerability Master & ASCII Pixel Studio
+- [x] **Web Vulnerability Master (`src/utils/webVulnMaster.ts`, `api/_webVulnMaster.ts`, `api/tools/web-vuln-master.ts`, `engine/webVulnMaster.ts`, `src/components/tools/WebVulnMaster.tsx`)**:
+  - Unified defensive web security workstation with one primary URL input, 3 profiles (`Passive`, `Standard`, `Authorized Active` with explicit `authorizationConfirmed: true` server & UI gate), live terminal output, suite progress cards with cancellation, severity/confidence grouping (`confirmed` / `potential` / `informational`), Executive Summary, Technical Report, and JSON / CSV (formula-injection neutralized) / printable HTML-PDF (escaped) exports.
+  - Combines SSRF-hardened built-in probes (`HTTPX`-style probe, `DNSX`/DNS records, TLS/SSL audit, `Katana`-lite endpoint/source-map discovery, `Retire.js` library rules, headers/CSP/HSTS/cookies/CORS) with optional Local Engine `shell: false` CLI orchestration (`httpx`, `dnsx`, `katana`, `nuclei` safe tags only, `ffuf` controlled, `zap-baseline.py`, `retire`).
+  - Covers all **6 TASMAC-class vulnerability categories** strictly passively/non-destructively (**zero OTPs triggered, zero SMS/WhatsApp sent, zero transactions created**): unauthenticated/sensitive API exposure, client-controlled transaction/identity parameters, unverified SMS/notification/redirect link params, missing server-side booking/transaction binding, OTP abuse/rate-limiting indicators, and IDN homograph/Punycode lookalike risks.
+  - Fixed two real defects discovered during verification: `normalizeTargetUrl` union narrowing (`!normalized.url` instead of `!normalized.ok`), unquoted JS object-literal matching in `clientParamRe` (T2 check), and `tls.Certificate` `string | string[]` normalization.
+- [x] **ASCII Pixel Studio (`src/utils/asciiPixel.ts`, `engine/ascii_pixel_bridge.py`, `engine/asciiPixel.ts`, `src/components/tools/AsciiPixelStudio.tsx`, `public/demos/ascii-pixel/*`)**:
+  - Real integration modeled on `https://github.com/avishek-coding/Ascii-Pixel.git` (real upstream entry points `eye.py` mono MINMAX and `colour_eye.py` RGB `ASCII_CHARS = " .:-=+*#%@"`; honestly notes upstream `README.md` references non-existent `ascii_video.py` and has no SPDX LICENSE file).
+  - Genuine `eye.mp4` before/after demo assets bundled in `public/demos/ascii-pixel/` (`eye-original.mp4`, `eye-ascii-demo.mp4` with AAC audio preserved, and poster JPGs).
+  - Browser-native drag-and-drop image/video upload, side-by-side live HTML5 Canvas ASCII output, live RGB/mono toggle, resolution/cols, charset ramp, fg/bg colors, contrast/brightness, FPS, aspect presets (`original`, `16:9`, `9:16`, `1:1`, `4:3`, `custom`), playback/seek/cancel, PNG export, pure-TS animated GIF89a LZW export, `MediaRecorder` video+audio export, and optional isolated Local Engine Python venv (`~/.credentia/ascii-pixel/{repo,venv,outputs}`).
+- [x] **Registry, Universal Drop, Arsenal, Engine, MCP & Documentation Sync**:
+  - Registered `web-vuln-master` (`web-threat`, `stateless-proxy`) and `ascii-pixel-studio` (`media-tools`, `client`) in `src/data/toolsRegistry.ts` (**65** web tools: **54** client / **11** proxy).
+  - Added `dnsx`, `retire`, and `ascii-pixel` to `src/data/arsenalPartB.ts` and `engine/adapters/catalog.ts` (**58/58** parity across **11** collections).
+  - Added `security.web_vuln_master` (SSRF-guarded, `--no-network` & active auth gate) in `mcp/tools/security.ts` and `ascii-pixel-studio` to `BROWSER_ONLY_TOOLS` in `mcp/types.ts` (**63** MCP tools, **7** browser-only, **0** unmapped, hash `cea7a5c756081921`).
+  - Added video detection & routing in `src/utils/fileDetect.ts`; wired `/api/tools/web-vuln-master` in `server.ts`, `/v1/vuln-master/*` and `/v1/ascii-pixel/*` in `engine/server.ts`, and typed helpers in `src/utils/engineClient.ts`.
+  - Synced counts across `README.md`, `ARCHITECTURE.md`, `public/privacy.html`, `src/data/homeHighlights.ts` (`TOTAL_ARSENAL_PROJECTS = 58`), `index.html`, `EnginePage.tsx`, `DocsPages.tsx`, and `CompanyPages.tsx`.
+- [x] **Phase 17 Verification & Honest Limits**:
+  - `npm run mcp:sync -- --check` (`hash cea7a5c756081921`): **PASS** (`63` MCP tools, `7` browser-only, `0` unmapped)
+  - `npm run engine:check`: **PASS** (`58` adapters across `11` collections, `engineVersion: 1.1.0`)
+  - `npm run seo`: **PASS** (`7` categories, `65` tools: `54` client / `11` proxy, `58` Arsenal, `63` MCP, `232` sitemap URLs, `5` ARD entries)
+  - `npm test` (`node --test tests/*.test.ts`): **PASS** (`106/106` passing, `0` failed across `21` suites, including `tests/web-vuln-master.test.ts` and `tests/ascii-pixel.test.ts`)
+  - Live smoke test (`runWebVulnMasterAssessment`):
+    - `https://example.com` (`passive` & `standard`): returned real DNS (`2` A records), TLS (`SSL Corporation`), headers, `10` suites, `7` findings
+    - `http://127.0.0.1:8080`: blocked with HTTP `403`
+    - `https://example.com` (`active`, `authorizationConfirmed: false`): blocked with HTTP `403`
+  - **Honest container/platform limits**: `cv2`, `nuclei`, `ffuf`, `httpx`, `dnsx`, `katana`, `retire`, and `OWASP ZAP` are not preinstalled in the cloud container (CLI orchestration requires user's Local Engine with tools installed); no assessment claims 100% vulnerability detection; `avishek-coding/Ascii-Pixel` publishes no SPDX license file.
+
+### Phase 16 — Social Media Post Viewer & Downloader, `yt-dlp` Adapter & Junk Cleanup
+- [x] **Shared Parser, Allowlists & Safe Media Proxy (`src/utils/socialMedia.ts`, `api/_socialMedia.ts`, `api/tools/social-media.ts`, `server.ts`)**:
+  - Supports YouTube (`watch`, `youtu.be`, `shorts`, `live`, `embed`), Instagram (`p`, `reel`, `reels`, `tv`), X/Twitter (`status`), Facebook (`watch`, `videos`, `reel`, `share`, `posts`, `fb.watch`), TikTok, Vimeo, and Reddit URLs.
+  - Enforces zero open-proxy downloads via strict CDN host allowlisting (`isAllowedMediaCdnHost`), HTTPS-only checks, DNS public-IP validation on manual redirects, `25 MB` byte caps, and `image/`/`video/`/`audio/` MIME checks.
+  - Zero `dangerouslySetInnerHTML`: renders official sandboxed `<iframe>` embeds validated against `isAllowedEmbedUrl` + strict CSP `frame-src` allowlist (`api/_security.ts`, `vercel.json`), keeping `img-src 'self' data: blob:` strict by proxying thumbnails via `action=preview`.
+  - Uses DOM-free `stripHtmlToText` with capped `512 KB` OpenGraph head reads and honest login-wall detection. Public content only — never bypasses private accounts, logins, paywalls, or DRM.
+- [x] **Local Engine `yt-dlp` Integration (`engine/media.ts`, `engine/adapters/catalog.ts`, `engine/server.ts`, `src/utils/engineClient.ts`, `src/data/arsenalPartB.ts`)**:
+  - Added `yt-dlp` Arsenal entry and execution adapter under `osint-social` (**55/55 parity**), paired with `social-media-downloader`.
+  - Added `shell: false` `execFile` wrapper (`probeYtDlpMedia`, `downloadWithYtDlp`) saving into `~/.credentia/downloads/` behind authenticated loopback `POST /v1/media/{inspect,download}`. Fixed `findBinary()` return-object `found.path` usage during TypeScript verification.
+- [x] **UI, Registry, Universal Drop, MCP & Documentation Sync**:
+  - Built lazy-loaded `src/components/tools/SocialMediaTool.tsx` with auto-detected platform badge, clipboard paste, sample links, `AbortController` cancel, Universal Drop consumption, sandboxed live embed player, post card + proxied thumbnail, all-in-one downloads tab (CDN assets + Local Engine `yt-dlp` format selector when connected), copyable `yt-dlp` CLI commands, CSV/JSON export, and `$0`/privacy/ToS disclosures.
+  - Registered `social-media-downloader` (`executionMode: 'stateless-proxy'`, `featured: true`) under `'Images, Video & Audio'` in `src/data/toolsRegistry.ts` (**63** web tools), added `'social-media-url'` detection in `src/utils/fileDetect.ts`, and added `files.social_media_inspect` (`executionMode: 'remote-api-backed'`, `allowNetwork` / `offlineOnly` aware) in `mcp/tools/filesAndDocs.ts` (**62** MCP tools, `0` unmapped web tools).
+  - Updated counts, disclosures, and route docs across `homeHighlights.ts`, `index.html`, `HomePage.tsx`, `EnginePage.tsx`, `CompanyPages.tsx`, `DocsPages.tsx`, `LegalPages.tsx`, `public/privacy.html`, `README.md`, `ARCHITECTURE.md`, `SECURITY.md`, `DEPLOYMENT.md`, `SEO_LAUNCH_GUIDE.md`, and `scripts/prerender-home.mjs`.
+- [x] **Junk Cleanup (7 Unreferenced Files Removed)**:
+  - Deleted retired `/api/openai.ts`, duplicate `/assets/logo.webp`, unused `/fonts/GeistPixel-Circle.woff2`, stale `/walkthrough.md`, and 3 unreferenced chat screenshots under `/public/assets/aistudio/`.
+- [x] **Phase 16 Verification Status**:
+  - `npm run mcp:sync -- --check` (`hash 15a575bf45aaa07a`): **PASS** (`62` MCP tools, `6` browser-only, `0` unmapped)
+  - `npm run engine:check`: **PASS** (`55` adapters across `11` collections; `yt-dlp` optional local binary reported gracefully)
+  - `npm run seo`: **PASS** (`7` categories, `63` tools: `53` client / `10` proxy, `55` Arsenal, `62` MCP, `225` sitemap URLs, `5` ARD entries)
+  - `npm test` (`node --test tests/*.test.ts`): **PASS** (`97/97` passing, `0` failed across `19` suites, including `tests/social-media.test.ts`, `tests/mcp.test.ts`, and `tests/engine.test.ts`)
+  - `compile_applet` & `lint_applet` (`tsc --noEmit`): **PASS** (`0` errors)
+  - Live outbound smoke test (direct Node ESM):
+    - `inspectSocialMediaUrl('https://www.youtube.com/watch?v=dQw4w9WgXcQ')` → YouTube Official oEmbed API, `youtube-nocookie.com` embed, `3` direct assets
+    - `inspectSocialMediaUrl('https://x.com/vercel/status/1683920951807971329')` → X Official oEmbed API, `platform.twitter.com` embed
+    - `inspectSocialMediaUrl('https://vimeo.com/76979871')` → Vimeo Official oEmbed API, `player.vimeo.com` embed, `1` direct asset
+    - `fetchAllowlistedMediaStream('https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg')` → `21,011` bytes (`image/jpeg`)
+    - `fetchAllowlistedMediaStream('https://evil.example.com/a.mp4')` → blocked with HTTP `403`
+
+### Phase 15 — IP, Phone, Email & Exposure Intelligence Collection (Non-AI, Open-Source)
+- [x] **Real Maintained OSS Libraries & Shared Engines**:
+  - Installed `ipaddr.js@2.5.0`, `libphonenumber-js@1.13.19`, and `mailchecker@6.0.21`.
+  - Created shared intelligence engines in `src/utils/ipIntelligence.ts`, `src/utils/phoneIntelligence.ts`, `src/utils/emailIntelligence.ts`, and `src/utils/exposureIntelligence.ts` with formula-injection-safe CSV exports and zero AI/LLM usage.
+  - Strictly enforces non-tracking phone disclaimers (`locationPrecision: 'country-and-prefix-region-only'`, Mobile Number Portability caveats, zero GPS fabrication) and offline-only RFC classification for private/reserved IPs.
+- [x] **SSRF-Hardened API Routes & Credentia Local Engine Integration**:
+  - Added shared helpers `api/_ipIntel.ts`, `api/_emailIntel.ts`, and `api/_exposureIntel.ts`, plus Vercel serverless routes `api/tools/ip-intel.ts`, `api/tools/email-intel.ts`, `api/tools/exposure-intel.ts` and matching rate-limited routes in `server.ts`.
+  - Integrated direct IANA RIR RDAP bootstrapping (`data.iana.org/rdap/*.json`), Team Cymru ASN DNS, PTR lookup, GeoIP (`ipwho.is` / `geojs.io`), Tor DNSEL, DNSBLs/SURBL, Shodan InternetDB, HIBP v3 domain catalog, and explicit-consent XposedOrNot v1 checks.
+  - Added authenticated loopback routes `POST /v1/intel/{ip,phone,email,exposure}` to `engine/server.ts` and `src/utils/engineClient.ts`, plus 4 verified OSS entries (`ipinfo-cli`, `asnmap`, `phoneinfoga`, `theharvester`) under the 11th collection (`ip-phone-email`) across `src/data/arsenalTypes.ts`, `src/data/arsenalPartB.ts`, and `engine/adapters/catalog.ts` (54/54 adapter parity).
+- [x] **Dedicated UI Workspaces, Universal Drop & MCP/SEO Synchronization**:
+  - Built lazy-loaded components `IpIntelTool.tsx`, `PhoneIntelTool.tsx`, `EmailIntelTool.tsx`, and `ExposureIntelTool.tsx` with progress skeletons, `AbortController` cancellation, Local Engine routing when connected, JSON/CSV downloads, and explicit external API, rate-limit, `$0` cost, and data-sharing disclosures.
+  - Registered the 7th category (`intel-osint`) in `src/data/toolsRegistry.ts` (62 total web tools), added IPv4/IPv6, email, and E.164 phone auto-detection in `src/utils/fileDetect.ts`, and added `security.ip_intel`, `security.phone_intel`, `security.email_intel`, and `security.exposure_intel` in `mcp/tools/security.ts` (61 MCP tools, 0 unmapped web tools).
+  - Synced `mcp/compatibility-manifest.json`, `src/data/mcpManifest.generated.json`, `public/sitemap.xml` (222 URLs), `llms.txt`, `llms-full.txt`, `ard.json`, `mcp-server-card.json`, and documentation.
+- [x] **Phase 15 Verification Status**:
+  - `npm run lint` (`tsc --noEmit`): **PASS** (0 errors)
+  - `npm test` (`node --test tests/*.test.ts`): **PASS** (`90/90` passing, 0 failed across 18 suites, including `tests/intel-collection.test.ts`, `tests/mcp.test.ts`, and `tests/engine.test.ts`)
+  - `npm run mcp:sync -- --check` (`hash 3d61fa609959d28e`): **PASS** (`61` MCP tools, `6` browser-only, `0` unmapped)
+  - `npm run engine:check`: **PASS** (`54` adapters across `11` collections)
+  - `npm run build` (SEO + Vite build + homepage prerender): **PASS** (`62` web tools, `7` categories, `11` Arsenal collections)
+  - Live execution smoke test (direct Node ESM invocation):
+    - `analyzePhoneNumber('+1 415 555 2671')` → `valid: true`, `US` (`+1`), `FIXED_LINE_OR_MOBILE`, `San Francisco, CA, US`, `locationPrecision: country-and-prefix-region-only`
+    - `performIpIntelligence({ query: '1.1.1.1' })` → `AS13335` (`1.1.1.0/24`, APNIC), `ipwho.is` geo, `https://rdap.apnic.net/ip/1.1.1.1` (`APNIC-LABS`), PTR `one.one.one.one`, Tor/SpamCop/DroneBL `clean`, Shodan InternetDB `6` open ports / `0` CVEs
+    - `performEmailIntelligence({ email: 'security@github.com', includeExternalEmailBreachCheck: false })` → `56,359` disposable DB checked (`false`), MX `Microsoft 365 / Exchange Online`, SPF present, DMARC `quarantine`, `5` DKIM selectors matched (`google`, `selector1`, `k1`, `s1`, `s2`), Grade `A`, SURBL `clean`
+    - `performExposureIntelligence({ target: 'github.com', targetKind: 'domain', authorizationConfirmed: true })` → `riskScore: 7` (`low`), HIBP catalog `clean`, SURBL `clean`, Shodan InternetDB `3` ports, Tor/SpamCop/DroneBL `clean`, `7` RDAP abuse contacts
 
 ### Phase 14 — Smart Image Caching, Zero-Cookie Audit & Final Deployment Verification
 - [x] **Smart CDN, Server & Service Worker Caching**:

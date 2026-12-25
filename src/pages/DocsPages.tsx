@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, ChevronRight, Search } from 'lucide-react';
+import { ArrowUpRight, ChevronRight, Search } from 'lucide-react';
 import { navigate } from '../utils/router';
 import {
   TOOLS_REGISTRY,
@@ -32,15 +32,15 @@ export const DocsHomePage: React.FC = () => {
         <BackButton fallback="/" />
       </div>
 
-      <header className="space-y-3 pb-6 border-b border-hairline max-w-3xl">
-        <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent-ink">
+      <header data-hero-item className="space-y-3 pb-6 border-b border-hairline max-w-3xl">
+        <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted">
           Documentation
         </div>
-        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">
-          Credentia guides &amp; tool reference
+        <h1 className="fluid-page-title font-semibold text-ink">
+          Documentation
         </h1>
         <p className="text-sm text-ink-3 leading-relaxed">
-          Plain-language documentation covering how every utility works, what inputs it accepts, what stays inside your browser, and known limitations.
+          Plain-language guides covering how every utility works, what inputs it accepts, what stays inside your browser, and known limitations.
         </p>
       </header>
 
@@ -107,7 +107,7 @@ export const DocsHomePage: React.FC = () => {
             Security Arsenal &amp; Osintgram
           </h2>
           <p className="text-xs text-ink-muted leading-relaxed">
-            50 open-source security projects across 10 collections including Osintgram Base mode (GPL-3.0, zero AI).
+            58 open-source security &amp; media projects across 11 collections including dnsx, Retire.js, Ascii-Pixel, yt-dlp, IP, Phone &amp; Email Intel, and Osintgram Base mode (GPL-3.0, zero AI).
           </p>
         </button>
 
@@ -150,31 +150,32 @@ export const DocsHomePage: React.FC = () => {
             Tool Reference ({filteredTools.length})
           </h2>
           <div className="relative w-full sm:w-80">
-            <Search className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-ink-subtle absolute left-0 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter tool guides…"
               aria-label="Filter tool documentation"
-              className="w-full rounded-md border border-hairline bg-surface-inset pl-9 pr-3 py-2 text-xs text-ink placeholder:text-ink-subtle focus:border-accent focus:outline-none min-h-[40px]"
+              className="input-underline pl-7 pr-3 py-2 text-xs placeholder:text-ink-subtle min-h-[40px]"
             />
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div data-stagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-3.5">
           {filteredTools.map((tool) => {
             const cat = getCategoryById(tool.category);
             return (
               <a
                 key={tool.id}
+                data-stagger-item
                 href={`/docs/tools/${tool.id}`}
                 onClick={(e) => {
                   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                   e.preventDefault();
                   navigate(`/docs/tools/${tool.id}`);
                 }}
-                className="rounded-md border border-hairline bg-surface hover:border-strong hover:bg-surface-raised p-4 transition-colors flex flex-col justify-between gap-3 group"
+                className="card-editorial p-4 sm:p-5 flex flex-col justify-between gap-3 group"
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
@@ -188,15 +189,15 @@ export const DocsHomePage: React.FC = () => {
                   <h3 className="text-sm font-semibold text-ink group-hover:text-accent-ink transition-colors leading-snug">
                     {tool.name}
                   </h3>
-                  <div className="inline-flex items-center gap-1 font-mono text-[10px] text-accent-ink bg-accent-soft/40 border border-accent-border/40 px-1.5 py-0.5 rounded truncate max-w-full">
-                    <span className="truncate">{tool.technicalTerm}</span>
-                  </div>
-                  <p className="text-xs text-ink-muted line-clamp-2 leading-relaxed">
+                  <p className="font-mono text-[10px] text-ink-subtle truncate">
+                    {tool.technicalTerm}
+                  </p>
+                  <p className="text-xs text-ink-muted line-clamp-2 leading-relaxed pt-0.5">
                     {tool.description}
                   </p>
                 </div>
-                <span className="inline-flex items-center gap-1 text-xs font-medium text-ink-3 group-hover:text-accent-ink">
-                  Read guide <ArrowRight className="w-3.5 h-3.5" />
+                <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-ink group-hover:text-accent-ink pt-2 border-t border-hairline">
+                  Read guide <ArrowUpRight className="w-3.5 h-3.5 arrow-diag" />
                 </span>
               </a>
             );
@@ -321,33 +322,31 @@ export const ToolDocPage: React.FC<{ toolId: string }> = ({ toolId }) => {
         <BackButton fallback="/docs" />
       </div>
 
-      <header className="space-y-4 pb-6 border-b border-hairline">
+      <header data-hero-item className="space-y-4 pb-6 border-b border-hairline">
         <div className="flex flex-wrap items-center gap-2">
           <StatusBadge tone={isClient ? 'safe' : 'info'}>
             {isClient ? 'On-Device (Browser RAM)' : 'Stateless Live-Check Proxy'}
           </StatusBadge>
           {category && <StatusBadge tone="neutral">{category.label}</StatusBadge>}
-          <span className="font-mono text-xs text-accent-ink bg-accent-soft/50 border border-accent-border/50 px-2 py-0.5 rounded">
-            {tool.technicalTerm}
-          </span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">
+        <h1 className="fluid-page-title font-semibold text-ink">
           {tool.name}
         </h1>
+        <p className="font-mono text-xs text-ink-muted">{tool.technicalTerm}</p>
         <p className="text-sm text-ink-3 leading-relaxed">{tool.description}</p>
         <div className="flex flex-wrap gap-3 pt-1">
           <button
             type="button"
             onClick={() => navigate(`/tools/${tool.id}`)}
-            className="inline-flex items-center gap-2 rounded-md bg-accent hover:bg-accent-hover text-on-accent font-semibold text-xs px-4 py-2.5 cursor-pointer min-h-[42px]"
+            className="btn-editorial-primary"
           >
             <span>Open {tool.shortName}</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <ArrowUpRight className="w-3.5 h-3.5 arrow-diag" />
           </button>
           <button
             type="button"
             onClick={() => navigate('/docs')}
-            className="inline-flex items-center gap-1.5 rounded-md border border-strong bg-surface-raised hover:bg-surface-hover text-ink text-xs font-medium px-4 py-2.5 cursor-pointer min-h-[42px]"
+            className="btn-editorial-outline"
           >
             <span>All Docs</span>
           </button>

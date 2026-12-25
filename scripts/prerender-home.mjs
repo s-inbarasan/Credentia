@@ -50,9 +50,17 @@ const arsenalCats = [
   ),
 ].map((m) => ({ id: m[1], label: m[2] }));
 
+let arsenalProjectCount = 0;
+for (const file of ['arsenalPartA.ts', 'arsenalPartB.ts']) {
+  const full = path.join(ROOT, 'src', 'data', file);
+  if (!fs.existsSync(full)) continue;
+  const content = fs.readFileSync(full, 'utf8');
+  arsenalProjectCount += content.split(/\n  \{\s*\n    slug:\s*'/).slice(1).length;
+}
+
 const mcpManifest = fs.existsSync(MCP_MANIFEST_PATH)
   ? JSON.parse(fs.readFileSync(MCP_MANIFEST_PATH, 'utf8'))
-  : { totalMcpTools: 52, clientCompatibility: [] };
+  : { totalMcpTools: 62, clientCompatibility: [] };
 
 const mcpClients = (mcpManifest.clientCompatibility || []).slice(0, 8);
 
@@ -77,7 +85,7 @@ const prerenderedHtml = `<div class="min-h-screen bg-canvas text-ink flex flex-c
       <div class="fluid-container py-6 lg:py-10 space-y-5">
         <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-accent-ink">Security, Developer &amp; File Workbench</p>
         <h1 class="text-3xl sm:text-4xl lg:text-[44px] font-semibold tracking-tight text-ink leading-[1.1] max-w-3xl">Drop a file, pick a tool, finish the job privately.</h1>
-        <p class="text-sm sm:text-base text-ink-3 leading-relaxed max-w-2xl">${tools.length} everyday file, media, text, developer, and security utilities in one clean workspace. ${clientCount} run completely in your browser with zero uploads; ${proxyCount} optional checks inspect live HTTP headers and DNS records statelessly.</p>
+        <p class="text-sm sm:text-base text-ink-3 leading-relaxed max-w-2xl">${tools.length} everyday file, media, text, developer, and security utilities in one clean workspace. ${clientCount} run completely in your browser with zero uploads; ${proxyCount} optional stateless tools inspect live headers, DNS/TLS, IP/email/exposure intel, OSV advisories, and webhooks.</p>
         <div class="flex flex-wrap items-center gap-3">
           <a href="/tools" class="inline-flex items-center rounded-md bg-accent text-on-accent font-semibold text-sm px-5 py-2.5 min-h-[44px]">Browse ${tools.length} tools</a>
           <a href="/docs/getting-started" class="inline-flex items-center rounded-md border border-strong bg-surface text-ink font-medium text-sm px-5 py-2.5 min-h-[44px]">Getting started</a>
@@ -85,14 +93,14 @@ const prerenderedHtml = `<div class="min-h-screen bg-canvas text-ink flex flex-c
         </div>
         <dl class="grid grid-cols-3 gap-4 pt-5 border-t border-hairline max-w-xl">
           <div><dt class="text-xs text-ink-muted">Run on your device</dt><dd class="font-mono text-lg font-semibold text-ink">${clientCount} / ${tools.length}</dd></div>
-          <div><dt class="text-xs text-ink-muted">Live web &amp; DNS checks</dt><dd class="font-mono text-lg font-semibold text-ink">${proxyCount} Routes</dd></div>
+          <div><dt class="text-xs text-ink-muted">Stateless live checks</dt><dd class="font-mono text-lg font-semibold text-ink">${proxyCount} Tools</dd></div>
           <div><dt class="text-xs text-ink-muted">Stays in browser RAM</dt><dd class="font-mono text-lg font-semibold text-ink">0 Uploads</dd></div>
         </dl>
       </div>
     </section>
     <section class="border-b border-hairline">
       <div class="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8 py-12 space-y-6">
-        <h2 class="text-2xl font-semibold tracking-tight text-ink">Six clear tool categories</h2>
+        <h2 class="text-2xl font-semibold tracking-tight text-ink">Seven clear tool categories</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           ${categories.map((c) => `<a href="/categories/${esc(c.id)}" class="rounded-md border border-hairline bg-surface p-5 block space-y-2"><h3 class="text-sm font-semibold text-ink">${esc(c.label)}</h3><p class="text-xs text-ink-muted leading-relaxed">${esc(c.description)}</p></a>`).join('')}
         </div>
@@ -116,7 +124,7 @@ const prerenderedHtml = `<div class="min-h-screen bg-canvas text-ink flex flex-c
     <section class="border-b border-hairline">
       <div class="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8 py-12 space-y-4">
         <h2 class="text-2xl font-semibold tracking-tight text-ink">Open-Source Security Arsenal &amp; Local Engine</h2>
-        <p class="text-sm text-ink-3 max-w-2xl">50 verified open-source cybersecurity projects across ${arsenalCats.length} operational collections including OSINT &amp; Social Media Intelligence (with Osintgram Base mode, GPL-3.0, zero AI/Ollama required), paired with the zero-configuration Credentia Local Engine.</p>
+        <p class="text-sm text-ink-3 max-w-2xl">${arsenalProjectCount} verified open-source cybersecurity projects across ${arsenalCats.length} operational collections including IP, Phone &amp; Email Intelligence and OSINT (with Osintgram Base mode, GPL-3.0, zero AI/Ollama required), paired with the zero-configuration Credentia Local Engine.</p>
         <p class="text-xs"><a href="/arsenal" class="underline text-accent-ink">Browse Security Arsenal</a> · <a href="/arsenal/osintgram" class="underline text-accent-ink">Osintgram (Base Mode)</a> · <a href="/engine" class="underline text-accent-ink">Credentia Local Engine</a></p>
       </div>
     </section>

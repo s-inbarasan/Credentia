@@ -21,7 +21,20 @@ import { parseDnskeyString, calculateDsRecord } from '../../src/utils/dnssec.ts'
 import { analyzeSbomJson } from '../../src/utils/sbomAnalyzer.ts';
 import { parseSarifReport } from '../../src/utils/sarifViewer.ts';
 import { lintYaraRules } from '../../src/utils/yaraLinter.ts';
-import { okToolResult, errToolResult } from '../protocol.ts';
+import { analyzeTechStack } from '../../src/utils/techFingerprint.ts';
+import { extractJsBundleIntelligence } from '../../src/utils/jsExtractor.ts';
+import { deduplicateQueryTuples, parseDependencyManifest } from '../../src/utils/dependencyAudit.ts';
+import { runOsvDependencyAudit } from '../../api/_dependencyAudit.ts';
+import { performIpIntelligence } from '../../api/_ipIntel.ts';
+import { performEmailIntelligence } from '../../api/_emailIntel.ts';
+import { performExposureIntelligence } from '../../api/_exposureIntel.ts';
+import { validateIpOrHostInput } from '../../src/utils/ipIntelligence.ts';
+import { analyzePhoneNumber, analyzePhoneBatch } from '../../src/utils/phoneIntelligence.ts';
+import { analyzeEmailLocally } from '../../src/utils/emailIntelligence.ts';
+import type { ExposureTargetKind } from '../../src/utils/exposureIntelligence.ts';
+import { runWebVulnMasterAssessment } from '../../api/_webVulnMaster.ts';
+import type { AssessmentProfile } from '../../src/utils/webVulnMaster.ts';
+import { okToolResult, errToolResult, JSON_RPC_ERROR, McpExecutionError } from '../protocol.ts';
 import type { McpToolDefinition } from '../types.ts';
 
 function base32Decode(input: string): Buffer {
@@ -1093,6 +1106,497 @@ export const SECURITY_TOOLS: McpToolDefinition[] = [
       return okToolResult(
         report as unknown as Record<string, unknown>,
         `Linted ${report.rules.length} rule(s): ${report.errorCount} error(s), ${report.warningCount} warning(s).`
+      );
+    },
+  },
+  {
+    name: 'security.tech_fingerprint',
+    namespace: 'security',
+    title: 'Tech Stack & Disclosure Profiler',
+    description: 'Fingerprint web servers, CDNs, frontend frameworks, CMS platforms, and version/banner leaks from raw HTTP headers or HTML snapshots offline.',
+    schemaVersion: '1.0.0',
+    executionMode: 'local-mcp',
+    readOnly: true,
+    destructive: false,
+    supportedFormats: ['text/plain', 'text/html'],
+    webToolId: 'tech-stack-fingerprinter',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        rawHeaders: { type: 'string', description: 'Raw HTTP response header block.', maxLength: 500_000 },
+        html: { type: 'string', description: 'HTML source snapshot.', maxLength: 2_000_000 },
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: 'object',
+      properties: {
+        technologies: { type: 'array' },
+        disclosures: { type: 'array' },
+        riskScore: { type: 'integer' },
+      },
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    handler: async (args) => {
+      const report = analyzeTechStack({
+        rawHeaders: typeof args.rawHeaders === 'string' ? args.rawHeaders : '',
+        html: typeof args.html === 'string' ? args.html : '',
+      });
+      return okToolResult(report as unknown as Record<string, unknown>, report.summary);
+    },
+  },
+  {
+    name: 'security.js_audit',
+    namespace: 'security',
+    title: 'JS Bundle Endpoint & Secret Audit',
+    description: 'Extract relative API routes, external/WebSocket URLs, source maps, DOM sinks, and masked secret findings from static JS bundles offline.',
+    schemaVersion: '1.0.0',
+    executionMode: 'local-mcp',
+    readOnly: true,
+    destructive: false,
+    supportedFormats: ['application/javascript', 'text/javascript'],
+    webToolId: 'js-endpoint-extractor',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        source: { type: 'string', description: 'JavaScript bundle source text.', minLength: 1, maxLength: 5_000_000 },
+        enableEntropySecrets: { type: 'boolean', description: 'Enable high-entropy string secret heuristic (default false).' },
+      },
+      required: ['source'],
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: 'object',
+      properties: {
+        apiRoutes: { type: 'array' },
+        externalUrls: { type: 'array' },
+        secrets: { type: 'array' },
+        totalFindings: { type: 'integer' },
+      },
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    handler: async (args) => {
+      const report = extractJsBundleIntelligence(String(args.source || ''), {
+        enableEntropySecrets: Boolean(args.enableEntropySecrets),
+      });
+      return okToolResult(
+        report as unknown as Record<string, unknown>,
+        `Audited JS bundle (${report.linesAnalyzed} lines): ${report.apiRoutes.length} route(s), ${report.secrets.length} secret(s), ${report.domSinks.length} sink(s).`
+      );
+    },
+  },
+  {
+    name: 'security.dependency_audit',
+    namespace: 'security',
+    title: 'Manifest Parser & OSV Vulnerability Auditor',
+    description: 'Parse package.json, requirements.txt, or go.mod deterministically offline and optionally query OSV.dev advisories when checkOsv is true.',
+    schemaVersion: '1.0.0',
+    executionMode: 'local-mcp',
+    readOnly: true,
+    destructive: false,
+    supportedFormats: ['application/json', 'text/plain'],
+    webToolId: 'dependency-auditor',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        manifestText: { type: 'string', description: 'Contents of package.json, requirements.txt, or go.mod.', minLength: 2, maxLength: 2_000_000 },
+        filename: { type: 'string', description: 'Optional manifest filename hint (e.g. package.json, requirements.txt, go.mod).' },
+        checkOsv: { type: 'boolean', default: false, description: 'Query api.osv.dev live advisories for parsed packages (requires network permission).' },
+      },
+      required: ['manifestText'],
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: 'object',
+      properties: {
+        format: { type: 'string' },
+        dependencyCount: { type: 'integer' },
+        queryableCount: { type: 'integer' },
+        advisoryReport: { type: 'object' },
+      },
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    handler: async (args, ctx) => {
+      const parsed = parseDependencyManifest(
+        String(args.manifestText || ''),
+        typeof args.filename === 'string' ? args.filename : ''
+      );
+      const tuples = deduplicateQueryTuples(parsed.dependencies);
+
+      if (args.checkOsv === true) {
+        if (!ctx.policy.allowNetwork) {
+          throw new McpExecutionError(
+            JSON_RPC_ERROR.PERMISSION_DENIED,
+            'Live OSV.dev advisory lookup is disabled by server flag (--no-network).'
+          );
+        }
+        if (tuples.length === 0) {
+          return errToolResult('No version-pinned packages were extracted from this manifest.');
+        }
+        const advisoryReport = await runOsvDependencyAudit(tuples);
+        return okToolResult(
+          {
+            format: parsed.format,
+            dependencyCount: parsed.dependencies.length,
+            queryableCount: tuples.length,
+            warnings: parsed.warnings,
+            advisoryReport,
+          },
+          `Audited ${tuples.length} package(s) via OSV.dev: ${advisoryReport.totalAdvisories} advisory match(es).`
+        );
+      }
+
+      return okToolResult(
+        {
+          format: parsed.format,
+          dependencyCount: parsed.dependencies.length,
+          queryableCount: tuples.length,
+          warnings: parsed.warnings,
+          dependencies: parsed.dependencies,
+          queryTuples: tuples,
+        },
+        `Parsed ${parsed.format}: ${parsed.dependencies.length} dependencies (${tuples.length} queryable).`
+      );
+    },
+  },
+  {
+    name: 'security.ip_intel',
+    namespace: 'security',
+    title: 'IP Geolocation, ASN, RDAP & Reputation Analyzer',
+    description:
+      'Analyze an IPv4, IPv6, or public hostname for RFC scope, PTR reverse DNS, geolocation, Team Cymru ASN, RIR RDAP, Tor DNSEL, DNSBLs, Shodan InternetDB ports/CVEs, and hosting/VPN signals. Private/reserved IPs stay offline.',
+    schemaVersion: '1.0.0',
+    executionMode: 'local-mcp',
+    readOnly: true,
+    destructive: false,
+    supportedFormats: ['text/plain'],
+    webToolId: 'ip-intelligence',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: {
+          type: 'string',
+          description: 'IPv4 address, IPv6 address, or public domain hostname to inspect.',
+          minLength: 1,
+          maxLength: 253,
+        },
+      },
+      required: ['query'],
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: 'object',
+      properties: {
+        ip: { type: 'string' },
+        version: { type: 'integer' },
+        isPublic: { type: 'boolean' },
+        geolocation: { type: 'object' },
+        asn: { type: 'object' },
+        reputation: { type: 'object' },
+        classification: { type: 'object' },
+      },
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    handler: async (args, ctx) => {
+      const query = String(args.query || '').trim();
+      const precheck = validateIpOrHostInput(query);
+      if (!precheck.valid) {
+        return errToolResult(precheck.error || 'Enter a valid IPv4, IPv6, or public hostname.');
+      }
+      if (precheck.isPublic && !ctx.policy.allowNetwork) {
+        throw new McpExecutionError(
+          JSON_RPC_ERROR.PERMISSION_DENIED,
+          'Public IP intelligence network lookups are disabled by server flag (--no-network). Private RFC IPs still inspect offline.'
+        );
+      }
+      const report = await performIpIntelligence({
+        query,
+        executionContext: precheck.isPublic ? 'local-engine' : undefined,
+      });
+      return okToolResult(
+        report as unknown as Record<string, unknown>,
+        `IP Intelligence (${report.ip}): ${report.asn.asnLabel || report.range}, risk=${report.reputation.riskLevel}, Tor=${report.classification.isTorExit}, Hosting=${report.classification.isHostingOrCloud}.`
+      );
+    },
+  },
+  {
+    name: 'security.phone_intel',
+    namespace: 'security',
+    title: 'Offline Phone Number Metadata & Line-Type Analyzer',
+    description:
+      'Validate phone numbers locally via libphonenumber-js/max (single or up to 25 newline-separated batch) for country, calling code, E.164 formatting, prefix-level region hints, and line type. Zero network calls; never fabricates GPS location.',
+    schemaVersion: '1.0.0',
+    executionMode: 'local-mcp',
+    readOnly: true,
+    destructive: false,
+    supportedFormats: ['text/plain'],
+    webToolId: 'phone-intelligence',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        input: {
+          type: 'string',
+          description: 'Single phone number or up to 25 newline-separated numbers.',
+          minLength: 3,
+          maxLength: 4000,
+        },
+        defaultCountry: {
+          type: 'string',
+          description: 'Optional ISO 3166-1 alpha-2 country code hint (e.g. US, GB, IN, DE).',
+          minLength: 2,
+          maxLength: 2,
+        },
+      },
+      required: ['input'],
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: 'object',
+      properties: {
+        count: { type: 'integer' },
+        results: { type: 'array' },
+      },
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    handler: async (args) => {
+      const raw = String(args.input || '').trim();
+      const country =
+        typeof args.defaultCountry === 'string' && args.defaultCountry.trim().length === 2
+          ? (args.defaultCountry.trim().toUpperCase() as never)
+          : undefined;
+      const isBatch = raw.includes('\n');
+      const results = isBatch ? analyzePhoneBatch(raw, country) : [analyzePhoneNumber(raw, country)];
+      const validCount = results.filter((r) => r.valid).length;
+      return okToolResult(
+        {
+          count: results.length,
+          validCount,
+          results,
+          first: results[0] || null,
+        },
+        `Analyzed ${results.length} phone number(s) locally (${validCount} valid; country/prefix metadata only, zero live location).`
+      );
+    },
+  },
+  {
+    name: 'security.email_intel',
+    namespace: 'security',
+    title: 'Email Intelligence, Auth Posture & Disposable Detector',
+    description:
+      'Analyze email syntax, typo/role flags, and 55,000+ disposable domains locally (mailchecker), plus live MX, SPF, DKIM, DMARC, MTA-STS, SURBL, and HIBP domain catalog checks (optional opt-in XposedOrNot v1 email breach check with authorizationConfirmed).',
+    schemaVersion: '1.0.0',
+    executionMode: 'local-mcp',
+    readOnly: true,
+    destructive: false,
+    supportedFormats: ['text/plain'],
+    webToolId: 'email-intelligence',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        email: { type: 'string', description: 'Email address to inspect.', minLength: 3, maxLength: 254 },
+        customDkimSelector: { type: 'string', description: 'Optional extra DKIM selector to probe.', maxLength: 63 },
+        offlineOnly: {
+          type: 'boolean',
+          default: false,
+          description: 'Run strictly local syntax/disposable analysis with zero DNS or HTTP requests.',
+        },
+        includeExternalEmailBreachCheck: {
+          type: 'boolean',
+          default: false,
+          description: 'Query XposedOrNot public v1 API for the specific email address (requires authorizationConfirmed=true).',
+        },
+        authorizationConfirmed: {
+          type: 'boolean',
+          default: false,
+          description: 'Required confirmation when includeExternalEmailBreachCheck is true.',
+        },
+      },
+      required: ['email'],
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: 'object',
+      properties: {
+        local: { type: 'object' },
+        reputation: { type: 'object' },
+        breaches: { type: 'object' },
+      },
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    handler: async (args, ctx) => {
+      const email = String(args.email || '').trim();
+      if (args.offlineOnly === true || !ctx.policy.allowNetwork) {
+        if (args.includeExternalEmailBreachCheck === true && !ctx.policy.allowNetwork) {
+          throw new McpExecutionError(
+            JSON_RPC_ERROR.PERMISSION_DENIED,
+            'External email breach lookup is disabled by server flag (--no-network).'
+          );
+        }
+        const local = await analyzeEmailLocally(email);
+        return okToolResult(
+          {
+            offlineOnly: true,
+            local,
+          },
+          `Offline email check (${local.normalizedEmail || email}): validSyntax=${local.validSyntax}, disposable=${local.isDisposable}, role=${local.isRoleAccount}.`
+        );
+      }
+      if (args.includeExternalEmailBreachCheck === true && args.authorizationConfirmed !== true) {
+        throw new McpExecutionError(
+          JSON_RPC_ERROR.PERMISSION_DENIED,
+          'Set authorizationConfirmed=true before enabling external email breach queries.'
+        );
+      }
+      const report = await performEmailIntelligence({
+        email,
+        customDkimSelector: typeof args.customDkimSelector === 'string' ? args.customDkimSelector : undefined,
+        includeExternalEmailBreachCheck: Boolean(args.includeExternalEmailBreachCheck),
+        authorizationConfirmed: Boolean(args.authorizationConfirmed),
+        executionContext: 'local-engine',
+      });
+      return okToolResult(
+        report as unknown as Record<string, unknown>,
+        `Email Intelligence (${report.email}): disposable=${report.local.isDisposable}, auth=${report.reputation.authGrade} (${report.reputation.authPostureScore}/100), risk=${report.reputation.riskLevel}.`
+      );
+    },
+  },
+  {
+    name: 'security.exposure_intel',
+    namespace: 'security',
+    title: 'Authorized Public Breach Exposure & Reputation Auditor',
+    description:
+      'Audit authorized emails, public domains, or public IPs against public breach catalogs (HIBP domain catalog, XposedOrNot v1), Shodan InternetDB ports/CVEs, Tor DNSEL, DNSBLs, and RDAP abuse contacts.',
+    schemaVersion: '1.0.0',
+    executionMode: 'local-mcp',
+    readOnly: true,
+    destructive: false,
+    supportedFormats: ['text/plain'],
+    webToolId: 'exposure-intelligence',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        target: { type: 'string', description: 'Authorized email address, public domain, or public IP.', minLength: 3, maxLength: 254 },
+        targetKind: { type: 'string', enum: ['email', 'domain', 'ip'], description: 'Optional explicit target classification.' },
+        authorizationConfirmed: {
+          type: 'boolean',
+          default: false,
+          description: 'Must be true confirming you own or have permission to check the target against public exposure registries.',
+        },
+      },
+      required: ['target', 'authorizationConfirmed'],
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: 'object',
+      properties: {
+        target: { type: 'string' },
+        targetKind: { type: 'string' },
+        riskScore: { type: 'integer' },
+        riskLevel: { type: 'string' },
+        breaches: { type: 'array' },
+        reputationChecks: { type: 'array' },
+        remediationSteps: { type: 'array' },
+      },
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    handler: async (args, ctx) => {
+      if (args.authorizationConfirmed !== true) {
+        throw new McpExecutionError(
+          JSON_RPC_ERROR.PERMISSION_DENIED,
+          'Public exposure lookup refused: authorizationConfirmed=true is required.'
+        );
+      }
+      if (!ctx.policy.allowNetwork) {
+        throw new McpExecutionError(
+          JSON_RPC_ERROR.PERMISSION_DENIED,
+          'Public exposure intelligence requires network access and is disabled by server flag (--no-network).'
+        );
+      }
+      const kind =
+        typeof args.targetKind === 'string' && ['email', 'domain', 'ip'].includes(args.targetKind)
+          ? (args.targetKind as ExposureTargetKind)
+          : undefined;
+      const report = await performExposureIntelligence({
+        target: String(args.target || ''),
+        targetKind: kind,
+        authorizationConfirmed: true,
+        executionContext: 'local-engine',
+      });
+      return okToolResult(
+        report as unknown as Record<string, unknown>,
+        `Exposure Intelligence (${report.target}): risk=${report.riskLevel} (${report.riskScore}/100), breaches=${report.breaches.length}, CVEs=${report.knownCves.length}.`
+      );
+    },
+  },
+  {
+    name: 'security.web_vuln_master',
+    namespace: 'security',
+    title: 'Web Vulnerability Master (Defensive Pipeline)',
+    description:
+      'Run the SSRF-hardened defensive assessment pipeline (HTTPX probe, DNSX, TLS, bounded Katana discovery, Retire.js JS library audit, headers/CORS, and all 6 non-destructive TASMAC-class checks — zero OTPs/SMS/transactions).',
+    schemaVersion: '1.0.0',
+    executionMode: 'local-mcp',
+    readOnly: true,
+    destructive: false,
+    supportedFormats: ['text/uri-list'],
+    webToolId: 'web-vuln-master',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        url: { type: 'string', description: 'Public HTTP or HTTPS target URL.', minLength: 8, maxLength: 2048 },
+        profile: {
+          type: 'string',
+          enum: ['passive', 'standard', 'active'],
+          default: 'standard',
+          description: 'Assessment profile depth. "active" requires authorizationConfirmed=true.',
+        },
+        authorizationConfirmed: {
+          type: 'boolean',
+          default: false,
+          description: 'Explicit ownership/authorization confirmation required for active profile.',
+        },
+      },
+      required: ['url'],
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: 'object',
+      properties: {
+        targetUrl: { type: 'string' },
+        profile: { type: 'string' },
+        summary: { type: 'object' },
+        findings: { type: 'array' },
+        suites: { type: 'array' },
+        limitations: { type: 'array' },
+      },
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+    handler: async (args, ctx) => {
+      if (!ctx.policy.allowNetwork) {
+        throw new McpExecutionError(
+          JSON_RPC_ERROR.PERMISSION_DENIED,
+          'Web Vulnerability Master requires live network access and is disabled by server flag (--no-network).'
+        );
+      }
+      const profileRaw = typeof args.profile === 'string' ? args.profile : 'standard';
+      const profile: AssessmentProfile =
+        profileRaw === 'passive' || profileRaw === 'active' ? profileRaw : 'standard';
+      if (profile === 'active' && args.authorizationConfirmed !== true) {
+        throw new McpExecutionError(
+          JSON_RPC_ERROR.PERMISSION_DENIED,
+          'Active profile refused: set authorizationConfirmed=true confirming authorized scope.'
+        );
+      }
+      const report = await runWebVulnMasterAssessment({
+        url: String(args.url || ''),
+        profile,
+        authorizationConfirmed: args.authorizationConfirmed === true,
+        signal: ctx.signal,
+        executionContext: 'local-engine',
+      });
+      return okToolResult(
+        report as unknown as Record<string, unknown>,
+        `Web Vuln Master (${report.hostname}, ${profile}): Grade ${report.summary.overallGrade} (${report.summary.overallRiskScore}/100), ${report.summary.totalFindings} finding(s), ${report.summary.tasmacRiskCount} TASMAC-class check(s).`
       );
     },
   },

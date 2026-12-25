@@ -8,7 +8,8 @@ export type ArsenalCategoryId =
   | 'identity-security'
   | 'cloud-security'
   | 'developer-security'
-  | 'osint-social';
+  | 'osint-social'
+  | 'ip-phone-email';
 
 export type ArsenalExecutionMode =
   | 'cli-binary'
@@ -135,6 +136,12 @@ export const ARSENAL_CATEGORIES: ArsenalCategoryMeta[] = [
     label: 'OSINT & Social Media Intelligence',
     shortLabel: 'OSINT & Social',
     description: 'Authorized public-information social media reconnaissance, metadata analysis, and research dossiers executed strictly locally.',
+  },
+  {
+    id: 'ip-phone-email',
+    label: 'IP, Phone & Email Intelligence',
+    shortLabel: 'IP / Phone / Email',
+    description: 'Non-AI ASN/RDAP mapping, phone numbering-plan inspection, email authentication & disposable checks, and public breach exposure verification.',
   },
 ];
 

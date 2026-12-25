@@ -7,6 +7,8 @@ import { parseCsv, csvToJson, jsonToCsv } from '../../src/utils/csvTools.ts';
 import { inspectPdfBytes } from '../../src/utils/pdfInspector.ts';
 import { sanitizeSvg } from '../../src/utils/svgSanitizer.ts';
 import { analyzeText, convertCase, computeTextDiff, type CaseAction } from '../../src/utils/textTools.ts';
+import { buildYtDlpCommands, parseSocialMediaUrl } from '../../src/utils/socialMedia.ts';
+import { inspectSocialMediaUrl } from '../../api/_socialMedia.ts';
 import { okToolResult, errToolResult } from '../protocol.ts';
 import { readWorkspaceBytes } from '../workspace.ts';
 import type { McpToolDefinition } from '../types.ts';
@@ -450,6 +452,63 @@ export const FILES_AND_DOCS_TOOLS: McpToolDefinition[] = [
         ignoreWhitespace: Boolean(args.ignoreWhitespace),
       });
       return okToolResult(diff as unknown as Record<string, unknown>);
+    },
+  },
+  {
+    name: 'files.social_media_inspect',
+    namespace: 'files',
+    title: 'Social Media URL Parser, Embed & yt-dlp Inspector',
+    description: 'Parse YouTube, Instagram, X, Facebook, TikTok, Vimeo, or Reddit video/post URLs into canonical links, safe embed URLs, yt-dlp download presets, and (when network is enabled) live oEmbed metadata and direct CDN assets.',
+    schemaVersion: '1.0.0',
+    executionMode: 'remote-api-backed',
+    readOnly: true,
+    destructive: false,
+    supportedFormats: ['text/uri-list', 'application/json'],
+    webToolId: 'social-media-downloader',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        url: { type: 'string', description: 'Public social media post or video URL.', maxLength: 2048 },
+        offlineOnly: { type: 'boolean', default: false, description: 'If true, only parse locally and return embed/yt-dlp presets without network calls.' },
+      },
+      required: ['url'],
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: 'object',
+      properties: {
+        platform: { type: 'string' },
+        canonicalUrl: { type: 'string' },
+        embedUrl: { type: 'string', description: 'Official sandboxed embed iframe URL when supported.' },
+        directAssets: { type: 'array' },
+        ytDlpCommands: { type: 'array' },
+      },
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    handler: async (args, ctx) => {
+      const rawUrl = String(args.url || '').trim();
+      const parsed = parseSocialMediaUrl(rawUrl);
+      if (!parsed.valid || !parsed.canonicalUrl) {
+        return errToolResult(parsed.error || 'Unsupported or invalid social media URL.');
+      }
+      if (args.offlineOnly === true || !ctx.policy.allowNetwork) {
+        return okToolResult({
+          platform: parsed.platform,
+          platformLabel: parsed.platformLabel,
+          postType: parsed.postType,
+          canonicalUrl: parsed.canonicalUrl,
+          embedUrl: parsed.embedUrl ?? null,
+          directAssets: [],
+          ytDlpCommands: buildYtDlpCommands(parsed.canonicalUrl),
+          mode: 'offline-parse-only',
+        });
+      }
+      try {
+        const report = await inspectSocialMediaUrl({ url: rawUrl, executionContext: 'local-engine' });
+        return okToolResult(report as unknown as Record<string, unknown>);
+      } catch (err) {
+        return errToolResult(err instanceof Error ? err.message : 'Social media inspection failed.');
+      }
     },
   },
 ];

@@ -1,5 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { ShieldCheck, Network, Copy, RefreshCw, Key, FileCode } from 'lucide-react';
+import {
+  Network,
+  Copy,
+  RefreshCw,
+  Key,
+  FileCode,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import {
   calculateDsRecord,

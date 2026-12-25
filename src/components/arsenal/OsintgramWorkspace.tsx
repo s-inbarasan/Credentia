@@ -11,7 +11,6 @@ import {
   Play,
   RefreshCw,
   Search,
-  ShieldCheck,
   Square,
   Trash2,
   XCircle,
@@ -875,7 +874,7 @@ export const OsintgramWorkspace: React.FC = () => {
                   className="accent-red-600 mt-0.5"
                 />
                 <span className="flex items-start gap-1.5">
-                  <ShieldCheck className="w-4 h-4 text-warn-ink shrink-0" />
+                  <AlertTriangle className="w-4 h-4 text-warn-ink shrink-0" />
                   <span>
                     I confirm this lookup is for <strong>authorized public-information research only</strong>. I will
                     not attempt private-profile access, authentication bypass, harassment, or credential theft.

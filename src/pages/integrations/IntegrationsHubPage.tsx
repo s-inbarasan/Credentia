@@ -1,13 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import {
-  ArrowRight,
+  ArrowUpRight,
   BookOpen,
   Bot,
   History,
   Link2,
   Search,
   Server,
-  ShieldCheck,
+  CheckCircle2,
   Wrench,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -87,13 +87,13 @@ export const IntegrationsHubPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div data-hero-item className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-2.5 max-w-3xl min-w-0">
-            <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent-ink">
+            <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted">
               Universal AI Agent &amp; MCP Hub
             </div>
             <h1 className="fluid-page-title font-semibold text-ink">
-              Connect Credentia to your AI coding agents &amp; local assistants
+              Integrations
             </h1>
             <p className="text-sm sm:text-base text-ink-3 leading-relaxed">
               One maintained, zero-dependency MCP server exposes {manifest.totalMcpTools} functional tools across 8 namespaces. Run it locally over STDIO by default—independent of website hosting and with no database.
@@ -104,15 +104,15 @@ export const IntegrationsHubPage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/integrations/mcp')}
-              className="inline-flex items-center gap-1.5 rounded-md bg-accent hover:bg-accent-hover text-on-accent text-xs font-semibold px-4 py-2.5 cursor-pointer min-h-[42px]"
+              className="btn-editorial-primary"
             >
               <Server className="w-3.5 h-3.5" />
-              <span>MCP Overview &amp; Diagnostics</span>
+              <span>MCP Diagnostics</span>
             </button>
             <button
               type="button"
               onClick={() => navigate('/integrations/troubleshooting')}
-              className="inline-flex items-center gap-1.5 rounded-md border border-strong bg-surface hover:bg-surface-raised text-ink text-xs font-medium px-3.5 py-2.5 cursor-pointer min-h-[42px]"
+              className="btn-editorial-outline"
             >
               <Wrench className="w-3.5 h-3.5" />
               <span>Troubleshooting</span>
@@ -120,10 +120,10 @@ export const IntegrationsHubPage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/integrations/changelog')}
-              className="inline-flex items-center gap-1.5 rounded-md border border-hairline bg-surface hover:border-strong text-ink-2 hover:text-ink text-xs font-medium px-3.5 py-2.5 cursor-pointer min-h-[42px]"
+              className="btn-editorial-outline"
             >
               <History className="w-3.5 h-3.5" />
-              <span>MCP Changelog</span>
+              <span>Changelog</span>
             </button>
           </div>
         </div>
@@ -141,7 +141,7 @@ export const IntegrationsHubPage: React.FC = () => {
       <section className="rounded-lg border border-hairline bg-surface p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-xs font-semibold text-ink">
-            <ShieldCheck className="w-4 h-4 text-accent-ink" />
+            <CheckCircle2 className="w-4 h-4 text-accent-ink" />
             <span>Verify local MCP server in one command (Node.js 22+)</span>
           </div>
           <p className="text-xs text-ink-muted">
@@ -171,14 +171,14 @@ export const IntegrationsHubPage: React.FC = () => {
 
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative flex-1 sm:w-64">
-              <Search className="w-3.5 h-3.5 text-ink-subtle absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-ink-subtle absolute left-0 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search clients, TOML, YAML..."
+                placeholder="Search clients, TOML, YAML…"
                 aria-label="Search AI clients"
-                className="w-full rounded-md border border-hairline bg-surface-inset pl-9 pr-3 py-2 text-xs text-ink placeholder:text-ink-subtle focus:outline-none focus:border-strong min-h-[38px]"
+                className="input-underline pl-7 pr-3 py-2 text-xs placeholder:text-ink-subtle min-h-[40px]"
               />
             </div>
 
@@ -186,7 +186,7 @@ export const IntegrationsHubPage: React.FC = () => {
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
               aria-label="Filter by compatibility status"
-              className="rounded-md border border-hairline bg-surface-inset px-3 py-2 text-xs text-ink focus:outline-none focus:border-strong min-h-[38px] cursor-pointer"
+              className="rounded-full border border-hairline bg-surface px-3.5 py-2 text-xs text-ink focus:outline-none focus:border-strong min-h-[38px] cursor-pointer"
             >
               <option value="all">All statuses</option>
               <option value="verified">Verified</option>
@@ -197,19 +197,20 @@ export const IntegrationsHubPage: React.FC = () => {
         </div>
 
         {/* Client Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div key={vendorFilter} data-stagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4">
           {filtered.map((client) => {
             const badge = STATUS_BADGE[client.status];
             return (
               <a
                 key={client.id}
+                data-stagger-item
                 href={`/integrations/clients/${client.id}`}
                 onClick={(e) => {
                   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                   e.preventDefault();
                   navigate(`/integrations/clients/${client.id}`);
                 }}
-                className="rounded-md border border-hairline bg-surface hover:border-strong hover:bg-surface-raised p-5 transition-colors flex flex-col justify-between gap-4 group"
+                className="card-editorial p-5 flex flex-col justify-between gap-4 group"
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-3">
@@ -256,8 +257,8 @@ export const IntegrationsHubPage: React.FC = () => {
                       <span>Share</span>
                     </button>
                   </div>
-                  <span className="inline-flex items-center gap-1 font-medium text-ink-3 group-hover:text-accent-ink shrink-0">
-                    Setup guide <ArrowRight className="w-3.5 h-3.5" />
+                  <span className="inline-flex items-center gap-0.5 font-semibold text-ink group-hover:text-accent-ink shrink-0">
+                    Setup <ArrowUpRight className="w-3.5 h-3.5 arrow-diag" />
                   </span>
                 </div>
               </a>

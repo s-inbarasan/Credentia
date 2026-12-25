@@ -1,5 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { KeyRound, ShieldAlert, ShieldCheck, RefreshCw, Clock, Copy, Check } from 'lucide-react';
+import {
+  KeyRound,
+  RefreshCw,
+  Clock,
+  Copy,
+  Check,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import { signJwt, verifyJwt, type JwtAlgorithm } from '../../utils/jwtSigner';
 import { CopyButton, FieldLabel, InlineAlert, MetricTile, StatusBadge } from '../ui/WorkbenchUI';

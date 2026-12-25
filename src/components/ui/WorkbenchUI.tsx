@@ -264,7 +264,7 @@ export const StatusBadge: React.FC<{
   return (
     <span
       className={cn(
-        'inline-flex items-center px-2 py-0.5 rounded-[4px] text-[11px] font-mono font-medium uppercase tracking-wider border whitespace-nowrap',
+        'inline-flex items-center px-2 py-0.5 rounded-[4px] text-[11px] font-mono font-medium uppercase tracking-wider border whitespace-normal sm:whitespace-nowrap break-words max-w-full',
         styles[tone],
         className
       )}
@@ -335,12 +335,12 @@ export const MetricTile: React.FC<{
   };
 
   return (
-    <div className={cn('rounded-md border border-hairline bg-surface-inset p-3.5 space-y-1', className)}>
-      <div className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">{label}</div>
+    <div className={cn('rounded-md border border-hairline bg-surface-inset p-3 sm:p-3.5 space-y-1 min-w-0', className)}>
+      <div className="text-[11px] font-medium uppercase tracking-wider text-ink-muted truncate">{label}</div>
       <div className={cn('font-mono text-base font-semibold tabular-nums break-words', valueColors[tone])}>
         {value}
       </div>
-      {sublabel && <div className="text-[11px] text-ink-muted">{sublabel}</div>}
+      {sublabel && <div className="text-[11px] text-ink-muted break-words">{sublabel}</div>}
     </div>
   );
 };
@@ -501,15 +501,15 @@ export const PanelCard: React.FC<{
   className?: string;
   children: React.ReactNode;
 }> = ({ title, subtitle, actions, className, children }) => (
-  <section className={cn('rounded-md border border-hairline bg-surface overflow-hidden', className)}>
-    <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-hairline bg-surface-inset">
+  <section className={cn('rounded-md border border-hairline bg-surface overflow-hidden min-w-0', className)}>
+    <div className="flex flex-wrap items-center justify-between gap-2.5 px-3 py-2.5 sm:px-4 sm:py-3 border-b border-hairline bg-surface-inset">
       <div className="min-w-0 space-y-0.5">
         <h2 className="text-xs sm:text-sm font-semibold text-ink">{title}</h2>
         {subtitle && <p className="text-[11px] text-ink-muted leading-snug">{subtitle}</p>}
       </div>
-      {actions && <div className="shrink-0">{actions}</div>}
+      {actions && <div className="shrink-0 max-w-full">{actions}</div>}
     </div>
-    <div className="p-4">{children}</div>
+    <div className="p-3 sm:p-4 min-w-0">{children}</div>
   </section>
 );
 

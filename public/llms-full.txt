@@ -1,14 +1,14 @@
 # Credentia — Full Documentation & Complete Catalog
 
-Last generated: 2026-12-20
+Last generated: 2026-12-25
 URL: https://credentia-hq.vercel.app
 ARD Discovery: https://credentia-hq.vercel.app/.well-known/ard.json
 Contact: credentiasupport@gmail.com
 License: MIT (upstream Arsenal tools carry their own open-source licenses; Osintgram is GPL-3.0)
-Web utilities: 53 (51 client-side on-device, 2 stateless live-check proxies)
-Local MCP server: credentia-mcp v1.0.0 (52 tools, 6 browser-only, 18 client guides)
-Security Arsenal: 50 verified open-source projects across 10 collections
-Local Engine: v1.1.0 (50 adapters, manifest status: awaiting-release-build)
+Web utilities: 65 (54 client-side on-device, 11 stateless live-check proxies)
+Local MCP server: credentia-mcp v1.0.0 (63 tools, 7 browser-only, 18 client guides)
+Security Arsenal: 58 verified open-source projects across 11 collections
+Local Engine: v1.1.0 (58 adapters, manifest status: awaiting-release-build)
 
 ## Overview
 Credentia is a zero-retention utility platform combining everyday file, media, and text utilities with developer and defensive cybersecurity tools. It requires no accounts, sets no tracking cookies, stores no payloads, and uses an original geometric Monochrome + Red design system supporting System, Light, and Dark modes.
@@ -17,14 +17,14 @@ Credentia is a zero-retention utility platform combining everyday file, media, a
 Users can drag and drop files, browse files, or paste content (Ctrl+V / Cmd+V). Files are classified in browser RAM (max 25 MB per file) using magic bytes, MIME types, extensions, and text signatures, then matched with relevant tools pre-loaded with the input.
 
 ## Privacy & Security Boundaries
-- On-device web tools (51): Execute strictly inside browser memory using native Web APIs (Web Crypto API, Canvas, AudioContext, DecompressionStream, FileReader, Web Workers).
-- Stateless proxies (2):
+- On-device web tools (54): Execute strictly inside browser memory using native Web APIs (Web Crypto API, Canvas, AudioContext, DecompressionStream, FileReader, Web Workers).
+- Stateless proxies (11):
   - POST /api/check-headers: Fetches public HTTP/HTTPS response headers to bypass CORS; discards response bodies; blocks RFC 1918, loopback, link-local, metadata, and non-HTTP schemes; rate limited per IP.
   - GET /api/dns: Forwards allowlisted DNS record queries for valid public domains to Cloudflare DNS-over-HTTPS; no storage; rate limited per IP.
 - Browser storage (optional): Only theme preference (credentia_theme_v1) and user-pinned tool IDs (credentia_pinned_tools_v1) in localStorage.
 - Local Engine: Loopback-only (127.0.0.1:47821), Bearer token authentication (ephemeral 256-bit option), strict CORS allowlist, per-minute rate limiting, shell:false subprocess spawning, workspace path confinement, SHA-256 verified downloads.
 
-## Complete Web Tool Directory (53 Tools)
+## Complete Web Tool Directory (65 Tools)
 
 ### Files & Data (6)
 Open, inspect, validate, and convert PDFs, ZIP archives, JSON, CSV tables, checksums, and raw file bytes.
@@ -66,21 +66,33 @@ Open, inspect, validate, and convert PDFs, ZIP archives, JSON, CSV tables, check
   - Notes: Reads file bytes locally (≤10 MB) — never executes or uploads files.
   - Standards/Tags: Shannon Entropy, Hex, Entropy, File Type, Strings
 
-### Images & Audio (5)
-Resize and convert photos, remove hidden camera info, clean SVGs safely, inspect audio waveforms, and hide messages.
+### Images, Video & Audio (7)
+Render & download public social media videos/posts, resize and convert photos, remove hidden camera info, clean SVGs safely, inspect audio waveforms, and hide messages.
 
+- **ASCII Pixel Video & Image Studio** (`https://credentia-hq.vercel.app/tools/ascii-pixel-studio` | docs: `https://credentia-hq.vercel.app/docs/tools/ascii-pixel-studio`)
+  - Technical Term: Video & Image ASCII Converter
+  - Mode: On-device (browser RAM)
+  - Summary: Turn any video or image into live color or monochrome ASCII art with adjustable resolution, characters, aspect ratios, and PNG, GIF, or video export.
+  - Notes: Preview and exports run locally in your browser with optional Local Engine rendering for MP4 with audio.
+  - Standards/Tags: GIF89a, HTML5 Canvas, FFmpeg, ASCII, Video, Image, GIF, MP4, Pixel Art, OpenCV, colour_eye
+- **View & Download Social Media Posts** (`https://credentia-hq.vercel.app/tools/social-media-downloader` | docs: `https://credentia-hq.vercel.app/docs/tools/social-media-downloader`)
+  - Technical Term: Multi-Platform oEmbed Renderer, Sandboxed Embed & yt-dlp Downloader
+  - Mode: Stateless live-check proxy
+  - Summary: Paste public YouTube, Instagram, X (Twitter), Facebook, TikTok, Vimeo, or Reddit links to render live embeds/posts, download thumbnails or direct CDN media, and extract HD MP4/MP3 locally via yt-dlp.
+  - Notes: Renders official sandboxed embeds with zero raw HTML injection and a strict CDN-allowlisted download proxy (25 MB cap). Connect Credentia Local Engine with yt-dlp for full HD local downloads.
+  - Standards/Tags: oEmbed 1.0, OpenGraph, yt-dlp, YouTube, Instagram, X, Twitter, Facebook, TikTok, Vimeo, Video, Download, yt-dlp
 - **Resize & Convert Images** (`https://credentia-hq.vercel.app/tools/image-converter` | docs: `https://credentia-hq.vercel.app/docs/tools/image-converter`)
   - Technical Term: HTML5 Canvas / Blob Raster Transcoding & Resampling
   - Mode: On-device (browser RAM)
   - Summary: Resize photos, adjust compression quality, and convert between PNG, JPEG, and WebP right inside your browser.
   - Notes: Canvas rendering happens strictly on your device. Original files are never altered or uploaded.
   - Standards/Tags: HTML5 Canvas, PNG, JPEG, WebP, Resize, Compress
-- **Remove Hidden Photo Info** (`https://credentia-hq.vercel.app/tools/exif-analyzer` | docs: `https://credentia-hq.vercel.app/docs/tools/exif-analyzer`)
-  - Technical Term: JEITA CP-3451 / TIFF Exif & IPTC Metadata Parser
+- **Remove Hidden Photo Info & Find AI Tags** (`https://credentia-hq.vercel.app/tools/exif-analyzer` | docs: `https://credentia-hq.vercel.app/docs/tools/exif-analyzer`)
+  - Technical Term: EXIF/IPTC/C2PA Provenance & Pixel LSB Steganography Inspector
   - Mode: On-device (browser RAM)
-  - Summary: View camera model, software, dates, and GPS location inside JPEG, PNG, or WebP photos and download a clean stripped copy.
-  - Notes: Runs entirely in browser memory (10 MB limit). Preserves alpha transparency on PNG and WebP exports.
-  - Standards/Tags: EXIF 2.32, EXIF, GPS, Photos, Privacy
+  - Summary: Inspect camera metadata and GPS, detect AI-generated C2PA/prompt tags and pixelated LSB watermarks, and download a clean tag-free copy or an optional AI-tagged PNG.
+  - Notes: Runs entirely in browser memory (10 MB limit). Choose Clean Only to remove all EXIF, GPS, and AI/LSB tags, or export an AI-tagged PNG with PII stripped.
+  - Standards/Tags: EXIF 2.32, C2PA, Stealth PNGInfo, EXIF, AI Tag Finder, C2PA, Pixel Stego, GPS, Privacy
 - **Preview & Clean SVG** (`https://credentia-hq.vercel.app/tools/svg-preview` | docs: `https://credentia-hq.vercel.app/docs/tools/svg-preview`)
   - Technical Term: W3C SVG 1.1 DOM Parser & XSS Sanitizer
   - Mode: On-device (browser RAM)
@@ -122,7 +134,7 @@ Count words and reading time, compare two drafts side-by-side, change letter cas
   - Notes: Instant offline text formatting with one-click copy and download.
   - Standards/Tags: Unicode, Case, Slug, Sort, Deduplicate
 
-### Developer Tools (12)
+### Developer Tools (14)
 Generate IDs and timestamps, explain cron schedules, test regexes safely, decode tokens, sign JWTs, and build CSP/SRI tags.
 
 - **JWT Builder, Signer & Token Lab** (`https://credentia-hq.vercel.app/tools/jwt-signer` | docs: `https://credentia-hq.vercel.app/docs/tools/jwt-signer`)
@@ -173,6 +185,12 @@ Generate IDs and timestamps, explain cron schedules, test regexes safely, decode
   - Summary: Scan .env, YAML, JSON, and config files for 19 token signatures and suspicious high-randomness values with masked previews.
   - Notes: Runs strictly in browser memory. Matches are masked and never logged.
   - Standards/Tags: Offline Heuristics, Secrets, .env, Tokens, API Keys
+- **Extract JS Endpoints & Audit Bundles** (`https://credentia-hq.vercel.app/tools/js-endpoint-extractor` | docs: `https://credentia-hq.vercel.app/docs/tools/js-endpoint-extractor`)
+  - Technical Term: Static ECMAScript Route, SourceMap, DOM Sink & Secret Extractor
+  - Mode: On-device (browser RAM)
+  - Summary: Extract API routes, WebSocket URLs, internal hosts, source maps, DOM sinks, and leaked keys from .js or .mjs bundles offline.
+  - Notes: Runs strictly on pasted or dropped JS code inside browser RAM without headless scraping or external requests.
+  - Standards/Tags: OWASP ASVS, JavaScript, Endpoints, Secrets, Source Maps, XSS
 - **Build Content Security Policy** (`https://credentia-hq.vercel.app/tools/csp-builder` | docs: `https://credentia-hq.vercel.app/docs/tools/csp-builder`)
   - Technical Term: W3C Content Security Policy Level 3 Directive Evaluator
   - Mode: On-device (browser RAM)
@@ -197,8 +215,14 @@ Generate IDs and timestamps, explain cron schedules, test regexes safely, decode
   - Summary: Generate secure S256 PKCE codes, state, and nonce values, and check OAuth login URLs for common setup mistakes.
   - Notes: Uses Web Crypto CSPRNG and SHA-256 strictly in browser memory.
   - Standards/Tags: RFC 7636, OAuth 2.1, OAuth, PKCE, OIDC, S256
+- **Inspect Webhook Payloads & Signatures** (`https://credentia-hq.vercel.app/tools/webhook-debugger` | docs: `https://credentia-hq.vercel.app/docs/tools/webhook-debugger`)
+  - Technical Term: Ephemeral HTTP Receiver & HMAC-SHA256 Signature Verifier
+  - Mode: Stateless live-check proxy
+  - Summary: Create an ephemeral webhook URL, inspect incoming JSON/HTTP requests in real time, and verify GitHub, Stripe, or custom HMAC-SHA256 signatures in browser memory.
+  - Notes: Receiver stores up to 25 events (64 KB max) for 15 minutes with zero forwarding or persistence. Signing secrets never leave your browser.
+  - Standards/Tags: RFC 2104, HMAC-SHA256, Webhook, HMAC, GitHub, Stripe, HTTP
 
-### Passwords & Privacy (15)
+### Passwords & Privacy (16)
 Check password strength, encrypt text, verify hashes, run 2FA codes, build WireGuard configs, test PBKDF2, and audit certificates.
 
 - **WireGuard Config & Keypair Builder** (`https://credentia-hq.vercel.app/tools/wireguard-config` | docs: `https://credentia-hq.vercel.app/docs/tools/wireguard-config`)
@@ -279,6 +303,12 @@ Check password strength, encrypt text, verify hashes, run 2FA codes, build WireG
   - Summary: Inspect CycloneDX and SPDX JSON SBOMs offline for ecosystems, missing checksums, license gaps, and copyleft risks, with CSV/JSON export.
   - Notes: Runs strictly in browser memory. Pair with Syft, cdxgen, or Trivy outputs.
   - Standards/Tags: CycloneDX 1.5+, SPDX 2.3, SBOM, CycloneDX, SPDX, Supply Chain
+- **Check Package Vulnerabilities (OSV)** (`https://credentia-hq.vercel.app/tools/dependency-auditor` | docs: `https://credentia-hq.vercel.app/docs/tools/dependency-auditor`)
+  - Technical Term: Multi-Ecosystem Manifest Parser & OSV.dev Advisory Batch Auditor
+  - Mode: Stateless live-check proxy
+  - Summary: Parse package.json, requirements.txt, and go.mod locally in browser memory and check resolved versions against live OSV.dev CVEs with fixed version guidance and CSV/JSON export.
+  - Notes: Manifests stay in browser RAM; only deduplicated { ecosystem, name, version } tuples are sent via /api/tools/dependency-audit.
+  - Standards/Tags: OSV Schema, CVSS, CVE, OSV, npm, PyPI, Go, Supply Chain
 - **Triage SARIF Security Reports** (`https://credentia-hq.vercel.app/tools/sarif-viewer` | docs: `https://credentia-hq.vercel.app/docs/tools/sarif-viewer`)
   - Technical Term: OASIS SARIF v2.1.0 Multi-Run Static Analysis Report Viewer
   - Mode: On-device (browser RAM)
@@ -292,9 +322,15 @@ Check password strength, encrypt text, verify hashes, run 2FA codes, build WireG
   - Notes: Static browser-only linter. Does not compile or execute rules on host files.
   - Standards/Tags: YARA, YARA-X, YARA, YARA-X, DFIR, Rules
 
-### Web, Network & Threats (12)
+### Web, Network & Threats (15)
 Check live website headers and DNS records, analyze DNSSEC keys, score suspicious links, inspect email headers, and calculate subnets.
 
+- **Web Vulnerability Master** (`https://credentia-hq.vercel.app/tools/web-vuln-master` | docs: `https://credentia-hq.vercel.app/docs/tools/web-vuln-master`)
+  - Technical Term: HTTPX, DNSX, TLS, Katana, Retire.js, Nuclei/FFUF/ZAP & TASMAC-Class Auditor
+  - Mode: Stateless live-check proxy
+  - Summary: Unified defensive web application security workstation: single URL input, Passive/Standard/Authorized Active profiles, live terminal logs, TASMAC-class safe risk checks (zero OTP/SMS), and JSON/CSV/PDF reports.
+  - Notes: Strictly SSRF-hardened and non-destructive. Passive/Standard modes run via /api/tools/web-vuln-master; Authorized Active CLI suites (Nuclei, FFUF, OWASP ZAP) run exclusively via Local Engine with explicit authorization.
+  - Standards/Tags: OWASP Top 10, CWE, RFC 8446, Vulnerability, HTTPX, DNSX, Nuclei, OWASP ZAP, Katana, FFUF, Retire.js, TASMAC, OTP
 - **DNSSEC Key & DS Record Calculator** (`https://credentia-hq.vercel.app/tools/dnssec-analyzer` | docs: `https://credentia-hq.vercel.app/docs/tools/dnssec-analyzer`)
   - Technical Term: RFC 4034 Appendix B Key Tag & RFC 4035 DS Digest Calculator
   - Mode: On-device (browser RAM)
@@ -313,6 +349,12 @@ Check live website headers and DNS records, analyze DNSSEC keys, score suspiciou
   - Summary: Check A, AAAA, TXT, MX, NS, CAA, CNAME, and SOA DNS records with automatic SPF and DMARC grading.
   - Notes: Queries Cloudflare DoH through the stateless /api/dns proxy with an allowlist of 12 record types.
   - Standards/Tags: RFC 7208, RFC 7489, DNS, SPF, DMARC, MX
+- **Audit DNS Records & TLS Config** (`https://credentia-hq.vercel.app/tools/dns-ssl-auditor` | docs: `https://credentia-hq.vercel.app/docs/tools/dns-ssl-auditor`)
+  - Technical Term: SSRF-Hardened DNS RRset, CAA Policy & Live TLS 1.3 Certificate Auditor
+  - Mode: Stateless live-check proxy
+  - Summary: Audit authorized domains across A, AAAA, MX, TXT, CAA, and NS records alongside live TLS protocol, cipher strength, SANs, expiry, and hardening snippets.
+  - Notes: Requires explicit target ownership confirmation (plus optional _credentia-verify TXT token) via stateless /api/tools/dns-ssl.
+  - Standards/Tags: RFC 8446, RFC 8659, RFC 5280, DNS, TLS, SSL, CAA, X.509
 - **Check Suspicious Links & Messages** (`https://credentia-hq.vercel.app/tools/phishing-detector` | docs: `https://credentia-hq.vercel.app/docs/tools/phishing-detector`)
   - Technical Term: Heuristic URL Entropy, Obfuscation & Keyword Phishing Score
   - Mode: On-device (browser RAM)
@@ -367,8 +409,42 @@ Check live website headers and DNS records, analyze DNSSEC keys, score suspiciou
   - Summary: Search 52 common TCP and UDP ports with plain descriptions, risk notes, and firewall hardening tips.
   - Notes: Offline local reference database. Does not scan external hosts.
   - Standards/Tags: IANA Service Registry, Ports, TCP, UDP, Firewall
+- **Identify Tech Stack & Server Leaks** (`https://credentia-hq.vercel.app/tools/tech-stack-fingerprinter` | docs: `https://credentia-hq.vercel.app/docs/tools/tech-stack-fingerprinter`)
+  - Technical Term: HTTP Header & HTML Signature Technology Profiler & Disclosure Audit
+  - Mode: Stateless live-check proxy
+  - Summary: Detect web servers, CDNs, frontend frameworks, CMS platforms, and unnecessary version-disclosure headers with Nginx/Express/Apache fixes.
+  - Notes: Offline HTML/header analysis runs in browser memory; optional Live Header and DNS TXT ownership modes use stateless /api/check-headers & /api/dns.
+  - Standards/Tags: OWASP Information Leakage, Fingerprint, Headers, CMS, CDN, Server
 
-## Security Arsenal Directory (50 Projects Across 10 Collections)
+### IP, Phone & Email Intel (4)
+Deterministic IP geolocation/ASN/RDAP lookups, offline phone numbering analysis, email SPF/DKIM/DMARC & disposable audits, and public breach exposure checks.
+
+- **Inspect IP, ASN & RDAP Intelligence** (`https://credentia-hq.vercel.app/tools/ip-intelligence` | docs: `https://credentia-hq.vercel.app/docs/tools/ip-intelligence`)
+  - Technical Term: GeoIP, Team Cymru ASN, Direct RIR RDAP, PTR & Tor/VPN Profiler
+  - Mode: Stateless live-check proxy
+  - Summary: Inspect IPv4/IPv6 geolocation, ASN/ISP ownership, direct IANA RIR RDAP/WHOIS, reverse DNS, Tor/VPN/cloud classification, DNSBL reputation, and InternetDB ports/CVEs.
+  - Notes: Uses Credentia Local Engine when connected or stateless proxy fallback; reserved private RFC IPs stay 100% offline.
+  - Standards/Tags: RFC 7483 RDAP, BGP/ASN, Tor DNSEL, IP, GeoIP, ASN, RDAP, WHOIS, VPN, Tor, Reputation
+- **Inspect Phone Number Metadata** (`https://credentia-hq.vercel.app/tools/phone-intelligence` | docs: `https://credentia-hq.vercel.app/docs/tools/phone-intelligence`)
+  - Technical Term: ITU-T E.164 Numbering Validation, Carrier Prefix & Line-Type Inspector
+  - Mode: On-device (browser RAM)
+  - Summary: Validate single or batch phone numbers locally with country code, calling code, prefix region hints, carrier portability caveats, and line-type classification.
+  - Notes: Runs 100% in your browser via libphonenumber-js/max with zero external calls or device tracking.
+  - Standards/Tags: ITU-T E.164, RFC 3966, Phone, E.164, Carrier, VOIP, Line Type, OSINT
+- **Inspect Email Auth & Disposable Risk** (`https://credentia-hq.vercel.app/tools/email-intelligence` | docs: `https://credentia-hq.vercel.app/docs/tools/email-intelligence`)
+  - Technical Term: RFC 5322 Syntax, 55k+ Disposable List, MX/SPF/DKIM/DMARC & Domain RDAP
+  - Mode: Stateless live-check proxy
+  - Summary: Validate email syntax, detect 55,000+ disposable domains locally, audit live MX/SPF/DKIM/DMARC/MTA-STS/BIMI records, domain RDAP, SURBL reputation, and public breach hits.
+  - Notes: Disposable checks run in-browser; live DNS/RDAP runs via Local Engine or stateless proxy with optional authorized XposedOrNot breach lookup.
+  - Standards/Tags: RFC 5322, RFC 7208, RFC 7489, Email, MX, SPF, DKIM, DMARC, Disposable, RDAP
+- **Check Public Breach & Surface Exposure** (`https://credentia-hq.vercel.app/tools/exposure-intelligence` | docs: `https://credentia-hq.vercel.app/docs/tools/exposure-intelligence`)
+  - Technical Term: Authorized Public Breach Catalog, DNSBL Reputation & InternetDB Surface Audit
+  - Mode: Stateless live-check proxy
+  - Summary: Check authorized email, domain, or public IP targets against public breach directories (HIBP catalog & XposedOrNot), DNSBLs, Tor exit status, and InternetDB ports/CVEs.
+  - Notes: Requires explicit target authorization confirmation; queries public defensive directories only via Local Engine or stateless proxy.
+  - Standards/Tags: HIBP Public API v3, XposedOrNot v1, RFC 7483, Breach, Exposure, HIBP, Reputation, CVEs, Abuse
+
+## Security Arsenal Directory (58 Projects Across 11 Collections)
 
 ### Network Security (5)
 Packet capture, IDS/IPS engines, network telemetry frameworks, full-packet indexing, and protocol crafting.
@@ -408,7 +484,7 @@ Template-driven CVE checks, web & API DAST scanners, port discovery, HTTP probin
 - **Schemathesis** (`https://credentia-hq.vercel.app/arsenal/schemathesis` | schemathesis/schemathesis | MIT)
   - Property-based API fuzzing driven directly by OpenAPI 2/3 and GraphQL schemas.
 
-### Threat Detection (5)
+### Threat Detection (6)
 eBPF runtime threat sensors, SQL-powered endpoint telemetry, passive surface discovery, and threat intelligence.
 
 - **Falco** (`https://credentia-hq.vercel.app/arsenal/falco` | falcosecurity/falco | Apache-2.0)
@@ -421,6 +497,8 @@ eBPF runtime threat sensors, SQL-powered endpoint telemetry, passive surface dis
   - Expose operating system state (processes, sockets, users, packages, startup items) as relational SQL tables for real-time telemetry and triage.
 - **OpenCTI** (`https://credentia-hq.vercel.app/arsenal/opencti` | OpenCTI-Platform/opencti | Apache-2.0 (Core) / EE)
   - Open-source STIX 2.1 cyber threat intelligence platform unifying indicators, threat actors, malware campaigns, and MITRE ATT&CK mappings.
+- **dnsx** (`https://credentia-hq.vercel.app/arsenal/dnsx` | projectdiscovery/dnsx | MIT)
+  - Fast, multi-purpose DNS toolkit for querying A, AAAA, CNAME, MX, NS, TXT, CAA, and PTR records with JSON output and wildcard filtering.
 
 ### Digital Forensics (4)
 Disk and memory forensics platforms, endpoint DFIR collection, and timeline triage tooling.
@@ -476,7 +554,7 @@ Multi-cloud posture audits, compliance assessments, and CIS Kubernetes benchmark
 - **kube-bench** (`https://credentia-hq.vercel.app/arsenal/kube-bench` | aquasecurity/kube-bench | Apache-2.0)
   - Automated CIS Kubernetes Benchmark checks across control planes, kubelets, etcd, and managed clusters (EKS, GKE, AKS).
 
-### Developer Security (12)
+### Developer Security (13)
 SAST, IaC policy-as-code, secret detection, SBOM generation, container scanning, and software provenance.
 
 - **Semgrep** (`https://credentia-hq.vercel.app/arsenal/semgrep` | semgrep/semgrep | LGPL-2.1)
@@ -503,12 +581,30 @@ SAST, IaC policy-as-code, secret detection, SBOM generation, container scanning,
   - Cryptographically verify SLSA provenance attestations for release binaries, npm packages, and container images.
 - **cdxgen** (`https://credentia-hq.vercel.app/arsenal/cdxgen` | CycloneDX/cdxgen | Apache-2.0)
   - Deep CycloneDX SBOM, CBOM (cryptography BOM), SaaSBOM, and ML-BOM generation across polyglot repos.
+- **Retire.js** (`https://credentia-hq.vercel.app/arsenal/retire` | RetireJS/retire.js | Apache-2.0)
+  - Detect outdated and known-vulnerable client-side JavaScript libraries (jQuery, Lodash, Bootstrap, AngularJS, Axios, DOMPurify) inside web bundles.
 
-### OSINT & Social Media Intelligence (1)
+### OSINT & Social Media Intelligence (3)
 Authorized public-information social media reconnaissance, metadata analysis, and research dossiers executed strictly locally.
 
 - **Osintgram** (`https://credentia-hq.vercel.app/arsenal/osintgram` | Datalux/Osintgram | GPL-3.0)
   - Authorized public-information Instagram OSINT across 29 Base-mode commands: profile summaries, followers/followings, hashtags, locations, posting times, captions, comments, tags, stories, highlights, comparisons, and dossier diffs.
+- **yt-dlp** (`https://credentia-hq.vercel.app/arsenal/yt-dlp` | yt-dlp/yt-dlp | Unlicense)
+  - Open-source command-line media downloader and metadata inspector supporting YouTube, Instagram, X (Twitter), Facebook, TikTok, Vimeo, Reddit, and 1,000+ public sites.
+- **Ascii-Pixel** (`https://credentia-hq.vercel.app/arsenal/ascii-pixel` | avishek-coding/Ascii-Pixel | No SPDX license published)
+  - Converts video frames and images into monochrome (`eye.py`) and RGB-colored (`colour_eye.py`) ASCII art using the ramp ` .:-=+*#%@`.
+
+### IP, Phone & Email Intelligence (4)
+Non-AI ASN/RDAP mapping, phone numbering-plan inspection, email authentication & disposable checks, and public breach exposure verification.
+
+- **IPinfo CLI** (`https://credentia-hq.vercel.app/arsenal/ipinfo-cli` | ipinfo/cli | Apache-2.0)
+  - Bulk IP address lookup, CIDR range summarization, IPv4/IPv6 splitting, and offline MMDB inspection from the terminal.
+- **asnmap** (`https://credentia-hq.vercel.app/arsenal/asnmap` | projectdiscovery/asnmap | MIT)
+  - Fast ASN-to-CIDR, organization-to-ASN, and IP-to-ASN mapping using public BGP routing feeds.
+- **PhoneInfoga** (`https://credentia-hq.vercel.app/arsenal/phoneinfoga` | sundowndev/phoneinfoga | GPL-3.0)
+  - International phone number validation, E.164 standardization, line-type metadata, and public footprint search indexing.
+- **theHarvester** (`https://credentia-hq.vercel.app/arsenal/theharvester` | laramies/theHarvester | GPL-2.0)
+  - Passive public-source collection of exposed organizational email patterns, subdomains, and hosts from certificate transparency & DNS.
 
 ## Osintgram Integration (OSINT & Social Media Intelligence — Base Mode Only)
 - Route: `https://credentia-hq.vercel.app/arsenal/osintgram`
@@ -528,7 +624,7 @@ Authorized public-information social media reconnaissance, metadata analysis, an
 ## AI Agent & MCP Server Integration
 - Server: `credentia-mcp` v1.0.0 (Node.js 22+, zero extra npm dependencies)
 - Transports: STDIO (default, zero network port) and opt-in authenticated Streamable HTTP (`127.0.0.1`, `CREDENTIA_MCP_TOKEN` required)
-- Tool coverage: 52 MCP tools across 8 namespaces (`security.*`, `files.*`, `documents.*`, `images.*`, `developer.*`, `text.*`, `network.*`, `workspace.*`) + 6 browser-only web tools
+- Tool coverage: 63 MCP tools across 8 namespaces (`security.*`, `files.*`, `documents.*`, `images.*`, `developer.*`, `text.*`, `network.*`, `workspace.*`) + 7 browser-only web tools
 - Supported clients (18): ChatGPT Desktop, Codex CLI, Codex IDE Extension, Claude Desktop, Claude Code, OpenCode, Hermes Agent, Cursor, Windsurf, Cline, Roo Code, Continue, Zed, VS Code (GitHub Copilot), Antigravity (CLI & Desktop), AnythingLLM, LM Studio, Other Compatible MCP Clients
 - Note: Google Antigravity (CLI & Desktop App) replaced Gemini CLI.
 

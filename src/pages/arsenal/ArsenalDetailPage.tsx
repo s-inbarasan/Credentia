@@ -4,7 +4,6 @@ import {
   ArrowRight,
   ExternalLink,
   Link2,
-  ShieldCheck,
   Terminal,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -219,7 +218,7 @@ export const ArsenalDetailPage: React.FC<ArsenalDetailPageProps> = ({ slug }) =>
       {tool.requiresTargetAuth && tool.safeCommandTemplate && (
         <section className="rounded-lg border border-warn-border bg-surface p-5 space-y-4">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-warn-ink" />
+            <AlertTriangle className="w-4 h-4 text-warn-ink" />
             <h2 className="text-base font-semibold text-ink">Authorized-Use Safe Command Builder</h2>
           </div>
           <p className="text-xs text-ink-3 leading-relaxed">

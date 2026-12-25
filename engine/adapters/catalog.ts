@@ -602,4 +602,277 @@ export const CATALOG_ADAPTERS: ToolAdapter[] = [
       throw new Error('Use the dedicated /arsenal/osintgram workspace (/v1/osintgram/*) to run Osintgram Base-mode commands.');
     },
   },
+
+  /* -------- IP, Phone & Email Intelligence -------- */
+  versionOnlyAdapter({
+    id: 'ipinfo-cli',
+    name: 'IPinfo CLI',
+    binaryNames: ['ipinfo'],
+    versionArgs: ['version'],
+    supportedPlatforms: ['linux', 'darwin', 'win32', 'chromeos'],
+    requiresTargetAuth: false,
+    fallbackInstallCommands: {
+      brew: 'brew install ipinfo-cli',
+      go: 'go install github.com/ipinfo/cli/ipinfo@latest',
+    },
+    githubRelease: {
+      repo: 'ipinfo/cli',
+      binaryNames: ['ipinfo'],
+      assetPattern: (os, arch) => standardReleaseAssetRegex('ipinfo', os, arch),
+    },
+    extraActions: [
+      {
+        id: 'lookup',
+        label: 'Lookup IP JSON',
+        description: 'Inspect IP geolocation, ASN, and organization via local ipinfo CLI.',
+        params: [{ name: 'ip', label: 'IPv4 or IPv6 Address', type: 'string', required: true, placeholder: '1.1.1.1' }],
+      },
+    ],
+    extraBuild: (actionId, params) => {
+      if (actionId === 'lookup') {
+        const ip = assertSafeTargetScope(String(params.ip || ''));
+        return { args: [ip, '--json'], preview: `ipinfo ${ip} --json`, timeoutSec: 20 };
+      }
+      throw new Error(`Unsupported action: ${actionId}`);
+    },
+  }),
+  versionOnlyAdapter({
+    id: 'asnmap',
+    name: 'asnmap',
+    binaryNames: ['asnmap'],
+    versionArgs: ['-version'],
+    supportedPlatforms: ['linux', 'darwin', 'win32', 'chromeos'],
+    requiresTargetAuth: false,
+    fallbackInstallCommands: {
+      brew: 'brew install asnmap',
+      go: 'go install github.com/projectdiscovery/asnmap/cmd/asnmap@latest',
+    },
+    githubRelease: {
+      repo: 'projectdiscovery/asnmap',
+      binaryNames: ['asnmap'],
+      assetPattern: (os, arch) => standardReleaseAssetRegex('asnmap', os, arch),
+      checksumAssetPattern: /checksums\.txt$/i,
+    },
+    extraActions: [
+      {
+        id: 'map-ip',
+        label: 'Map IP to ASN & CIDR',
+        description: 'Query public BGP prefix and autonomous system ownership for an IP address.',
+        params: [{ name: 'ip', label: 'Public IP Address', type: 'string', required: true, placeholder: '1.1.1.1' }],
+      },
+    ],
+    extraBuild: (actionId, params) => {
+      if (actionId === 'map-ip') {
+        const ip = assertSafeTargetScope(String(params.ip || ''));
+        return { args: ['-i', ip, '-json', '-silent'], preview: `asnmap -i ${ip} -json -silent`, timeoutSec: 30 };
+      }
+      throw new Error(`Unsupported action: ${actionId}`);
+    },
+  }),
+  versionOnlyAdapter({
+    id: 'phoneinfoga',
+    name: 'PhoneInfoga',
+    binaryNames: ['phoneinfoga'],
+    versionArgs: ['version'],
+    supportedPlatforms: ['linux', 'darwin', 'win32', 'chromeos'],
+    requiresTargetAuth: false,
+    fallbackInstallCommands: {
+      docker: 'docker pull sundowndev/phoneinfoga:latest',
+    },
+    githubRelease: {
+      repo: 'sundowndev/phoneinfoga',
+      binaryNames: ['phoneinfoga'],
+      assetPattern: (os, arch) => standardReleaseAssetRegex('phoneinfoga', os, arch),
+      checksumAssetPattern: /checksums\.txt$/i,
+    },
+    extraActions: [
+      {
+        id: 'scan-number',
+        label: 'Scan E.164 Number',
+        description: 'Run PhoneInfoga metadata scan on an international phone number.',
+        params: [{ name: 'number', label: 'Phone Number (E.164)', type: 'string', required: true, placeholder: '+14155552671' }],
+      },
+    ],
+    extraBuild: (actionId, params) => {
+      if (actionId === 'scan-number') {
+        const num = String(params.number || '').trim().replace(/[^+\d]/g, '');
+        if (!/^\+?[1-9]\d{4,15}$/.test(num)) {
+          throw new Error('Provide a valid international phone number (e.g., +14155552671).');
+        }
+        return { args: ['scan', '-n', num], preview: `phoneinfoga scan -n ${num}`, timeoutSec: 45 };
+      }
+      throw new Error(`Unsupported action: ${actionId}`);
+    },
+  }),
+  versionOnlyAdapter({
+    id: 'theharvester',
+    name: 'theHarvester',
+    binaryNames: ['theHarvester', 'theharvester'],
+    versionArgs: ['--help'],
+    supportedPlatforms: ['linux', 'darwin', 'win32', 'chromeos'],
+    requiredRuntimes: ['python3'],
+    requiresTargetAuth: true,
+    fallbackInstallCommands: {
+      apt: 'sudo apt install -y theharvester',
+      pipx: 'pipx install git+https://github.com/laramies/theHarvester.git',
+    },
+    extraActions: [
+      {
+        id: 'passive-crtsh',
+        label: 'Passive crt.sh Collection',
+        description: 'Run passive Certificate Transparency OSINT on an authorized public domain.',
+        requiresTargetAuth: true,
+        params: [{ name: 'target', label: 'Authorized Domain', type: 'target', required: true, placeholder: 'example.com' }],
+      },
+    ],
+    extraBuild: (actionId, params) => {
+      if (actionId === 'passive-crtsh') {
+        const domain = assertSafeTargetScope(String(params.target || ''));
+        return {
+          args: ['-d', domain, '-b', 'crtsh', '-l', '100'],
+          preview: `theHarvester -d ${domain} -b crtsh -l 100`,
+          targetScope: domain,
+          timeoutSec: 90,
+        };
+      }
+      throw new Error(`Unsupported action: ${actionId}`);
+    },
+  }),
+  versionOnlyAdapter({
+    id: 'yt-dlp',
+    name: 'yt-dlp',
+    binaryNames: ['yt-dlp', 'yt-dlp.exe'],
+    versionArgs: ['--version'],
+    supportedPlatforms: ['linux', 'darwin', 'win32', 'chromeos'],
+    requiresTargetAuth: false,
+    fallbackInstallCommands: {
+      brew: 'brew install yt-dlp ffmpeg',
+      winget: 'winget install yt-dlp.yt-dlp Gyan.FFmpeg',
+      pipx: 'pipx install yt-dlp',
+      apt: 'sudo apt install -y yt-dlp ffmpeg',
+    },
+    extraActions: [
+      {
+        id: 'inspect-url',
+        label: 'Inspect Media Metadata (JSON)',
+        description: 'Inspect available video/audio formats from a public social media URL without downloading.',
+        params: [{ name: 'url', label: 'Public Video/Post URL', type: 'string', required: true, placeholder: 'https://www.youtube.com/watch?v=...' }],
+      },
+    ],
+    extraBuild: (actionId, params) => {
+      if (actionId === 'inspect-url') {
+        const raw = String(params.url || '').trim();
+        let u: URL;
+        try {
+          u = new URL(raw);
+        } catch {
+          throw new Error('Provide a valid HTTPS social media URL.');
+        }
+        if (u.protocol !== 'https:' && u.protocol !== 'http:') {
+          throw new Error('Only HTTP/HTTPS URLs are supported.');
+        }
+        return {
+          args: ['--dump-single-json', '--no-playlist', '--no-warnings', '--', u.toString()],
+          preview: `yt-dlp --dump-single-json --no-playlist -- "${u.toString()}"`,
+          timeoutSec: 30,
+        };
+      }
+      throw new Error(`Unsupported action: ${actionId}`);
+    },
+  }),
+  versionOnlyAdapter({
+    id: 'dnsx',
+    name: 'dnsx',
+    binaryNames: ['dnsx'],
+    versionArgs: ['-version'],
+    supportedPlatforms: ['linux', 'darwin', 'win32', 'chromeos'],
+    requiresTargetAuth: true,
+    fallbackInstallCommands: {
+      brew: 'brew install dnsx',
+      go: 'go install -v github.com/projectdiscovery/dnsx/cmd/dnsx@latest',
+    },
+    githubRelease: {
+      repo: 'projectdiscovery/dnsx',
+      binaryNames: ['dnsx'],
+      assetPattern: (os, arch) => standardReleaseAssetRegex('dnsx', os, arch),
+      checksumAssetPattern: /checksums\.txt$/i,
+    },
+    extraActions: [
+      {
+        id: 'inspect-dns',
+        label: 'Inspect Domain DNS Records',
+        description: 'Query A, AAAA, MX, TXT, NS, and CAA records for an authorized domain.',
+        requiresTargetAuth: true,
+        params: [{ name: 'target', label: 'Authorized Domain', type: 'target', required: true, placeholder: 'example.com' }],
+      },
+    ],
+    extraBuild: (actionId, params) => {
+      if (actionId === 'inspect-dns') {
+        const domain = assertSafeTargetScope(String(params.target || ''));
+        return {
+          args: ['-d', domain, '-a', '-aaaa', '-mx', '-txt', '-ns', '-caa', '-resp', '-silent'],
+          preview: `dnsx -d ${domain} -a -aaaa -mx -txt -ns -caa -resp -silent`,
+          targetScope: domain,
+          timeoutSec: 45,
+        };
+      }
+      throw new Error(`Unsupported action: ${actionId}`);
+    },
+  }),
+  versionOnlyAdapter({
+    id: 'retire',
+    name: 'Retire.js',
+    binaryNames: ['retire'],
+    versionArgs: ['--version'],
+    supportedPlatforms: ['linux', 'darwin', 'win32', 'chromeos'],
+    requiresTargetAuth: false,
+    fallbackInstallCommands: {
+      npm: 'npm install -g retire',
+    },
+    extraActions: [
+      {
+        id: 'scan-js',
+        label: 'Scan JS Directory (JSON)',
+        description: 'Check local JavaScript bundles for outdated libraries with known CVEs.',
+        params: [{ name: 'path', label: 'Workspace Directory', type: 'path', defaultValue: '.', required: true, placeholder: '.' }],
+      },
+    ],
+    extraBuild: (actionId, params, ctx) => {
+      if (actionId === 'scan-js') {
+        const dir = ctx.resolveWorkspacePath(String(params.path || '.'), true);
+        return {
+          args: ['--js', '--outputformat', 'json', '--path', dir],
+          preview: `retire --js --outputformat json --path ${dir}`,
+          timeoutSec: 60,
+        };
+      }
+      throw new Error(`Unsupported action: ${actionId}`);
+    },
+  }),
+  {
+    id: 'ascii-pixel',
+    name: 'Ascii-Pixel',
+    binaryNames: ['python3', 'python'],
+    supportedPlatforms: ['linux', 'darwin', 'win32'],
+    requiredRuntimes: ['python3'],
+    requiresTargetAuth: false,
+    installNotes: 'Managed via dedicated isolated Python venv endpoints (/v1/ascii-pixel/*) at ~/.credentia/ascii-pixel/. Runs real eye.py & colour_eye.py algorithms from avishek-coding/Ascii-Pixel.',
+    fallbackInstallCommands: {
+      pipx: 'git clone --depth 1 https://github.com/avishek-coding/Ascii-Pixel.git',
+    },
+    actions: [
+      {
+        id: 'version',
+        label: 'Check Python Runtime',
+        description: 'Verify Python 3 runtime available for isolated Ascii-Pixel virtualenv.',
+        params: [],
+      },
+    ],
+    buildInvocation: (actionId) => {
+      if (actionId === 'version') {
+        return { args: ['--version'], preview: 'python3 --version', timeoutSec: 15 };
+      }
+      throw new Error('Use the dedicated ASCII Pixel Studio workspace (/v1/ascii-pixel/*).');
+    },
+  },
 ];

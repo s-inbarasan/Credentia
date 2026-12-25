@@ -117,4 +117,9 @@ export const BROWSER_ONLY_TOOLS: BrowserOnlyToolNote[] = [
     reason: 'Available via phishing URL heuristic checks; dedicated Punycode UTS #39 visual comparison UI runs in the browser.',
     mcpAlternative: 'security.analyze_phishing',
   },
+  {
+    webToolId: 'ascii-pixel-studio',
+    name: 'ASCII Pixel Video & Image Studio',
+    reason: 'Uses HTML5 Canvas rendering, pure-TS GIF89a encoding, and MediaRecorder video export interactively in the browser (plus optional Local Engine Python venv via /v1/ascii-pixel/*).',
+  },
 ];

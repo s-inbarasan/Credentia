@@ -6,15 +6,15 @@ import { BackButton } from '../components/ui/WorkbenchUI';
 export const PrivacyPage: React.FC = () => (
   <article className="mx-auto w-full max-w-4xl px-4 sm:px-6 lg:px-8 py-6 sm:py-10 lg:py-12 space-y-8">
     <BackButton fallback="/" />
-    <header className="space-y-2 pb-6 border-b border-hairline">
-      <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent-ink">
+    <header data-hero-item className="space-y-2 pb-6 border-b border-hairline">
+      <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted">
         Legal Documentation
       </div>
-      <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">
+      <h1 className="fluid-page-title font-semibold text-ink">
         Privacy Policy
       </h1>
       <p className="text-xs font-mono text-ink-muted">
-        Last updated: December 20, 2026 · Zero-Retention Workbench Model
+        Last updated: December 21, 2026 · Zero-Retention Workbench Model
       </p>
     </header>
 
@@ -34,13 +34,22 @@ export const PrivacyPage: React.FC = () => (
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-base font-semibold text-ink">3. Stateless Proxy Endpoints ({PROXY_TOOLS_COUNT} Tools)</h2>
+        <h2 className="text-base font-semibold text-ink">3. Stateless Live-Check &amp; Media Proxy Endpoints ({PROXY_TOOLS_COUNT} Tools)</h2>
         <ul className="list-disc pl-5 space-y-1.5">
           <li>
             <strong className="text-ink">HTTP Security Header Analyzer (`/api/check-headers`):</strong> The target URL you submit is fetched server-side to bypass browser CORS restrictions. Only response status codes, redirect metadata, and HTTP headers are returned. Response bodies are discarded immediately and not stored by the application.
           </li>
           <li>
-            <strong className="text-ink">DNS & Email Auth Inspector (`/api/dns`):</strong> The domain name and DNS record type you select are forwarded to Cloudflare DNS-over-HTTPS (`cloudflare-dns.com`). Responses are sent directly back to your browser without persistence.
+            <strong className="text-ink">DNS &amp; Email Auth / TLS Auditors (`/api/dns`, `/api/tools/dns-ssl`):</strong> Domain queries are forwarded to Cloudflare DNS-over-HTTPS or Node.js DNS/TLS without persistence.
+          </li>
+          <li>
+            <strong className="text-ink">IP, Email &amp; Exposure Intelligence (`/api/tools/ip-intel`, `/api/tools/email-intel`, `/api/tools/exposure-intel`):</strong> Public IP/domain/email lookups query free public registries (RDAP, Team Cymru, GeoIP, DNSBLs, Shodan InternetDB, HIBP catalog, and opt-in XposedOrNot v1). Private IPs remain offline; Phone Intelligence runs 100% locally in browser memory.
+          </li>
+          <li>
+            <strong className="text-ink">Dependency Advisory Checker &amp; Ephemeral Webhook (`/api/tools/dependency-audit`, `/api/tools/webhook/:sessionId`):</strong> Dependency manifests are checked statelessly against OSV.dev; ephemeral webhook sessions live only in short-lived memory and expire automatically.
+          </li>
+          <li>
+            <strong className="text-ink">Social Media Post Viewer &amp; Downloader (`/api/tools/social-media`):</strong> Fetches official public oEmbed metadata or capped OpenGraph head tags for supported public post URLs and streams allowlisted media CDN previews/downloads (25 MB cap, zero retention). Embedded players load directly from the official platform domains in sandboxed iframes.
           </li>
         </ul>
       </section>
@@ -89,15 +98,15 @@ export const PrivacyPage: React.FC = () => (
 export const TermsPage: React.FC = () => (
   <article className="mx-auto w-full max-w-4xl px-4 sm:px-6 lg:px-8 py-6 sm:py-10 lg:py-12 space-y-8">
     <BackButton fallback="/" />
-    <header className="space-y-2 pb-6 border-b border-hairline">
-      <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent-ink">
+    <header data-hero-item className="space-y-2 pb-6 border-b border-hairline">
+      <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted">
         Legal Documentation
       </div>
-      <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">
+      <h1 className="fluid-page-title font-semibold text-ink">
         Terms of Use
       </h1>
       <p className="text-xs font-mono text-ink-muted">
-        Last updated: December 20, 2026
+        Last updated: December 21, 2026
       </p>
     </header>
 
@@ -112,7 +121,7 @@ export const TermsPage: React.FC = () => (
       <section className="space-y-2">
         <h2 className="text-base font-semibold text-ink">2. Prohibited Conduct</h2>
         <p>
-          You may not use the proxy endpoints (`/api/check-headers` or `/api/dns`) to attempt access to private networks, loopback services, cloud metadata addresses, or restricted internal infrastructure, nor to flood third-party services or evade rate limits.
+          You may not use the proxy endpoints (`/api/check-headers`, `/api/dns`, `/api/tools/*`) to attempt access to private networks, loopback services, cloud metadata addresses, or restricted internal infrastructure, nor to bypass logins, private accounts, paywalls, or DRM, flood third-party services, or evade rate limits. Only download or inspect public media you have permission to access.
         </p>
       </section>
 

@@ -5,7 +5,7 @@ import {
   Download,
   Play,
   RefreshCw,
-  ShieldAlert,
+  AlertTriangle,
   Square,
   Terminal,
 } from 'lucide-react';
@@ -363,7 +363,7 @@ export const EngineToolPanel: React.FC<EngineToolPanelProps> = ({ toolId, toolNa
                 className="accent-red-600 mt-0.5"
               />
               <span>
-                <ShieldAlert className="w-3.5 h-3.5 inline mr-1 text-warn-ink" />
+                <AlertTriangle className="w-3.5 h-3.5 inline mr-1 text-warn-ink" />
                 I confirm I own this target or have explicit written authorization covering active scan traffic against the specified scope.
               </span>
             </label>

@@ -5,9 +5,9 @@
 ## 1. Automated Files Generated on Every Build
 Running `npm run build` (`prebuild` → `node scripts/generate-seo.mjs`, `vite build`, then `node scripts/prerender-home.mjs`) automatically generates and keeps in sync with `src/data/toolsRegistry.ts`, `src/data/arsenal*.ts`, and `mcp/compatibility-manifest.json`:
 - `/robots.txt` — Allows public routes and `/.well-known/`, blocks `/api/` and error/offline paths, and declares `Agentmap: https://credentia-hq.vercel.app/.well-known/ard.json` + `Sitemap:`.
-- `/sitemap.xml` — Canonical URLs for `/`, `/tools`, `/categories/*` (6), `/tools/*` (53), `/docs`, `/docs/getting-started`, `/docs/tools/*` (53), `/arsenal`, `/arsenal/*` (50 incl. `/arsenal/osintgram`), `/engine`, `/integrations*` (22), and platform pages.
-- `/llms.txt` — Concise machine-readable summary covering Web Tools, Security Arsenal (incl. Osintgram Base mode), Local Engine, MCP, and ARD.
-- `/llms-full.txt` — Expanded factual catalog of all 53 web utilities, 50 Arsenal projects across 10 collections, Local Engine v1.1.0, and 52 MCP tools across 18 AI clients (including Antigravity).
+- `/sitemap.xml` — Canonical URLs for `/`, `/tools`, `/categories/*` (7), `/tools/*` (63), `/docs`, `/docs/getting-started`, `/docs/tools/*` (63), `/arsenal`, `/arsenal/*` (55 incl. `/arsenal/yt-dlp`, `/arsenal/osintgram`, and IP/Phone/Email Intel), `/engine`, `/integrations*` (22), and platform pages.
+- `/llms.txt` — Concise machine-readable summary covering Web Tools, Security Arsenal (incl. yt-dlp, IP/Phone/Email Intel & Osintgram Base mode), Local Engine, MCP, and ARD.
+- `/llms-full.txt` — Expanded factual catalog of all 63 web utilities, 55 Arsenal projects across 11 collections, Local Engine v1.1.0, and 62 MCP tools across 18 AI clients (including Antigravity).
 - `/.well-known/ard.json` — Valid Agentic Resource Discovery (ARD v1) JSON manifest (`entries` using `urn:air:credentia-hq.vercel.app:...` identifiers and canonical URLs).
 - `/.well-known/mcp-server-card.json` — Honest metadata card describing the local-only `credentia-mcp` server.
 - `/manifest.webmanifest` — Web app identity, theme colors, and PWA icons.

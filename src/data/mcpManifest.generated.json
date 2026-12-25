@@ -2,24 +2,24 @@
   "manifestVersion": "1.0",
   "serverName": "credentia-mcp",
   "serverVersion": "1.0.0",
-  "generatedAt": "2026-12-20T10:00:51.859Z",
+  "generatedAt": "2026-12-23T10:51:10.505Z",
   "supportedProtocolVersions": [
     "2025-11-25",
     "2025-06-18",
     "2025-03-26",
     "2024-11-05"
   ],
-  "catalogHash": "1876f4b05072e67f",
-  "totalMcpTools": 52,
-  "browserOnlyCount": 6,
+  "catalogHash": "cea7a5c756081921",
+  "totalMcpTools": 63,
+  "browserOnlyCount": 7,
   "namespaceCounts": {
-    "security": 22,
-    "files": 6,
+    "security": 30,
+    "files": 7,
     "documents": 1,
     "images": 1,
-    "developer": 11,
+    "developer": 12,
     "text": 3,
-    "network": 4,
+    "network": 5,
     "workspace": 4
   },
   "tools": [
@@ -195,6 +195,22 @@
       ]
     },
     {
+      "name": "developer.webhook_verify",
+      "namespace": "developer",
+      "title": "Webhook HMAC-SHA256 Signature Verifier",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "45764a2326ccb1e9",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "webhook-debugger",
+      "supportedFormats": [
+        "application/json",
+        "text/plain"
+      ]
+    },
+    {
       "name": "documents.inspect_pdf",
       "namespace": "documents",
       "title": "PDF Structure & Safety Inspector",
@@ -293,6 +309,22 @@
       ]
     },
     {
+      "name": "files.social_media_inspect",
+      "namespace": "files",
+      "title": "Social Media URL Parser, Embed & yt-dlp Inspector",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "321332efb17d9161",
+      "executionMode": "remote-api-backed",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "social-media-downloader",
+      "supportedFormats": [
+        "text/uri-list",
+        "application/json"
+      ]
+    },
+    {
       "name": "files.verify_checksum",
       "namespace": "files",
       "title": "Compute & Verify File Checksum",
@@ -366,6 +398,21 @@
       "webToolId": "dns-inspector",
       "supportedFormats": [
         "text/plain"
+      ]
+    },
+    {
+      "name": "network.dns_ssl_audit",
+      "namespace": "network",
+      "title": "Domain DNS & TLS Certificate Auditor",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "9c25ab44046624b4",
+      "executionMode": "remote-api-backed",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "dns-ssl-auditor",
+      "supportedFormats": [
+        "application/json"
       ]
     },
     {
@@ -481,6 +528,22 @@
       ]
     },
     {
+      "name": "security.dependency_audit",
+      "namespace": "security",
+      "title": "Manifest Parser & OSV Vulnerability Auditor",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "b9174e59a7106a17",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "dependency-auditor",
+      "supportedFormats": [
+        "application/json",
+        "text/plain"
+      ]
+    },
+    {
       "name": "security.dnssec_ds_calculate",
       "namespace": "security",
       "title": "DNSSEC Key Tag & DS Record Calculator",
@@ -524,6 +587,36 @@
       "supportedFormats": [
         "text/plain",
         "message/rfc822"
+      ]
+    },
+    {
+      "name": "security.email_intel",
+      "namespace": "security",
+      "title": "Email Intelligence, Auth Posture & Disposable Detector",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "3d328c84ef733d94",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "email-intelligence",
+      "supportedFormats": [
+        "text/plain"
+      ]
+    },
+    {
+      "name": "security.exposure_intel",
+      "namespace": "security",
+      "title": "Authorized Public Breach Exposure & Reputation Auditor",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "a4ed1bf386419c83",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "exposure-intelligence",
+      "supportedFormats": [
+        "text/plain"
       ]
     },
     {
@@ -571,6 +664,37 @@
       "supportedFormats": [
         "text/plain",
         ".pub"
+      ]
+    },
+    {
+      "name": "security.ip_intel",
+      "namespace": "security",
+      "title": "IP Geolocation, ASN, RDAP & Reputation Analyzer",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "041cf8276c77f863",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "ip-intelligence",
+      "supportedFormats": [
+        "text/plain"
+      ]
+    },
+    {
+      "name": "security.js_audit",
+      "namespace": "security",
+      "title": "JS Bundle Endpoint & Secret Audit",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "97e649f84e68c66b",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "js-endpoint-extractor",
+      "supportedFormats": [
+        "application/javascript",
+        "text/javascript"
       ]
     },
     {
@@ -634,6 +758,21 @@
       ]
     },
     {
+      "name": "security.phone_intel",
+      "namespace": "security",
+      "title": "Offline Phone Number Metadata & Line-Type Analyzer",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "ab5876dca2e8292d",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "phone-intelligence",
+      "supportedFormats": [
+        "text/plain"
+      ]
+    },
+    {
       "name": "security.sarif_parse",
       "namespace": "security",
       "title": "SARIF v2.1.0 Findings Parser",
@@ -682,6 +821,22 @@
       ]
     },
     {
+      "name": "security.tech_fingerprint",
+      "namespace": "security",
+      "title": "Tech Stack & Disclosure Profiler",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "0325ce181f71fc2d",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "tech-stack-fingerprinter",
+      "supportedFormats": [
+        "text/plain",
+        "text/html"
+      ]
+    },
+    {
       "name": "security.totp_generate",
       "namespace": "security",
       "title": "TOTP 2FA Code Generator",
@@ -694,6 +849,21 @@
       "webToolId": "totp-authenticator",
       "supportedFormats": [
         "text/plain"
+      ]
+    },
+    {
+      "name": "security.web_vuln_master",
+      "namespace": "security",
+      "title": "Web Vulnerability Master (Defensive Pipeline)",
+      "schemaVersion": "1.0.0",
+      "schemaHash": "4586d4163b4d2ae7",
+      "executionMode": "local-mcp",
+      "readOnly": true,
+      "destructive": false,
+      "deprecated": false,
+      "webToolId": "web-vuln-master",
+      "supportedFormats": [
+        "text/uri-list"
       ]
     },
     {
@@ -868,6 +1038,11 @@
       "name": "Detect Lookalike Domain Names",
       "reason": "Available via phishing URL heuristic checks; dedicated Punycode UTS #39 visual comparison UI runs in the browser.",
       "mcpAlternative": "security.analyze_phishing"
+    },
+    {
+      "webToolId": "ascii-pixel-studio",
+      "name": "ASCII Pixel Video & Image Studio",
+      "reason": "Uses HTML5 Canvas rendering, pure-TS GIF89a encoding, and MediaRecorder video export interactively in the browser (plus optional Local Engine Python venv via /v1/ascii-pixel/*)."
     }
   ],
   "clientCompatibility": [
@@ -1017,7 +1192,7 @@
     }
   ],
   "coverage": {
-    "webToolsTotal": 53,
+    "webToolsTotal": 65,
     "mappedToMcp": [
       "aes-playground",
       "binary-inspector",
@@ -1030,15 +1205,21 @@
       "csv-converter",
       "cvss-calculator",
       "cyber-decoder",
+      "dependency-auditor",
       "dns-inspector",
+      "dns-ssl-auditor",
       "dnssec-analyzer",
       "email-auth-builder",
       "email-header-analyzer",
+      "email-intelligence",
+      "exposure-intelligence",
       "file-integrity-verifier",
       "hash-lab",
       "header-analyzer",
       "http-request-linter",
       "ioc-extractor",
+      "ip-intelligence",
+      "js-endpoint-extractor",
       "json-formatter",
       "jwt-inspector",
       "jwt-signer",
@@ -1049,25 +1230,31 @@
       "password-analyzer",
       "pdf-inspector",
       "phishing-detector",
+      "phone-intelligence",
       "port-explorer",
       "regex-tester",
       "sarif-viewer",
       "sbom-analyzer",
       "secret-scanner",
+      "social-media-downloader",
       "sri-generator",
       "ssh-key-inspector",
       "sshd-auditor",
       "svg-preview",
+      "tech-stack-fingerprinter",
       "text-compare",
       "timestamp-converter",
       "totp-authenticator",
       "uuid-generator",
+      "web-vuln-master",
+      "webhook-debugger",
       "wireguard-config",
       "word-counter",
       "yara-linter",
       "zip-inspector"
     ],
     "browserOnly": [
+      "ascii-pixel-studio",
       "audio-inspector",
       "browser-fingerprint",
       "exif-analyzer",

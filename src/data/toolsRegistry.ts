@@ -46,9 +46,13 @@ import {
   CaseSensitive,
   Dices,
   Clock,
-  ShieldCheck,
   FileSignature,
   Cpu,
+  PackageSearch,
+  Webhook,
+  Phone,
+  Radar,
+  Clapperboard,
 } from 'lucide-react';
 
 // Lazy-load every tool module so heavy libraries (zxcvbn, exifr) and utilities only load on demand
@@ -215,6 +219,42 @@ const SarifViewer = lazy(() =>
 const YaraLinter = lazy(() =>
   import('../components/tools/YaraLinter').then((m) => ({ default: m.YaraLinter }))
 );
+const TechFingerprinter = lazy(() =>
+  import('../components/tools/TechFingerprinter').then((m) => ({ default: m.TechFingerprinter }))
+);
+const JsEndpointExtractor = lazy(() =>
+  import('../components/tools/JsEndpointExtractor').then((m) => ({ default: m.JsEndpointExtractor }))
+);
+const DnsSslAuditor = lazy(() =>
+  import('../components/tools/DnsSslAuditor').then((m) => ({ default: m.DnsSslAuditor }))
+);
+const DependencyAuditor = lazy(() =>
+  import('../components/tools/DependencyAuditor').then((m) => ({ default: m.DependencyAuditor }))
+);
+const WebhookDebugger = lazy(() =>
+  import('../components/tools/WebhookDebugger').then((m) => ({ default: m.WebhookDebugger }))
+);
+const IpIntelTool = lazy(() =>
+  import('../components/tools/IpIntelTool').then((m) => ({ default: m.IpIntelTool }))
+);
+const PhoneIntelTool = lazy(() =>
+  import('../components/tools/PhoneIntelTool').then((m) => ({ default: m.PhoneIntelTool }))
+);
+const EmailIntelTool = lazy(() =>
+  import('../components/tools/EmailIntelTool').then((m) => ({ default: m.EmailIntelTool }))
+);
+const ExposureIntelTool = lazy(() =>
+  import('../components/tools/ExposureIntelTool').then((m) => ({ default: m.ExposureIntelTool }))
+);
+const SocialMediaTool = lazy(() =>
+  import('../components/tools/SocialMediaTool').then((m) => ({ default: m.SocialMediaTool }))
+);
+const WebVulnMaster = lazy(() =>
+  import('../components/tools/WebVulnMaster').then((m) => ({ default: m.WebVulnMaster }))
+);
+const AsciiPixelStudio = lazy(() =>
+  import('../components/tools/AsciiPixelStudio').then((m) => ({ default: m.AsciiPixelStudio }))
+);
 
 export type ToolCategoryId =
   | 'file-tools'
@@ -222,7 +262,8 @@ export type ToolCategoryId =
   | 'text-tools'
   | 'developer-tools'
   | 'security-privacy'
-  | 'web-threat';
+  | 'web-threat'
+  | 'intel-osint';
 
 export type ExecutionMode = 'client' | 'stateless-proxy';
 
@@ -258,9 +299,9 @@ export const TOOL_CATEGORIES: ToolCategoryMeta[] = [
   },
   {
     id: 'media-tools',
-    label: 'Images & Audio',
+    label: 'Images, Video & Audio',
     shortLabel: 'Media',
-    description: 'Resize and convert photos, remove hidden camera info, clean SVGs safely, inspect audio waveforms, and hide messages.',
+    description: 'Render & download public social media videos/posts, resize and convert photos, remove hidden camera info, clean SVGs safely, inspect audio waveforms, and hide messages.',
   },
   {
     id: 'text-tools',
@@ -285,6 +326,12 @@ export const TOOL_CATEGORIES: ToolCategoryMeta[] = [
     label: 'Web, Network & Threats',
     shortLabel: 'Web & Net',
     description: 'Check live website headers and DNS records, analyze DNSSEC keys, score suspicious links, inspect email headers, and calculate subnets.',
+  },
+  {
+    id: 'intel-osint',
+    label: 'IP, Phone & Email Intel',
+    shortLabel: 'IP/Phone/Email',
+    description: 'Deterministic IP geolocation/ASN/RDAP lookups, offline phone numbering analysis, email SPF/DKIM/DMARC & disposable audits, and public breach exposure checks.',
   },
 ];
 
@@ -380,8 +427,38 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
   },
 
   /* ------------------------------------------------------------------------ */
-  /* Images & Audio (5)                                                       */
+  /* Images, Video & Audio (7)                                                */
   /* ------------------------------------------------------------------------ */
+  {
+    id: 'ascii-pixel-studio',
+    name: 'ASCII Pixel Video & Image Studio',
+    shortName: 'ASCII Pixel Studio',
+    technicalTerm: 'Video & Image ASCII Converter',
+    category: 'media-tools',
+    description: 'Turn any video or image into live color or monochrome ASCII art with adjustable resolution, characters, aspect ratios, and PNG, GIF, or video export.',
+    usageNote: 'Preview and exports run locally in your browser with optional Local Engine rendering for MP4 with audio.',
+    executionMode: 'client',
+    icon: Terminal,
+    tags: ['ASCII', 'Video', 'Image', 'GIF', 'MP4', 'Pixel Art', 'OpenCV', 'colour_eye'],
+    standards: ['GIF89a', 'HTML5 Canvas', 'FFmpeg'],
+    featured: true,
+    component: AsciiPixelStudio,
+  },
+  {
+    id: 'social-media-downloader',
+    name: 'View & Download Social Media Posts',
+    shortName: 'Social Media Viewer',
+    technicalTerm: 'Multi-Platform oEmbed Renderer, Sandboxed Embed & yt-dlp Downloader',
+    category: 'media-tools',
+    description: 'Paste public YouTube, Instagram, X (Twitter), Facebook, TikTok, Vimeo, or Reddit links to render live embeds/posts, download thumbnails or direct CDN media, and extract HD MP4/MP3 locally via yt-dlp.',
+    usageNote: 'Renders official sandboxed embeds with zero raw HTML injection and a strict CDN-allowlisted download proxy (25 MB cap). Connect Credentia Local Engine with yt-dlp for full HD local downloads.',
+    executionMode: 'stateless-proxy',
+    icon: Clapperboard,
+    tags: ['YouTube', 'Instagram', 'X', 'Twitter', 'Facebook', 'TikTok', 'Vimeo', 'Video', 'Download', 'yt-dlp'],
+    standards: ['oEmbed 1.0', 'OpenGraph', 'yt-dlp'],
+    featured: true,
+    component: SocialMediaTool,
+  },
   {
     id: 'image-converter',
     name: 'Resize & Convert Images',
@@ -399,16 +476,16 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
   },
   {
     id: 'exif-analyzer',
-    name: 'Remove Hidden Photo Info',
-    shortName: 'Photo Info Cleaner',
-    technicalTerm: 'JEITA CP-3451 / TIFF Exif & IPTC Metadata Parser',
+    name: 'Remove Hidden Photo Info & Find AI Tags',
+    shortName: 'EXIF & AI Tag Finder',
+    technicalTerm: 'EXIF/IPTC/C2PA Provenance & Pixel LSB Steganography Inspector',
     category: 'media-tools',
-    description: 'View camera model, software, dates, and GPS location inside JPEG, PNG, or WebP photos and download a clean stripped copy.',
-    usageNote: 'Runs entirely in browser memory (10 MB limit). Preserves alpha transparency on PNG and WebP exports.',
+    description: 'Inspect camera metadata and GPS, detect AI-generated C2PA/prompt tags and pixelated LSB watermarks, and download a clean tag-free copy or an optional AI-tagged PNG.',
+    usageNote: 'Runs entirely in browser memory (10 MB limit). Choose Clean Only to remove all EXIF, GPS, and AI/LSB tags, or export an AI-tagged PNG with PII stripped.',
     executionMode: 'client',
     icon: ImageIcon,
-    tags: ['EXIF', 'GPS', 'Photos', 'Privacy'],
-    standards: ['EXIF 2.32'],
+    tags: ['EXIF', 'AI Tag Finder', 'C2PA', 'Pixel Stego', 'GPS', 'Privacy'],
+    standards: ['EXIF 2.32', 'C2PA', 'Stealth PNGInfo'],
     featured: true,
     component: ExifAnalyzer,
   },
@@ -618,6 +695,20 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
     component: SecretScanner,
   },
   {
+    id: 'js-endpoint-extractor',
+    name: 'Extract JS Endpoints & Audit Bundles',
+    shortName: 'JS Bundle Audit',
+    technicalTerm: 'Static ECMAScript Route, SourceMap, DOM Sink & Secret Extractor',
+    category: 'developer-tools',
+    description: 'Extract API routes, WebSocket URLs, internal hosts, source maps, DOM sinks, and leaked keys from .js or .mjs bundles offline.',
+    usageNote: 'Runs strictly on pasted or dropped JS code inside browser RAM without headless scraping or external requests.',
+    executionMode: 'client',
+    icon: Code2,
+    tags: ['JavaScript', 'Endpoints', 'Secrets', 'Source Maps', 'XSS'],
+    standards: ['OWASP ASVS'],
+    component: JsEndpointExtractor,
+  },
+  {
     id: 'csp-builder',
     name: 'Build Content Security Policy',
     shortName: 'CSP Builder',
@@ -673,6 +764,21 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
     standards: ['RFC 7636', 'OAuth 2.1'],
     component: OauthPkceLab,
   },
+  {
+    id: 'webhook-debugger',
+    name: 'Inspect Webhook Payloads & Signatures',
+    shortName: 'Webhook Debugger',
+    technicalTerm: 'Ephemeral HTTP Receiver & HMAC-SHA256 Signature Verifier',
+    category: 'developer-tools',
+    description: 'Create an ephemeral webhook URL, inspect incoming JSON/HTTP requests in real time, and verify GitHub, Stripe, or custom HMAC-SHA256 signatures in browser memory.',
+    usageNote: 'Receiver stores up to 25 events (64 KB max) for 15 minutes with zero forwarding or persistence. Signing secrets never leave your browser.',
+    executionMode: 'stateless-proxy',
+    icon: Webhook,
+    tags: ['Webhook', 'HMAC', 'GitHub', 'Stripe', 'HTTP'],
+    standards: ['RFC 2104', 'HMAC-SHA256'],
+    featured: true,
+    component: WebhookDebugger,
+  },
 
   /* ------------------------------------------------------------------------ */
   /* Passwords & Privacy (12)                                                 */
@@ -686,7 +792,7 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
     description: 'Generate Curve25519 public/private keypairs, optional preshared keys (PSK), and ready-to-run client and server .conf files.',
     usageNote: 'Key clamping and Curve25519 scalar multiplication execute strictly in browser memory without sending keys.',
     executionMode: 'client',
-    icon: ShieldCheck,
+    icon: Lock,
     tags: ['WireGuard', 'VPN', 'Curve25519', 'Keypair', 'Config'],
     standards: ['RFC 7748', 'RFC 7539'],
     featured: true,
@@ -851,8 +957,23 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
   },
 
   /* ------------------------------------------------------------------------ */
-  /* Web, Network & Threats (12)                                              */
+  /* Web, Network & Threats (13)                                              */
   /* ------------------------------------------------------------------------ */
+  {
+    id: 'web-vuln-master',
+    name: 'Web Vulnerability Master',
+    shortName: 'Web Vuln Master',
+    technicalTerm: 'HTTPX, DNSX, TLS, Katana, Retire.js, Nuclei/FFUF/ZAP & TASMAC-Class Auditor',
+    category: 'web-threat',
+    description: 'Unified defensive web application security workstation: single URL input, Passive/Standard/Authorized Active profiles, live terminal logs, TASMAC-class safe risk checks (zero OTP/SMS), and JSON/CSV/PDF reports.',
+    usageNote: 'Strictly SSRF-hardened and non-destructive. Passive/Standard modes run via /api/tools/web-vuln-master; Authorized Active CLI suites (Nuclei, FFUF, OWASP ZAP) run exclusively via Local Engine with explicit authorization.',
+    executionMode: 'stateless-proxy',
+    icon: Radar,
+    tags: ['Vulnerability', 'HTTPX', 'DNSX', 'Nuclei', 'OWASP ZAP', 'Katana', 'FFUF', 'Retire.js', 'TASMAC', 'OTP'],
+    standards: ['OWASP Top 10', 'CWE', 'RFC 8446'],
+    featured: true,
+    component: WebVulnMaster,
+  },
   {
     id: 'dnssec-analyzer',
     name: 'DNSSEC Key & DS Record Calculator',
@@ -897,6 +1018,21 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
     standards: ['RFC 7208', 'RFC 7489'],
     featured: true,
     component: DnsInspector,
+  },
+  {
+    id: 'dns-ssl-auditor',
+    name: 'Audit DNS Records & TLS Config',
+    shortName: 'DNS & SSL Audit',
+    technicalTerm: 'SSRF-Hardened DNS RRset, CAA Policy & Live TLS 1.3 Certificate Auditor',
+    category: 'web-threat',
+    description: 'Audit authorized domains across A, AAAA, MX, TXT, CAA, and NS records alongside live TLS protocol, cipher strength, SANs, expiry, and hardening snippets.',
+    usageNote: 'Requires explicit target ownership confirmation (plus optional _credentia-verify TXT token) via stateless /api/tools/dns-ssl.',
+    executionMode: 'stateless-proxy',
+    icon: FileLock2,
+    tags: ['DNS', 'TLS', 'SSL', 'CAA', 'X.509'],
+    standards: ['RFC 8446', 'RFC 8659', 'RFC 5280'],
+    featured: true,
+    component: DnsSslAuditor,
   },
   {
     id: 'phishing-detector',
@@ -1025,6 +1161,20 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
     component: PortExplorer,
   },
   {
+    id: 'tech-stack-fingerprinter',
+    name: 'Identify Tech Stack & Server Leaks',
+    shortName: 'Tech Fingerprint',
+    technicalTerm: 'HTTP Header & HTML Signature Technology Profiler & Disclosure Audit',
+    category: 'web-threat',
+    description: 'Detect web servers, CDNs, frontend frameworks, CMS platforms, and unnecessary version-disclosure headers with Nginx/Express/Apache fixes.',
+    usageNote: 'Offline HTML/header analysis runs in browser memory; optional Live Header and DNS TXT ownership modes use stateless /api/check-headers & /api/dns.',
+    executionMode: 'stateless-proxy',
+    icon: Layers,
+    tags: ['Fingerprint', 'Headers', 'CMS', 'CDN', 'Server'],
+    standards: ['OWASP Information Leakage'],
+    component: TechFingerprinter,
+  },
+  {
     id: 'sbom-analyzer',
     name: 'Analyze Software Bills of Materials',
     shortName: 'SBOM Analyzer',
@@ -1038,6 +1188,21 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
     standards: ['CycloneDX 1.5+', 'SPDX 2.3'],
     featured: true,
     component: SbomAnalyzer,
+  },
+  {
+    id: 'dependency-auditor',
+    name: 'Check Package Vulnerabilities (OSV)',
+    shortName: 'Dependency Audit',
+    technicalTerm: 'Multi-Ecosystem Manifest Parser & OSV.dev Advisory Batch Auditor',
+    category: 'security-privacy',
+    description: 'Parse package.json, requirements.txt, and go.mod locally in browser memory and check resolved versions against live OSV.dev CVEs with fixed version guidance and CSV/JSON export.',
+    usageNote: 'Manifests stay in browser RAM; only deduplicated { ecosystem, name, version } tuples are sent via /api/tools/dependency-audit.',
+    executionMode: 'stateless-proxy',
+    icon: PackageSearch,
+    tags: ['CVE', 'OSV', 'npm', 'PyPI', 'Go', 'Supply Chain'],
+    standards: ['OSV Schema', 'CVSS'],
+    featured: true,
+    component: DependencyAuditor,
   },
   {
     id: 'sarif-viewer',
@@ -1067,6 +1232,70 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
     tags: ['YARA', 'YARA-X', 'DFIR', 'Rules'],
     standards: ['YARA', 'YARA-X'],
     component: YaraLinter,
+  },
+
+  /* ------------------------------------------------------------------------ */
+  /* IP, Phone & Email Intelligence (4)                                       */
+  /* ------------------------------------------------------------------------ */
+  {
+    id: 'ip-intelligence',
+    name: 'Inspect IP, ASN & RDAP Intelligence',
+    shortName: 'IP Intelligence',
+    technicalTerm: 'GeoIP, Team Cymru ASN, Direct RIR RDAP, PTR & Tor/VPN Profiler',
+    category: 'intel-osint',
+    description: 'Inspect IPv4/IPv6 geolocation, ASN/ISP ownership, direct IANA RIR RDAP/WHOIS, reverse DNS, Tor/VPN/cloud classification, DNSBL reputation, and InternetDB ports/CVEs.',
+    usageNote: 'Uses Credentia Local Engine when connected or stateless proxy fallback; reserved private RFC IPs stay 100% offline.',
+    executionMode: 'stateless-proxy',
+    icon: Radar,
+    tags: ['IP', 'GeoIP', 'ASN', 'RDAP', 'WHOIS', 'VPN', 'Tor', 'Reputation'],
+    standards: ['RFC 7483 RDAP', 'BGP/ASN', 'Tor DNSEL'],
+    featured: true,
+    component: IpIntelTool,
+  },
+  {
+    id: 'phone-intelligence',
+    name: 'Inspect Phone Number Metadata',
+    shortName: 'Phone Intelligence',
+    technicalTerm: 'ITU-T E.164 Numbering Validation, Carrier Prefix & Line-Type Inspector',
+    category: 'intel-osint',
+    description: 'Validate single or batch phone numbers locally with country code, calling code, prefix region hints, carrier portability caveats, and line-type classification.',
+    usageNote: 'Runs 100% in your browser via libphonenumber-js/max with zero external calls or device tracking.',
+    executionMode: 'client',
+    icon: Phone,
+    tags: ['Phone', 'E.164', 'Carrier', 'VOIP', 'Line Type', 'OSINT'],
+    standards: ['ITU-T E.164', 'RFC 3966'],
+    featured: true,
+    component: PhoneIntelTool,
+  },
+  {
+    id: 'email-intelligence',
+    name: 'Inspect Email Auth & Disposable Risk',
+    shortName: 'Email Intelligence',
+    technicalTerm: 'RFC 5322 Syntax, 55k+ Disposable List, MX/SPF/DKIM/DMARC & Domain RDAP',
+    category: 'intel-osint',
+    description: 'Validate email syntax, detect 55,000+ disposable domains locally, audit live MX/SPF/DKIM/DMARC/MTA-STS/BIMI records, domain RDAP, SURBL reputation, and public breach hits.',
+    usageNote: 'Disposable checks run in-browser; live DNS/RDAP runs via Local Engine or stateless proxy with optional authorized XposedOrNot breach lookup.',
+    executionMode: 'stateless-proxy',
+    icon: MailCheck,
+    tags: ['Email', 'MX', 'SPF', 'DKIM', 'DMARC', 'Disposable', 'RDAP'],
+    standards: ['RFC 5322', 'RFC 7208', 'RFC 7489'],
+    featured: true,
+    component: EmailIntelTool,
+  },
+  {
+    id: 'exposure-intelligence',
+    name: 'Check Public Breach & Surface Exposure',
+    shortName: 'Exposure Intelligence',
+    technicalTerm: 'Authorized Public Breach Catalog, DNSBL Reputation & InternetDB Surface Audit',
+    category: 'intel-osint',
+    description: 'Check authorized email, domain, or public IP targets against public breach directories (HIBP catalog & XposedOrNot), DNSBLs, Tor exit status, and InternetDB ports/CVEs.',
+    usageNote: 'Requires explicit target authorization confirmation; queries public defensive directories only via Local Engine or stateless proxy.',
+    executionMode: 'stateless-proxy',
+    icon: AlertTriangle,
+    tags: ['Breach', 'Exposure', 'HIBP', 'Reputation', 'CVEs', 'Abuse'],
+    standards: ['HIBP Public API v3', 'XposedOrNot v1', 'RFC 7483'],
+    featured: true,
+    component: ExposureIntelTool,
   },
 ];
 

@@ -5,7 +5,6 @@ import {
   Cpu,
   Power,
   RefreshCw,
-  ShieldCheck,
   Smartphone,
   Square,
   StopCircle,
@@ -116,13 +115,13 @@ export const EnginePage: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div data-hero-item className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div className="space-y-2 max-w-3xl min-w-0">
-            <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent-ink">
-              Zero-Configuration Loopback Execution Environment
+            <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted">
+              Zero-Configuration Loopback Environment
             </div>
             <h1 className="fluid-page-title font-semibold text-ink">
-              Credentia Local Engine
+              Local Engine
             </h1>
             <p className="text-sm text-ink-3 leading-relaxed">
               Launch a lightweight, self-contained local engine with one command — no Node.js, Python, Docker, or WSL setup required once release binaries are published. Browser-native utilities run directly in Web Workers; OS-dependent tools run only through authenticated loopback adapters.
@@ -142,7 +141,7 @@ export const EnginePage: React.FC = () => {
       </header>
 
       {/* One-Command Zero-Config Launch */}
-      <section className="rounded-lg border border-strong bg-surface p-6 space-y-5">
+      <section data-reveal className="rounded border border-strong bg-surface p-5 sm:p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Terminal className="w-4 h-4 text-accent-ink" />
@@ -200,7 +199,7 @@ export const EnginePage: React.FC = () => {
       </section>
 
       {/* Connection Card */}
-      <section className="rounded-lg border border-hairline bg-surface p-6 space-y-5">
+      <section data-reveal className="rounded border border-hairline bg-surface p-5 sm:p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Cpu className="w-4 h-4 text-accent-ink" />
@@ -265,7 +264,7 @@ export const EnginePage: React.FC = () => {
             <button
               type="submit"
               disabled={connecting}
-              className="w-full rounded-md bg-accent hover:bg-accent-hover disabled:opacity-60 text-on-accent text-xs font-semibold px-4 py-2 min-h-[40px] cursor-pointer"
+              className="btn-editorial-primary w-full !min-h-[40px] disabled:opacity-60"
             >
               {connecting ? 'Connecting…' : connected ? 'Reconnect' : 'Connect'}
             </button>
@@ -284,7 +283,7 @@ export const EnginePage: React.FC = () => {
         {error && <InlineAlert tone="danger" title="Connection failed">{error}</InlineAlert>}
 
         <div className="flex items-start gap-2.5 text-[11px] text-ink-muted rounded-md border border-hairline bg-surface-inset p-3.5">
-          <ShieldCheck className="w-4 h-4 text-safe-ink shrink-0 mt-0.5" />
+          <CheckCircle2 className="w-4 h-4 text-safe-ink shrink-0 mt-0.5" />
           <p>
             Bound strictly to <code className="font-mono text-ink">127.0.0.1</code> with constant-time Bearer token auth, brute-force throttling (15 bad tokens/min), loopback rate limits (120 req/min), strict CORS origin checks, <code className="font-mono text-ink">realpathSync</code> workspace confinement, and <code className="font-mono text-ink">shell: false</code> execution. Arbitrary shell commands are never exposed.
           </p>
@@ -465,7 +464,7 @@ export const EnginePage: React.FC = () => {
             <p className="text-ink-3 leading-relaxed flex items-start gap-1.5">
               <Smartphone className="w-3.5 h-3.5 mt-0.5 shrink-0 text-ink-muted" />
               <span>
-                iOS sandboxing prohibits unrestricted native CLI binaries. Use Credentia’s 53 browser-native utilities and Web Worker lab directly without installing anything.
+                iOS sandboxing prohibits unrestricted native CLI binaries. Use Credentia’s 65 web &amp; browser-native utilities and Web Worker lab directly without installing anything.
               </span>
             </p>
           </div>

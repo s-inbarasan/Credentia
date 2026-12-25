@@ -1,5 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { Shield, Key, Copy, Download, RefreshCw, Smartphone, Server } from 'lucide-react';
+import {
+  Key,
+  Copy,
+  Download,
+  RefreshCw,
+  Smartphone,
+  Server,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import {
   generateWireguardPrivateKey,

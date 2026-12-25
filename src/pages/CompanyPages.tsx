@@ -3,6 +3,8 @@ import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-react';
 import { navigate } from '../utils/router';
 import { BUY_ME_A_COFFEE_URL, SITE_URL, SUPPORT_EMAIL } from '../utils/seo';
 import { CLIENT_TOOLS_COUNT, PROXY_TOOLS_COUNT, TOOLS_REGISTRY } from '../data/toolsRegistry';
+import { TOTAL_ARSENAL_COLLECTIONS, TOTAL_ARSENAL_PROJECTS } from '../data/homeHighlights';
+import mcpManifest from '../data/mcpManifest.generated.json';
 import { BackButton, InlineAlert, StatusBadge } from '../components/ui/WorkbenchUI';
 import { cn } from '../utils/cn';
 
@@ -40,15 +42,15 @@ const FAQ_ITEMS = [
 export const SecurityPage: React.FC = () => (
   <article className="mx-auto w-full max-w-4xl px-4 sm:px-6 lg:px-8 py-6 sm:py-10 lg:py-12 space-y-8">
     <BackButton fallback="/" />
-    <header className="space-y-2 pb-6 border-b border-hairline">
-      <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent-ink">
+    <header data-hero-item className="space-y-2 pb-6 border-b border-hairline">
+      <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted">
         Security Practices
       </div>
-      <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">
-        Security practices &amp; data boundaries
+      <h1 className="fluid-page-title font-semibold text-ink">
+        Security &amp; Boundaries
       </h1>
       <p className="text-sm text-ink-3 leading-relaxed">
-        Credentia minimizes risk by keeping almost every operation inside the browser tab and strictly hardening the two stateless network helpers.
+        Credentia minimizes risk by keeping almost every operation inside the browser tab and strictly hardening the stateless network helpers.
       </p>
     </header>
 
@@ -111,11 +113,11 @@ export const SecurityPage: React.FC = () => (
 export const AboutPage: React.FC = () => (
   <article className="mx-auto w-full max-w-4xl px-4 sm:px-6 lg:px-8 py-6 sm:py-10 lg:py-12 space-y-8">
     <BackButton fallback="/" />
-    <header className="space-y-2 pb-6 border-b border-hairline">
-      <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent-ink">
+    <header data-hero-item className="space-y-2 pb-6 border-b border-hairline">
+      <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted">
         About
       </div>
-      <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">
+      <h1 className="fluid-page-title font-semibold text-ink">
         Built for fast, private everyday &amp; security work
       </h1>
     </header>
@@ -250,6 +252,36 @@ export const SupportPage: React.FC = () => (
 
 export const ChangelogPage: React.FC = () => {
   const entries = [
+    {
+      date: 'December 2026',
+      tag: 'Security & Media',
+      title: 'Web Vulnerability Master & ASCII Pixel Studio (65 Web Tools, 58 Arsenal, 63 MCP)',
+      items: [
+        'Added Web Vulnerability Master (/tools/web-vuln-master) with single URL input, Passive/Standard/Authorized Active profiles, HTTPX/DNSX/TLS/Katana-lite/Retire.js/CORS checks, all 6 non-destructive TASMAC-class risk checks (zero OTP/SMS/transactions), live terminal output, and JSON/CSV/printable HTML-PDF export.',
+        'Added ASCII Pixel Studio (/tools/ascii-pixel-studio) integrating avishek-coding/Ascii-Pixel (eye.py mono MINMAX & colour_eye.py RGB) with genuine eye.mp4 before/after demo, live HTML5 Canvas preview, aspect presets, pure-TS animated GIF89a/PNG/video export, and optional isolated Local Engine Python venv.',
+        'Added dnsx, Retire.js, and Ascii-Pixel to Security Arsenal (58/58 Local Engine adapter parity) and registered security.web_vuln_master in MCP (63 tools, 7 browser-only).',
+      ],
+    },
+    {
+      date: 'December 2026',
+      tag: 'Media & Local Engine',
+      title: 'Social Media Viewer & Downloader + yt-dlp Integration (63 Web Tools, 55 Arsenal, 62 MCP)',
+      items: [
+        'Added View & Download Social Media Posts (/tools/social-media-downloader) under Images, Video & Audio supporting public YouTube, Instagram, X (Twitter), Facebook, TikTok, Vimeo, and Reddit URLs.',
+        'Renders official sandboxed embeds (zero raw HTML injection, strict CSP frame-src allowlist) paired with a CDN-allowlisted streaming download proxy (25 MB cap, zero open-proxy risk), copyable yt-dlp presets, and Universal File Drop URL detection.',
+        'Added yt-dlp to Security Arsenal (55/55 Local Engine adapter parity), added authenticated loopback /v1/media/inspect & /v1/media/download engine routes, added files.social_media_inspect MCP tool (62 MCP tools), and removed unused repository files.',
+      ],
+    },
+    {
+      date: 'December 2026',
+      tag: 'Intel & OSINT',
+      title: 'IP, Phone, Email & Exposure Intelligence Collection (62 Web Tools, 54 Arsenal, 61 MCP)',
+      items: [
+        'Added 4 non-AI defensive intelligence workspaces under the new IP, Phone & Email Intel category: IP Intelligence, Phone Intelligence (100% offline libphonenumber-js/max), Email Intelligence (55,000+ disposable domain DB, MX/SPF/DKIM/DMARC/RDAP/SURBL/breach catalog), and Exposure Intelligence.',
+        'Added the 11th Security Arsenal collection (IP, Phone & Email Intelligence) featuring ipinfo CLI, ProjectDiscovery asnmap, PhoneInfoga, and theHarvester with matching Local Engine adapters (54/54 parity) and 4 MCP tools (security.ip_intel, security.phone_intel, security.email_intel, security.exposure_intel).',
+        'Extended Universal File Drop paste auto-detection for IPv4/IPv6 addresses, email addresses, and international phone numbers.',
+      ],
+    },
     {
       date: 'December 2026',
       tag: 'Discovery & Performance',
@@ -416,7 +448,7 @@ export const AiInfoPage: React.FC = () => {
     { path: '/.well-known/ard.json', desc: 'Agentic Resource Discovery (ARD v1) JSON catalog indexing verified Credentia endpoints and schemas.' },
     { path: '/.well-known/mcp-server-card.json', desc: 'Machine-readable server card describing local credentia-mcp transports and namespaces.' },
     { path: '/llms.txt', desc: 'Concise structured summary of Credentia web tools, Security Arsenal (incl. Osintgram Base mode), Local Engine, MCP server, and privacy boundaries.' },
-    { path: '/llms-full.txt', desc: `Expanded factual documentation listing all ${TOOLS_REGISTRY.length} web tools, 50 Security Arsenal projects across 10 collections, Local Engine v1.1.0, and 52 MCP tools.` },
+    { path: '/llms-full.txt', desc: `Expanded factual documentation listing all ${TOOLS_REGISTRY.length} web tools, ${TOTAL_ARSENAL_PROJECTS} Security Arsenal projects across ${TOTAL_ARSENAL_COLLECTIONS} collections, Local Engine v1.1.0, and ${mcpManifest.totalMcpTools} MCP tools.` },
     { path: '/integrations/mcp', desc: 'Credentia MCP Server architecture, compatibility manifest, and 18 client setup guides (including Antigravity, Codex, Claude, Cursor).' },
     { path: '/arsenal/osintgram', desc: 'Osintgram (Datalux/Osintgram, GPL-3.0) Base-mode integration under OSINT & Social Media Intelligence.' },
     { path: '/engine', desc: 'Credentia Local Engine console, Web Worker Lab, and release manifest (/engine-manifest.json).' },

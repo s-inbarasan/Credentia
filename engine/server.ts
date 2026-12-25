@@ -28,6 +28,17 @@ import { getAdapterById, listAdapters } from './adapters/registry.ts';
 import { installToolFromOfficialRelease } from './installer.ts';
 import { EngineRunner } from './runner.ts';
 import { OsintgramManager } from './osintgram.ts';
+import { performIpIntelligence } from '../api/_ipIntel.ts';
+import { performEmailIntelligence } from '../api/_emailIntel.ts';
+import { performExposureIntelligence } from '../api/_exposureIntel.ts';
+import { analyzePhoneNumber, analyzePhoneBatch } from '../src/utils/phoneIntelligence.ts';
+import { inspectSocialMediaUrl } from '../api/_socialMedia.ts';
+import { downloadWithYtDlp, probeYtDlpMedia } from './media.ts';
+import { AsciiPixelManager } from './asciiPixel.ts';
+import { WebVulnMasterManager } from './webVulnMaster.ts';
+import type { AssessmentProfile } from '../src/utils/webVulnMaster.ts';
+import type { ExposureTargetKind } from '../src/utils/exposureIntelligence.ts';
+import type { CountryCode } from 'libphonenumber-js/max';
 import type { RunRequestBody, SystemCapabilities } from './types.ts';
 
 export interface EngineServerOptions {
@@ -80,11 +91,15 @@ export function createEngineServer(options: EngineServerOptions = {}): EngineSer
   });
   const runner = new EngineRunner(dataDir, workspaceRoot);
   const osintgram = new OsintgramManager({ dataDir });
+  const asciiPixel = new AsciiPixelManager(dataDir);
+  const vulnMaster = new WebVulnMasterManager(binDir);
   let shutdownRequested = false;
 
   const closeEngine = async () => {
     runner.shutdownAll();
     osintgram.shutdownAll();
+    asciiPixel.shutdownAll();
+    vulnMaster.shutdownAll();
     await new Promise<void>((resolve) => server.close(() => resolve()));
   };
 
@@ -498,6 +513,218 @@ export function createEngineServer(options: EngineServerOptions = {}): EngineSer
         const result = osintgram.cancelRun(ogCancelMatch[1]);
         if (!result.record) return sendJson(res, 404, { error: 'Osintgram run not found.' });
         return sendJson(res, 200, result);
+      }
+
+      /* -------- Native Local Intelligence Endpoints (Loopback + Bearer Auth) -------- */
+      if (pathname === '/v1/intel/ip' && req.method === 'POST') {
+        const body = await readJsonBody(req);
+        const query =
+          typeof body.query === 'string'
+            ? body.query
+            : typeof body.ip === 'string'
+            ? body.ip
+            : '';
+        const ac = new AbortController();
+        req.on('close', () => ac.abort());
+        const report = await performIpIntelligence({
+          query,
+          signal: ac.signal,
+          executionContext: 'local-engine',
+        });
+        return sendJson(res, 200, { ok: true, ...report });
+      }
+
+      if (pathname === '/v1/intel/phone' && req.method === 'POST') {
+        const body = await readJsonBody(req);
+        const defaultCountry =
+          typeof body.defaultCountry === 'string' && /^[A-Z]{2}$/.test(body.defaultCountry.trim().toUpperCase())
+            ? (body.defaultCountry.trim().toUpperCase() as CountryCode)
+            : undefined;
+        if (typeof body.batchText === 'string' && body.batchText.trim()) {
+          const results = analyzePhoneBatch(body.batchText, defaultCountry);
+          return sendJson(res, 200, { ok: true, mode: 'batch', results, executedVia: 'local-engine' });
+        }
+        const phone = typeof body.phone === 'string' ? body.phone : '';
+        const result = analyzePhoneNumber(phone, defaultCountry);
+        return sendJson(res, 200, { ok: true, mode: 'single', result, executedVia: 'local-engine' });
+      }
+
+      if (pathname === '/v1/intel/email' && req.method === 'POST') {
+        const body = await readJsonBody(req);
+        const ac = new AbortController();
+        req.on('close', () => ac.abort());
+        const report = await performEmailIntelligence({
+          email: typeof body.email === 'string' ? body.email : '',
+          customDkimSelector:
+            typeof body.customDkimSelector === 'string' ? body.customDkimSelector : undefined,
+          includeExternalEmailBreachCheck: body.includeExternalEmailBreachCheck === true,
+          authorizationConfirmed: body.authorizationConfirmed === true,
+          signal: ac.signal,
+          executionContext: 'local-engine',
+        });
+        return sendJson(res, 200, { ok: true, ...report });
+      }
+
+      if (pathname === '/v1/intel/exposure' && req.method === 'POST') {
+        const body = await readJsonBody(req);
+        const ac = new AbortController();
+        req.on('close', () => ac.abort());
+        const targetKind =
+          body.targetKind === 'email' || body.targetKind === 'domain' || body.targetKind === 'ip'
+            ? (body.targetKind as ExposureTargetKind)
+            : undefined;
+        const report = await performExposureIntelligence({
+          target: typeof body.target === 'string' ? body.target : '',
+          targetKind,
+          authorizationConfirmed: body.authorizationConfirmed === true,
+          signal: ac.signal,
+          executionContext: 'local-engine',
+        });
+        return sendJson(res, 200, { ok: true, ...report });
+      }
+
+      /* -------- Native Social Media Viewer & Local yt-dlp Download Endpoints -------- */
+      if (pathname === '/v1/media/inspect' && req.method === 'POST') {
+        const body = await readJsonBody(req);
+        const targetUrl = typeof body.url === 'string' ? body.url : '';
+        const ac = new AbortController();
+        req.on('close', () => ac.abort());
+        const [report, local] = await Promise.all([
+          inspectSocialMediaUrl({ url: targetUrl, signal: ac.signal, executionContext: 'local-engine' }),
+          probeYtDlpMedia(targetUrl, binDir),
+        ]);
+        if (local.ytDlpTitle && !report.title) report.title = local.ytDlpTitle;
+        if (local.ytDlpUploader && !report.authorName) report.authorName = local.ytDlpUploader;
+        if (local.ytDlpDurationSec && !report.durationSec) report.durationSec = local.ytDlpDurationSec;
+        if (local.ytDlpDescription && !report.postText) report.postText = local.ytDlpDescription;
+        return sendJson(res, 200, { ok: true, ...report, localYtDlp: local });
+      }
+
+      if (pathname === '/v1/media/download' && req.method === 'POST') {
+        const body = await readJsonBody(req);
+        const targetUrl = typeof body.url === 'string' ? body.url : '';
+        const formatId = typeof body.formatId === 'string' ? body.formatId : undefined;
+        const audioOnly = body.audioOnly === true;
+        const result = await downloadWithYtDlp({
+          url: targetUrl,
+          dataDir,
+          binDir,
+          formatId,
+          audioOnly,
+        });
+        return sendJson(res, 200, result);
+      }
+
+      /* -------- Web Vulnerability Master Orchestrator (Loopback + Bearer Auth) -------- */
+      if (pathname === '/v1/vuln-master/tools' && req.method === 'GET') {
+        return sendJson(res, 200, { ok: true, tools: vulnMaster.getAvailableCliTools() });
+      }
+      if (pathname === '/v1/vuln-master/run' && req.method === 'POST') {
+        const body = await readJsonBody(req);
+        const urlStr = typeof body.url === 'string' ? body.url.trim() : '';
+        const profileRaw = typeof body.profile === 'string' ? body.profile : 'standard';
+        const profile: AssessmentProfile =
+          profileRaw === 'passive' || profileRaw === 'active' ? profileRaw : 'standard';
+        const job = vulnMaster.startJob({
+          url: urlStr,
+          profile,
+          authorizationConfirmed: body.authorizationConfirmed === true,
+        });
+        return sendJson(res, 202, { ok: true, jobId: job.jobId, job });
+      }
+      const vmJobMatch = /^\/v1\/vuln-master\/jobs\/([a-zA-Z0-9-]+)$/.exec(pathname);
+      if (vmJobMatch && req.method === 'GET') {
+        const job = vulnMaster.getJob(vmJobMatch[1]);
+        if (!job) return sendJson(res, 404, { error: 'Assessment job not found.' });
+        return sendJson(res, 200, job);
+      }
+      const vmStreamMatch = /^\/v1\/vuln-master\/jobs\/([a-zA-Z0-9-]+)\/stream$/.exec(pathname);
+      if (vmStreamMatch && req.method === 'GET') {
+        const jobId = vmStreamMatch[1];
+        const snapshot = vulnMaster.getJob(jobId);
+        if (!snapshot) return sendJson(res, 404, { error: 'Assessment job not found.' });
+        res.writeHead(200, {
+          'Content-Type': 'text/event-stream; charset=utf-8',
+          'Cache-Control': 'no-cache, no-store',
+          Connection: 'keep-alive',
+          'X-Content-Type-Options': 'nosniff',
+        });
+        const sendEvt = (payload: unknown) => res.write(`data: ${JSON.stringify(payload)}\n\n`);
+        sendEvt({ type: 'snapshot', job: snapshot });
+        if (snapshot.status !== 'running') {
+          sendEvt({ type: 'done', job: snapshot });
+          res.end();
+          return;
+        }
+        const unsub = vulnMaster.subscribe(jobId, (evt) => {
+          sendEvt(evt);
+          if (evt.type === 'done') {
+            unsub();
+            res.end();
+          }
+        });
+        req.on('close', () => unsub());
+        return;
+      }
+      const vmCancelMatch = /^\/v1\/vuln-master\/jobs\/([a-zA-Z0-9-]+)\/cancel$/.exec(pathname);
+      if (vmCancelMatch && req.method === 'POST') {
+        const result = vulnMaster.cancelJob(vmCancelMatch[1]);
+        if (!result.job) return sendJson(res, 404, { error: 'Assessment job not found.' });
+        return sendJson(res, 200, result);
+      }
+
+      /* -------- Ascii-Pixel Python Studio (Loopback + Bearer Auth) -------- */
+      if (pathname === '/v1/ascii-pixel/status' && req.method === 'GET') {
+        return sendJson(res, 200, asciiPixel.getStatus());
+      }
+      if (pathname === '/v1/ascii-pixel/install' && req.method === 'POST') {
+        const result = await asciiPixel.install();
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
+      if (pathname === '/v1/ascii-pixel/render' && req.method === 'POST') {
+        const body = await readJsonBody(req, 60 * 1024 * 1024);
+        const result = await asciiPixel.render({
+          inputBase64: typeof body.inputBase64 === 'string' ? body.inputBase64 : '',
+          inputExt: typeof body.inputExt === 'string' ? body.inputExt : 'mp4',
+          format: body.format === 'png' || body.format === 'gif' ? body.format : 'mp4',
+          mode: body.mode === 'mono' ? 'mono' : 'rgb',
+          cols: typeof body.cols === 'number' ? body.cols : undefined,
+          charset: typeof body.charset === 'string' ? body.charset : undefined,
+          fgColor: typeof body.fgColor === 'string' ? body.fgColor : undefined,
+          bgColor: typeof body.bgColor === 'string' ? body.bgColor : undefined,
+          contrast: typeof body.contrast === 'number' ? body.contrast : undefined,
+          brightness: typeof body.brightness === 'number' ? body.brightness : undefined,
+          fps: typeof body.fps === 'number' ? body.fps : undefined,
+          cellWidth: typeof body.cellWidth === 'number' ? body.cellWidth : undefined,
+          preserveAudio: body.preserveAudio !== false,
+        });
+        if (!result.ok || !result.filePath || !result.mimeType || !result.filename) {
+          return sendJson(res, 400, { error: result.error || 'ASCII render failed.' });
+        }
+        const targetFile = result.filePath;
+        res.writeHead(200, {
+          'Content-Type': result.mimeType,
+          'Content-Disposition': `attachment; filename="${result.filename}"`,
+          'Content-Length': String(result.sizeBytes || 0),
+          'X-Ascii-Job-Id': result.jobId,
+          'X-Content-Type-Options': 'nosniff',
+        });
+        const stream = fs.createReadStream(targetFile);
+        const cleanup = () => {
+          fs.rmSync(path.dirname(targetFile), { recursive: true, force: true });
+        };
+        stream.on('close', cleanup);
+        stream.on('error', () => {
+          cleanup();
+          res.end();
+        });
+        stream.pipe(res);
+        return;
+      }
+      if (pathname === '/v1/ascii-pixel/cancel' && req.method === 'POST') {
+        const body = await readJsonBody(req);
+        const jobId = typeof body.jobId === 'string' ? body.jobId : '';
+        return sendJson(res, 200, { ok: asciiPixel.cancel(jobId) });
       }
 
       return sendJson(res, 404, { error: 'Endpoint not found.' });

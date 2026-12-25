@@ -1,5 +1,5 @@
 import React, { Suspense, useEffect, useRef } from 'react';
-import { ArrowLeft, ArrowRight, Bookmark, ChevronRight, Share2, Link2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bookmark, ChevronRight, Share2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { navigate } from '../utils/router';
 import {
@@ -80,9 +80,9 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({ toolId, on
   };
 
   return (
-    <div className="fluid-container py-6 sm:py-8 lg:py-10 space-y-6">
+    <div className="fluid-container py-4 sm:py-6 lg:py-8 space-y-4 sm:space-y-5">
       {/* Breadcrumb & Back bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-ink-muted">
           <button
             type="button"
@@ -128,18 +128,18 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({ toolId, on
       </div>
 
       {/* Main Split Workspace Layout */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-5 items-start">
         {/* Primary Tool Area */}
-        <div className="xl:col-span-9 space-y-6 min-w-0">
-          {/* Tool Header */}
-          <div className="rounded-lg border border-hairline bg-surface p-4 sm:p-6 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-              <div className="space-y-2 min-w-0">
+        <div className="xl:col-span-9 space-y-4 min-w-0">
+          {/* Compact Tool Header */}
+          <div data-hero-item className="rounded border border-hairline bg-surface p-4 sm:p-5 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <div className="space-y-1.5 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <h1
                     ref={headingRef}
                     tabIndex={-1}
-                    className="text-xl sm:text-2xl font-semibold tracking-tight text-ink focus:outline-none"
+                    className="text-lg sm:text-2xl font-semibold tracking-[-0.025em] text-ink focus:outline-none"
                   >
                     {tool.name}
                   </h1>
@@ -148,11 +148,11 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({ toolId, on
                   </StatusBadge>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  <div className="inline-flex items-center gap-1 font-mono text-[11px] text-accent-ink bg-accent-soft/40 border border-accent-border/40 px-2.5 py-1 rounded">
-                    <span className="font-medium">{tool.technicalTerm}</span>
-                  </div>
-                </div>
+                {tool.technicalTerm && (
+                  <p className="font-mono text-[11px] text-ink-muted leading-snug break-words">
+                    {tool.technicalTerm}
+                  </p>
+                )}
 
                 <p className="text-xs sm:text-sm text-ink-3 leading-relaxed">
                   {tool.description}
@@ -165,7 +165,7 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({ toolId, on
                   onClick={handleShareTool}
                   aria-label={`Share ${tool.name}`}
                   title="Share or copy direct tool link"
-                  className="inline-flex items-center gap-1.5 rounded-md border border-hairline bg-surface-inset text-ink-3 hover:text-ink hover:border-strong px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer min-h-[36px]"
+                  className="pill-filter"
                 >
                   <Share2 aria-hidden="true" className="w-3.5 h-3.5" />
                   <span>Share</span>
@@ -178,12 +178,7 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({ toolId, on
                     toast.success(added ? `Pinned ${tool.shortName} locally` : `Unpinned ${tool.shortName}`);
                   }}
                   aria-pressed={pinned}
-                  className={cn(
-                    'inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer shrink-0 min-h-[36px]',
-                    pinned
-                      ? 'border-accent-border bg-accent-soft text-accent-ink'
-                      : 'border-hairline bg-surface-inset text-ink-3 hover:text-ink hover:border-strong'
-                  )}
+                  className="pill-filter"
                 >
                   <Bookmark aria-hidden="true" className={cn('w-3.5 h-3.5', pinned && 'fill-current')} />
                   <span>{pinned ? 'Pinned' : 'Pin'}</span>
@@ -191,8 +186,8 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({ toolId, on
               </div>
             </div>
 
-            <div className="pt-3 border-t border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-              <p className="text-ink-muted">{tool.usageNote}</p>
+            <div className="pt-2.5 border-t border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] sm:text-xs">
+              <p className="text-ink-muted leading-snug">{tool.usageNote}</p>
               <div className="flex flex-wrap gap-1.5 shrink-0">
                 {tool.standards.map((std) => (
                   <span
@@ -209,7 +204,7 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({ toolId, on
           {/* Interactive Workbench Panel (Lazy-loaded via Suspense) */}
           <section
             aria-label={`${tool.name} workspace`}
-            className="rounded-lg border border-hairline bg-surface p-4 sm:p-6 min-w-0 overflow-hidden"
+            className="rounded-lg border border-hairline bg-surface p-3 sm:p-5 min-w-0 overflow-hidden"
           >
             <Suspense fallback={<ToolLoadingFallback />}>
               <ToolComponent />
@@ -222,7 +217,7 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({ toolId, on
               <button
                 type="button"
                 onClick={() => navigate(`/tools/${prevTool.id}`)}
-                className="text-left rounded-md border border-hairline bg-surface hover:border-strong hover:bg-surface-raised p-4 transition-colors cursor-pointer space-y-1"
+                className="card-editorial text-left p-4 cursor-pointer space-y-1"
               >
                 <div className="inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider text-ink-muted">
                   <ArrowLeft aria-hidden="true" className="w-3 h-3" /> Previous
@@ -237,7 +232,7 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({ toolId, on
               <button
                 type="button"
                 onClick={() => navigate(`/tools/${nextTool.id}`)}
-                className="text-left sm:text-right rounded-md border border-hairline bg-surface hover:border-strong hover:bg-surface-raised p-4 transition-colors cursor-pointer space-y-1"
+                className="card-editorial text-left sm:text-right p-4 cursor-pointer space-y-1"
               >
                 <div className="inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider text-ink-muted">
                   Next <ArrowRight aria-hidden="true" className="w-3 h-3" />

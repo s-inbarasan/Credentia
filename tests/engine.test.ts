@@ -104,10 +104,11 @@ describe('Credentia Local Engine — Installer & Checksum Verification', () => {
 });
 
 describe('Credentia Local Engine — Platform & Adapter Registry Parity', () => {
-  it('matches all 10 collections and all 50 Arsenal tools 1:1 with engine adapters', () => {
-    assert.equal(ARSENAL_CATEGORIES.length, 10);
+  it('matches all 11 collections and all 58 Arsenal tools 1:1 with engine adapters', () => {
+    assert.equal(ARSENAL_CATEGORIES.length, 11);
     const arsenalTools = [...ARSENAL_PART_A, ...ARSENAL_PART_B];
     const adapters = listAdapters();
+    assert.equal(arsenalTools.length, 58);
     assert.equal(arsenalTools.length, adapters.length);
 
     for (const tool of arsenalTools) {

@@ -1,5 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { KeyRound, Timer, RefreshCw, Eye, EyeOff, ShieldCheck, Zap } from 'lucide-react';
+import {
+  KeyRound,
+  Timer,
+  RefreshCw,
+  Eye,
+  EyeOff,
+  Zap,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import { derivePbkdf2, generateRandomSalt, type Pbkdf2Result } from '../../utils/kdfLab';
 import { CopyButton, FieldLabel, InlineAlert, MetricTile, StatusBadge } from '../ui/WorkbenchUI';

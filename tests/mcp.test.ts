@@ -66,15 +66,15 @@ function startMcpClient(extraArgs: string[] = []) {
   return { proc, request, notify, close, stderr: () => stderrChunks.join('') };
 }
 
-test('MCP --check reports 52 tools, 6 browser-only, and zero unmapped web tools', () => {
+test('MCP --check reports 63 tools, 7 browser-only, and zero unmapped web tools', () => {
   const out = execFileSync(process.execPath, [SERVER_PATH, '--check'], { encoding: 'utf8' });
   const report = JSON.parse(out);
   assert.equal(report.ok, true);
-  assert.equal(report.toolCount, 52);
-  assert.equal(report.browserOnlyCount, 6);
+  assert.equal(report.toolCount, 63);
+  assert.equal(report.browserOnlyCount, 7);
   assert.deepEqual(report.coverage.unmappedWebTools, []);
   assert.equal(report.allowWrites, false);
-  assert.equal(report.namespaceCounts.security, 22);
+  assert.equal(report.namespaceCounts.security, 30);
   assert.equal(report.namespaceCounts.workspace, 4);
 });
 
@@ -104,7 +104,7 @@ test('MCP STDIO handshake, tools/list, resources/list, resources/read, and tool 
     assert.deepEqual(ping.result, {});
 
     const listed = await client.request('tools/list');
-    assert.equal(listed.result.tools.length, 52);
+    assert.equal(listed.result.tools.length, 63);
 
     const resources = await client.request('resources/list');
     assert.ok(resources.result.resources.some((r: any) => r.uri === 'credentia://docs/overview'));
@@ -344,6 +344,6 @@ test('AI setup prompt generator covers all 18 clients with paths, configs, and v
   }
 
   const overviewPrompt = buildOverviewAiSetupPrompt('https://credentia-hq.vercel.app');
-  assert.ok(overviewPrompt.includes('52 Tools Across 8 Namespaces'));
+  assert.ok(overviewPrompt.includes('63 Tools Across 8 Namespaces'));
   assert.ok(overviewPrompt.includes('https://credentia-hq.vercel.app/.well-known/ard.json'));
 });

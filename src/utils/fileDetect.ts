@@ -6,6 +6,7 @@ export type DetectedKind =
   | 'json'
   | 'zip'
   | 'audio'
+  | 'video'
   | 'text'
   | 'binary'
   | 'url'
@@ -13,7 +14,11 @@ export type DetectedKind =
   | 'cert'
   | 'ssh-key'
   | 'http'
-  | 'email-headers';
+  | 'email-headers'
+  | 'ip-address'
+  | 'email-address'
+  | 'phone-number'
+  | 'social-media-url';
 
 export interface RecommendedAction {
   toolId: string;
@@ -62,6 +67,7 @@ function getActionsForKind(kind: DetectedKind): RecommendedAction[] {
     case 'image':
       return [
         { toolId: 'image-converter', label: 'Resize & convert', hint: 'PNG, JPG, WebP, compress' },
+        { toolId: 'ascii-pixel-studio', label: 'Convert to ASCII art', hint: 'RGB/Mono PNG & GIF' },
         { toolId: 'exif-analyzer', label: 'Inspect & strip info', hint: 'Remove GPS & camera data' },
         { toolId: 'steganography-lab', label: 'Hide/read message', hint: 'LSB image pixels' },
         { toolId: 'file-integrity-verifier', label: 'Verify checksum', hint: 'SHA-256 / SHA-512' },
@@ -89,6 +95,7 @@ function getActionsForKind(kind: DetectedKind): RecommendedAction[] {
     case 'json':
       return [
         { toolId: 'json-formatter', label: 'Format & validate JSON', hint: 'Pretty-print, minify, sort' },
+        { toolId: 'dependency-auditor', label: 'Audit dependencies (OSV)', hint: 'package.json CVE check' },
         { toolId: 'secret-scanner', label: 'Scan for secrets', hint: 'Check exposed keys' },
         { toolId: 'text-compare', label: 'Compare JSON', hint: 'Spot changes quickly' },
         { toolId: 'file-integrity-verifier', label: 'Verify checksum', hint: 'SHA-256 / SHA-512' },
@@ -105,10 +112,25 @@ function getActionsForKind(kind: DetectedKind): RecommendedAction[] {
         { toolId: 'file-integrity-verifier', label: 'Verify checksum', hint: 'SHA-256 / SHA-512' },
         { toolId: 'binary-inspector', label: 'Inspect file bytes', hint: 'Entropy & hex dump' },
       ];
+    case 'video':
+      return [
+        { toolId: 'ascii-pixel-studio', label: 'Convert video to ASCII', hint: 'Live RGB/mono preview, GIF & MP4' },
+        { toolId: 'file-integrity-verifier', label: 'Verify checksum', hint: 'SHA-256 / SHA-512' },
+        { toolId: 'binary-inspector', label: 'Inspect file bytes', hint: 'Entropy & hex dump' },
+      ];
+    case 'social-media-url':
+      return [
+        { toolId: 'social-media-downloader', label: 'Render & download post/video', hint: 'Live embed, HD thumbnail & yt-dlp' },
+        { toolId: 'phishing-detector', label: 'Check link safety', hint: 'Offline risk signals' },
+        { toolId: 'cyber-decoder', label: 'Encode / decode URL', hint: 'Percent-encoding' },
+      ];
     case 'url':
       return [
+        { toolId: 'web-vuln-master', label: 'Run Web Vulnerability Master', hint: 'HTTPX, DNSX, TLS, Retire.js & TASMAC checks' },
         { toolId: 'phishing-detector', label: 'Check link safety', hint: 'Offline risk signals' },
         { toolId: 'header-analyzer', label: 'Check security headers', hint: 'Live HTTP headers' },
+        { toolId: 'dns-ssl-auditor', label: 'Audit DNS & TLS cert', hint: 'CAA, MX, TLS 1.3 check' },
+        { toolId: 'tech-stack-fingerprinter', label: 'Identify tech stack', hint: 'Headers, CDN & banner leaks' },
         { toolId: 'oauth-pkce-lab', label: 'Audit OAuth URL', hint: 'Check state & PKCE' },
         { toolId: 'cyber-decoder', label: 'Encode / decode URL', hint: 'Percent-encoding' },
       ];
@@ -129,12 +151,28 @@ function getActionsForKind(kind: DetectedKind): RecommendedAction[] {
     case 'http':
       return [
         { toolId: 'http-request-linter', label: 'Lint HTTP message', hint: 'Cookies & smuggling checks' },
+        { toolId: 'tech-stack-fingerprinter', label: 'Fingerprint stack', hint: 'Server, CDN & leak audit' },
         { toolId: 'header-analyzer', label: 'Check live headers', hint: 'Domain header audit' },
       ];
     case 'email-headers':
       return [
         { toolId: 'email-header-analyzer', label: 'Inspect email headers', hint: 'SPF, DKIM, hops' },
         { toolId: 'ioc-extractor', label: 'Extract links & IPs', hint: 'Defang indicators' },
+      ];
+    case 'ip-address':
+      return [
+        { toolId: 'ip-intelligence', label: 'Inspect IP intelligence', hint: 'GeoIP, ASN, RDAP & VPN check' },
+        { toolId: 'exposure-intelligence', label: 'Check public exposure', hint: 'Ports, CVEs & blocklists' },
+        { toolId: 'ioc-extractor', label: 'Defang / extract IOCs', hint: 'Convert into IOC report' },
+      ];
+    case 'email-address':
+      return [
+        { toolId: 'email-intelligence', label: 'Inspect email & domain', hint: 'Disposable, MX, SPF, DKIM, DMARC' },
+        { toolId: 'exposure-intelligence', label: 'Check breach exposure', hint: 'Public HIBP & XposedOrNot' },
+      ];
+    case 'phone-number':
+      return [
+        { toolId: 'phone-intelligence', label: 'Inspect phone metadata', hint: 'E.164, country, carrier hint' },
       ];
     case 'text':
       return [
@@ -144,6 +182,9 @@ function getActionsForKind(kind: DetectedKind): RecommendedAction[] {
         { toolId: 'cyber-decoder', label: 'Encode / decode', hint: 'Base64, URL, Hex' },
         { toolId: 'hash-lab', label: 'Create hash digest', hint: 'SHA-256 / HMAC' },
         { toolId: 'secret-scanner', label: 'Scan for secrets', hint: 'Find leaked keys' },
+        { toolId: 'dependency-auditor', label: 'Audit dependencies (OSV)', hint: 'requirements.txt / go.mod' },
+        { toolId: 'js-endpoint-extractor', label: 'Audit JS bundle', hint: 'Routes, URLs & sinks' },
+        { toolId: 'tech-stack-fingerprinter', label: 'Fingerprint HTML/headers', hint: 'Frameworks & leaks' },
         { toolId: 'ioc-extractor', label: 'Extract links & IPs', hint: 'Find CVEs, hashes, URLs' },
       ];
     case 'binary':
@@ -262,6 +303,33 @@ export function detectFileKind(
     };
   }
 
+  const lowerName = filename.trim().toLowerCase();
+  if (lowerName === 'package.json' || lowerName.endsWith('/package.json')) {
+    return {
+      kind: 'json',
+      label: 'Node.js Manifest (package.json)',
+      detail: 'Check declared npm dependencies for known CVEs via OSV.dev, or format/scan locally.',
+      actions: [
+        { toolId: 'dependency-auditor', label: 'Audit npm dependencies', hint: 'OSV.dev CVE lookup' },
+        ...getActionsForKind('json').filter((a) => a.toolId !== 'dependency-auditor'),
+      ],
+      canPreviewLocally: true,
+    };
+  }
+
+  if (lowerName === 'go.mod' || lowerName.endsWith('/go.mod') || lowerName === 'requirements.txt' || lowerName.endsWith('/requirements.txt')) {
+    return {
+      kind: 'text',
+      label: lowerName.includes('go.mod') ? 'Go Module Manifest (go.mod)' : 'Python Requirements (requirements.txt)',
+      detail: 'Parse dependencies locally in browser memory and check versions against OSV.dev advisories.',
+      actions: [
+        { toolId: 'dependency-auditor', label: 'Audit dependencies (OSV)', hint: 'Check CVEs & fixes' },
+        ...getActionsForKind('text').filter((a) => a.toolId !== 'dependency-auditor'),
+      ],
+      canPreviewLocally: true,
+    };
+  }
+
   if (ext === 'json' || ext === 'geojson' || mime === 'application/json') {
     return {
       kind: 'json',
@@ -278,6 +346,16 @@ export function detectFileKind(
       label: 'ZIP Archive',
       detail: 'Inspect archive contents, compression ratios, and path safety offline.',
       actions: getActionsForKind('zip'),
+      canPreviewLocally: true,
+    };
+  }
+
+  if (mime.startsWith('video/') || ['mp4', 'mov', 'm4v', 'ogv', 'mkv', 'avi'].includes(ext)) {
+    return {
+      kind: 'video',
+      label: `Video File (${(ext || mime.split('/')[1] || 'video').toUpperCase()})`,
+      detail: 'Convert to RGB or monochrome ASCII pixel art locally with live preview, GIF, PNG, and MP4 export.',
+      actions: getActionsForKind('video'),
       canPreviewLocally: true,
     };
   }
@@ -314,7 +392,7 @@ export function detectFileKind(
 
   if (
     mime.startsWith('text/') ||
-    ['txt', 'md', 'log', 'xml', 'yaml', 'yml', 'toml', 'ini', 'env', 'conf', 'js', 'ts', 'tsx', 'jsx', 'py', 'go', 'rs', 'java', 'css', 'html', 'sql', 'sh'].includes(ext)
+    ['txt', 'md', 'log', 'xml', 'yaml', 'yml', 'toml', 'ini', 'env', 'conf', 'js', 'ts', 'tsx', 'jsx', 'py', 'go', 'rs', 'java', 'css', 'html', 'sql', 'sh', 'mod'].includes(ext)
   ) {
     return {
       kind: 'text',
@@ -401,11 +479,54 @@ export function detectPastedTextKind(text: string): FileDetectionResult {
   }
 
   if (/^https?:\/\/\S+$/i.test(trimmed)) {
+    if (
+      /^https?:\/\/(?:www\.|m\.|mobile\.|music\.|web\.)?(?:youtube\.com|youtu\.be|youtube-nocookie\.com|instagram\.com|instagr\.am|x\.com|twitter\.com|fxtwitter\.com|vxtwitter\.com|facebook\.com|fb\.watch|tiktok\.com|vm\.tiktok\.com|vt\.tiktok\.com|vimeo\.com|player\.vimeo\.com|reddit\.com|old\.reddit\.com)\//i.test(
+        trimmed
+      )
+    ) {
+      return {
+        kind: 'social-media-url',
+        label: 'Social Media Video / Post Link',
+        detail: 'Detected a supported social media link. Render it live, download thumbnails/assets, or prepare yt-dlp commands.',
+        actions: getActionsForKind('social-media-url'),
+        canPreviewLocally: true,
+      };
+    }
     return {
       kind: 'url',
       label: 'Web Link (URL)',
       detail: 'Detected a single URL. Check safety signals, HTTP headers, or OAuth parameters.',
       actions: getActionsForKind('url'),
+      canPreviewLocally: true,
+    };
+  }
+
+  if (/^(?:(?:\d{1,3}\.){3}\d{1,3}|[0-9a-fA-F:]*:[0-9a-fA-F:]+)$/.test(trimmed)) {
+    return {
+      kind: 'ip-address',
+      label: 'IP Address',
+      detail: 'Detected an IPv4/IPv6 address. Inspect GeoIP, ASN, RDAP, Tor/VPN status, and exposure.',
+      actions: getActionsForKind('ip-address'),
+      canPreviewLocally: true,
+    };
+  }
+
+  if (/^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(trimmed)) {
+    return {
+      kind: 'email-address',
+      label: 'Email Address',
+      detail: 'Detected an email address. Audit disposable risk, SPF/DKIM/DMARC, MX, and public breaches.',
+      actions: getActionsForKind('email-address'),
+      canPreviewLocally: true,
+    };
+  }
+
+  if (/^\+[1-9]\d{6,14}$/.test(trimmed.replace(/[\s().-]/g, ''))) {
+    return {
+      kind: 'phone-number',
+      label: 'International Phone Number',
+      detail: 'Detected an E.164 phone number. Validate country, carrier prefix hint, and line type offline.',
+      actions: getActionsForKind('phone-number'),
       canPreviewLocally: true,
     };
   }

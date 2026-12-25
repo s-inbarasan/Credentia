@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
-  ArrowRight,
+  ArrowUpRight,
   Columns2,
   ExternalLink,
   Link2,
@@ -122,13 +122,13 @@ export const ArsenalDirectoryPage: React.FC<ArsenalDirectoryPageProps> = ({ init
           </div>
         </div>
 
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div data-hero-item className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-2.5 max-w-3xl">
-            <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent-ink">
-              Curated Open-Source Cybersecurity · 2027 Landscape
+            <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted">
+              Curated Open-Source Cybersecurity · 2027
             </div>
-            <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-ink">
-              Verified Security Arsenal
+            <h1 className="fluid-page-title font-semibold text-ink">
+              Security Arsenal
             </h1>
             <p className="text-sm sm:text-base text-ink-3 leading-relaxed">
               {ARSENAL_TOOLS.length} actively maintained, open-source security projects across {ARSENAL_CATEGORIES.length} operational collections—zero AI wrappers or simulated scans. Pair with Credentia Local Engine for real detection, SHA-256 verified installs, and streaming execution.
@@ -139,23 +139,24 @@ export const ArsenalDirectoryPage: React.FC<ArsenalDirectoryPageProps> = ({ init
             <button
               type="button"
               onClick={() => navigate('/engine')}
-              className="rounded-md bg-accent hover:bg-accent-hover text-on-accent text-xs font-semibold px-3.5 py-2.5 cursor-pointer min-h-[40px]"
+              className="btn-editorial-primary"
             >
-              {connected ? 'Local Engine Connected' : 'Connect Local Engine'}
+              <span>{connected ? 'Local Engine Connected' : 'Connect Local Engine'}</span>
+              <ArrowUpRight className="w-3.5 h-3.5 arrow-diag" />
             </button>
             <button
               type="button"
               onClick={() => navigate('/tools/sarif-viewer')}
-              className="rounded-md border border-strong bg-surface hover:bg-surface-raised text-ink text-xs font-medium px-3.5 py-2.5 cursor-pointer min-h-[40px]"
+              className="btn-editorial-outline"
             >
-              SARIF Viewer
+              <span>SARIF Viewer</span>
             </button>
             <button
               type="button"
               onClick={() => navigate('/tools/yara-linter')}
-              className="rounded-md border border-hairline bg-surface hover:border-strong text-ink-2 hover:text-ink text-xs font-medium px-3.5 py-2.5 cursor-pointer min-h-[40px]"
+              className="btn-editorial-outline"
             >
-              YARA Linter
+              <span>YARA Linter</span>
             </button>
           </div>
         </div>
@@ -173,19 +174,16 @@ export const ArsenalDirectoryPage: React.FC<ArsenalDirectoryPageProps> = ({ init
       </header>
 
       {/* Workflow Categories */}
-      <section className="space-y-4">
-        <div className="flex flex-wrap gap-1.5">
+      <section className="space-y-5">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
           <button
             type="button"
             onClick={() => setCategory('all')}
-            className={cn(
-              'rounded-md border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer min-h-[38px]',
-              category === 'all'
-                ? 'bg-accent text-on-accent border-accent'
-                : 'bg-surface border-hairline text-ink-3 hover:text-ink hover:border-strong'
-            )}
+            aria-pressed={category === 'all'}
+            className="pill-filter"
           >
-            All ({ARSENAL_TOOLS.length})
+            <span>All</span>
+            <span className="font-mono text-[10px] opacity-70 tabular-nums">{ARSENAL_TOOLS.length}</span>
           </button>
           {ARSENAL_CATEGORIES.map((cat) => {
             const count = ARSENAL_TOOLS.filter((t) => t.category === cat.id).length;
@@ -194,30 +192,27 @@ export const ArsenalDirectoryPage: React.FC<ArsenalDirectoryPageProps> = ({ init
                 key={cat.id}
                 type="button"
                 onClick={() => setCategory(cat.id)}
-                className={cn(
-                  'rounded-md border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer min-h-[38px]',
-                  category === cat.id
-                    ? 'bg-surface-raised text-ink border-strong'
-                    : 'bg-surface border-hairline text-ink-3 hover:text-ink hover:border-strong'
-                )}
+                aria-pressed={category === cat.id}
+                className="pill-filter"
               >
-                {cat.shortLabel} ({count})
+                <span>{cat.shortLabel}</span>
+                <span className="font-mono text-[10px] opacity-70 tabular-nums">{count}</span>
               </button>
             );
           })}
         </div>
 
         {/* Search + Filters */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 py-3 border-y border-hairline">
           <div className="relative flex-1 max-w-md">
-            <Search className="w-3.5 h-3.5 text-ink-subtle absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-ink-subtle absolute left-0 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search tool, license, Rust/Go/eBPF, capability..."
+              placeholder="Search tool, license, Rust/Go/eBPF…"
               aria-label="Search security arsenal"
-              className="w-full rounded-md border border-hairline bg-surface-inset pl-9 pr-3 py-2 text-xs text-ink placeholder:text-ink-subtle focus:outline-none focus:border-strong min-h-[38px]"
+              className="input-underline pl-7 pr-3 py-2 text-xs placeholder:text-ink-subtle min-h-[40px]"
             />
           </div>
 
@@ -378,12 +373,13 @@ export const ArsenalDirectoryPage: React.FC<ArsenalDirectoryPageProps> = ({ init
         )}
 
         {/* Tool Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div key={category} data-stagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4">
           {filtered.map((tool) => {
             const isCompared = compareSlugs.includes(tool.slug);
             return (
               <a
                 key={tool.slug}
+                data-stagger-item
                 href={`/arsenal/${tool.slug}`}
                 onClick={(e) => {
                   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
@@ -391,8 +387,8 @@ export const ArsenalDirectoryPage: React.FC<ArsenalDirectoryPageProps> = ({ init
                   navigate(`/arsenal/${tool.slug}`);
                 }}
                 className={cn(
-                  'rounded-md border bg-surface hover:bg-surface-raised p-5 transition-colors flex flex-col justify-between gap-4 group',
-                  isCompared ? 'border-accent' : 'border-hairline hover:border-strong'
+                  'card-editorial p-5 flex flex-col justify-between gap-4 group min-w-0',
+                  isCompared && '!border-accent'
                 )}
               >
                 <div className="space-y-3">
@@ -463,8 +459,8 @@ export const ArsenalDirectoryPage: React.FC<ArsenalDirectoryPageProps> = ({ init
                     </button>
                   </div>
 
-                  <span className="inline-flex items-center gap-1 font-medium text-ink-3 group-hover:text-accent-ink">
-                    Guide <ArrowRight className="w-3.5 h-3.5" />
+                  <span className="inline-flex items-center gap-0.5 font-semibold text-ink group-hover:text-accent-ink">
+                    Guide <ArrowUpRight className="w-3.5 h-3.5 arrow-diag" />
                   </span>
                 </div>
               </a>

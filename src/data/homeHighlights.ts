@@ -1,7 +1,7 @@
 import type { ArsenalTool } from './arsenalTypes';
 
-export const TOTAL_ARSENAL_PROJECTS = 50;
-export const TOTAL_ARSENAL_COLLECTIONS = 10;
+export const TOTAL_ARSENAL_PROJECTS = 58;
+export const TOTAL_ARSENAL_COLLECTIONS = 11;
 export const TOTAL_MCP_CLIENTS = 18;
 
 export interface HomeMcpHighlight {

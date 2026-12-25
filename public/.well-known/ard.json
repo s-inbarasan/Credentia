@@ -4,7 +4,7 @@
       "identifier": "urn:air:credentia-hq.vercel.app:mcp:credentia-local-server",
       "displayName": "Credentia Local MCP Server Card",
       "type": "application/mcp-server-card+json",
-      "description": "Metadata card for Credentia's local zero-dependency MCP server (52 tools across 8 namespaces, STDIO default, 18 supported AI clients including Antigravity, Claude, Codex, Cursor, and Windsurf).",
+      "description": "Metadata card for Credentia's local zero-dependency MCP server (63 tools across 8 namespaces, STDIO default, 18 supported AI clients including Antigravity, Claude, Codex, Cursor, and Windsurf).",
       "url": "https://credentia-hq.vercel.app/.well-known/mcp-server-card.json",
       "representativeQueries": [
         "How do I connect Credentia MCP tools to Claude, Codex, Cursor, or Antigravity?",
@@ -16,7 +16,7 @@
       "identifier": "urn:air:credentia-hq.vercel.app:docs:llms-summary",
       "displayName": "Credentia LLMs Summary (llms.txt)",
       "type": "text/markdown",
-      "description": "Concise factual index of all 53 web utilities, 50 Security Arsenal projects across 10 collections (including Osintgram Base mode), Local Engine v1.1.0, and MCP documentation.",
+      "description": "Concise factual index of all 65 web utilities, 58 Security Arsenal projects across 11 collections (including Osintgram Base mode), Local Engine v1.1.0, and MCP documentation.",
       "url": "https://credentia-hq.vercel.app/llms.txt",
       "representativeQueries": [
         "Give me an overview of Credentia tools and privacy boundaries.",
@@ -28,7 +28,7 @@
       "identifier": "urn:air:credentia-hq.vercel.app:docs:llms-full",
       "displayName": "Credentia Full Documentation & Catalog (llms-full.txt)",
       "type": "text/markdown",
-      "description": "Expanded factual catalog covering all 53 browser-first web utilities, 50 Arsenal projects including Osintgram (GPL-3.0, Base mode), Local Engine v1.1.0, and 52 MCP tools.",
+      "description": "Expanded factual catalog covering all 65 browser-first web utilities, 58 Arsenal projects including Osintgram (GPL-3.0, Base mode), Local Engine v1.1.0, and 63 MCP tools.",
       "url": "https://credentia-hq.vercel.app/llms-full.txt",
       "representativeQueries": [
         "List all Credentia security, developer, file, and OSINT tools with execution modes.",
@@ -52,7 +52,7 @@
       "identifier": "urn:air:credentia-hq.vercel.app:discovery:sitemap",
       "displayName": "Credentia Canonical Sitemap",
       "type": "application/xml",
-      "description": "Complete XML sitemap of 199 canonical public pages covering web tools, docs, AI client guides, Security Arsenal projects, and Local Engine.",
+      "description": "Complete XML sitemap of 232 canonical public pages covering web tools, docs, AI client guides, Security Arsenal projects, and Local Engine.",
       "url": "https://credentia-hq.vercel.app/sitemap.xml",
       "representativeQueries": [
         "List all canonical URLs available on credentia-hq.vercel.app.",

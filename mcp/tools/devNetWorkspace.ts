@@ -23,6 +23,8 @@ import {
   isValidDomainName,
   normalizeTargetUrl,
 } from '../../api/_security.ts';
+import { performDnsSslAudit } from '../../api/_dnsSsl.ts';
+import { verifyWebhookHmacSignature, type WebhookProviderPreset } from '../../src/utils/webhookDebug.ts';
 import { okToolResult, errToolResult, JSON_RPC_ERROR, McpExecutionError } from '../protocol.ts';
 import {
   listWorkspaceEntries,
@@ -442,6 +444,49 @@ export const DEV_NET_WORKSPACE_TOOLS: McpToolDefinition[] = [
     },
   },
   {
+    name: 'developer.webhook_verify',
+    namespace: 'developer',
+    title: 'Webhook HMAC-SHA256 Signature Verifier',
+    description: 'Verify GitHub (X-Hub-Signature-256), Stripe (Stripe-Signature t=...,v1=...), or custom HMAC-SHA256 webhook signatures locally over raw payload bytes.',
+    schemaVersion: '1.0.0',
+    executionMode: 'local-mcp',
+    readOnly: true,
+    destructive: false,
+    supportedFormats: ['application/json', 'text/plain'],
+    webToolId: 'webhook-debugger',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        provider: { type: 'string', enum: ['github', 'stripe', 'custom'], default: 'github' },
+        rawBody: { type: 'string', description: 'Exact raw UTF-8 webhook request body.', maxLength: 500_000 },
+        signatureHeader: { type: 'string', description: 'Signature header value (e.g. sha256=... or t=...,v1=...).' },
+        secret: { type: 'string', description: 'Signing secret used to compute HMAC-SHA256.' },
+      },
+      required: ['rawBody', 'signatureHeader', 'secret'],
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: 'object',
+      properties: {
+        valid: { type: 'boolean' },
+        algorithm: { type: 'string' },
+        expectedSignatureHex: { type: 'string' },
+        detail: { type: 'string' },
+      },
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    handler: async (args) => {
+      const provider = (args.provider === 'stripe' || args.provider === 'custom' ? args.provider : 'github') as WebhookProviderPreset;
+      const result = await verifyWebhookHmacSignature({
+        provider,
+        rawBody: String(args.rawBody || ''),
+        signatureHeader: String(args.signatureHeader || ''),
+        secret: String(args.secret || ''),
+      });
+      return okToolResult(result as unknown as Record<string, unknown>, result.detail);
+    },
+  },
+  {
     name: 'developer.regex_test',
     namespace: 'developer',
     title: 'Safe Regex Tester',
@@ -713,6 +758,59 @@ export const DEV_NET_WORKSPACE_TOOLS: McpToolDefinition[] = [
       if (!res.ok) return errToolResult('Upstream DNS-over-HTTPS resolver returned an error.');
       const data = (await res.json()) as Record<string, unknown>;
       return okToolResult(data);
+    },
+  },
+  {
+    name: 'network.dns_ssl_audit',
+    namespace: 'network',
+    title: 'Domain DNS & TLS Certificate Auditor',
+    description: 'Audit an authorized domain across A, AAAA, MX, TXT, CAA, and NS DNS records plus live TLS 1.2/1.3 certificate trust, cipher strength, SANs, and expiry (SSRF-hardened).',
+    schemaVersion: '1.0.0',
+    executionMode: 'remote-api-backed',
+    readOnly: true,
+    destructive: false,
+    supportedFormats: ['application/json'],
+    webToolId: 'dns-ssl-auditor',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        domain: { type: 'string', description: 'Authorized public domain name (e.g. example.com).' },
+        ownershipConfirmed: { type: 'boolean', description: 'Must be true confirming owner/written authorization before inspecting live DNS and TLS endpoints.' },
+        verifyToken: { type: 'string', description: 'Optional _credentia-verify.<domain> TXT verification token.' },
+      },
+      required: ['domain', 'ownershipConfirmed'],
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: 'object',
+      properties: {
+        domain: { type: 'string' },
+        records: { type: 'object' },
+        tls: { type: 'object' },
+        evaluation: { type: 'object' },
+      },
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    handler: async (args, ctx) => {
+      if (!ctx.policy.allowNetwork) {
+        throw new McpExecutionError(
+          JSON_RPC_ERROR.PERMISSION_DENIED,
+          'Outbound DNS & TLS inspection is disabled by server flag (--no-network).'
+        );
+      }
+      try {
+        const report = await performDnsSslAudit({
+          domain: String(args.domain || ''),
+          ownershipConfirmed: args.ownershipConfirmed === true,
+          verifyToken: typeof args.verifyToken === 'string' ? args.verifyToken : undefined,
+        });
+        return okToolResult(
+          report as unknown as Record<string, unknown>,
+          `DNS & TLS audit for ${report.domain}: Grade ${report.evaluation.grade} (${report.evaluation.score}/100).`
+        );
+      } catch (err: unknown) {
+        return errToolResult(err instanceof Error ? err.message : 'DNS & SSL audit failed.');
+      }
     },
   },
 

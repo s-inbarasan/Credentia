@@ -3,6 +3,7 @@ import { analyzeSecurityLogs } from '../../utils/logAnalyzer';
 import { useFileDrop } from '../../context/FileDropContext';
 import {
   ClearAction,
+  CopyButton,
   DownloadButton,
   FieldLabel,
   InlineAlert,
@@ -62,7 +63,12 @@ export const LogAnalyzer: React.FC = () => {
             <input type="file" accept=".log,.txt,.json,.jsonl" onChange={handleFileUpload} className="sr-only" />
           </label>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <CopyButton
+            text={JSON.stringify(summary, null, 2)}
+            label="Copy JSON"
+            disabled={!rawLogs.trim()}
+          />
           <DownloadButton filename="log-triage-report.json" jsonData={summary} label="Export JSON" />
           <ClearAction onConfirmClear={() => setRawLogs('')} disabled={!rawLogs} />
         </div>

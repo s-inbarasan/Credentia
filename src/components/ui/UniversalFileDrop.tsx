@@ -112,7 +112,7 @@ export const UniversalFileDrop: React.FC<UniversalFileDropProps> = ({
   return (
     <section
       aria-label="Universal file drop zone"
-      className={cn('space-y-3', className)}
+      className={cn(compact ? 'space-y-3' : 'flex flex-col space-y-3', className)}
     >
       <div
         onDragEnter={handleDragEnter}
@@ -121,6 +121,7 @@ export const UniversalFileDrop: React.FC<UniversalFileDropProps> = ({
         onDrop={handleDrop}
         className={cn(
           'group/drop relative overflow-hidden rounded-xl border transition-[border-color,background-color] duration-200 bg-surface text-left',
+          !compact && 'flex-1 flex flex-col',
           isDragging
             ? 'border-accent bg-accent-soft/30'
             : 'border-strong hover:border-ink'
@@ -141,7 +142,12 @@ export const UniversalFileDrop: React.FC<UniversalFileDropProps> = ({
         />
 
         {/* Slim top status & quick action bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-hairline bg-surface-inset/70">
+        <div
+          className={cn(
+            'flex flex-wrap items-center justify-between gap-2 border-b border-hairline bg-surface-inset/70 shrink-0',
+            compact ? 'px-4 py-2.5' : 'landscape-drop-bar px-3.5 sm:px-5 lg:px-6 py-2.5 lg:py-3.5'
+          )}
+        >
           <div className="flex items-center gap-2 min-w-0">
             <span
               aria-hidden="true"
@@ -150,7 +156,12 @@ export const UniversalFileDrop: React.FC<UniversalFileDropProps> = ({
                 isDragging ? 'bg-accent' : 'bg-safe'
               )}
             />
-            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted truncate">
+            <span
+              className={cn(
+                'font-mono uppercase tracking-[0.14em] text-ink-muted truncate',
+                compact ? 'text-[10px]' : 'text-[10px] lg:text-[11px]'
+              )}
+            >
               {hasItems ? `Loaded (${items.length})` : 'Universal Drop'}
             </span>
           </div>
@@ -182,7 +193,12 @@ export const UniversalFileDrop: React.FC<UniversalFileDropProps> = ({
               </button>
             </div>
           ) : (
-            <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-subtle shrink-0">
+            <span
+              className={cn(
+                'font-mono uppercase tracking-[0.12em] text-ink-subtle shrink-0',
+                compact ? 'text-[10px]' : 'text-[10px] lg:text-[11px]'
+              )}
+            >
               Local RAM · 0 Uploads
             </span>
           )}
@@ -194,7 +210,7 @@ export const UniversalFileDrop: React.FC<UniversalFileDropProps> = ({
             className={cn(
               compact
                 ? 'p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4'
-                : 'p-4 sm:p-6 flex flex-col gap-4'
+                : 'landscape-drop-body flex-1 p-3.5 sm:p-6 lg:p-7 xl:p-8 flex flex-col gap-3 sm:gap-4 lg:gap-6'
             )}
           >
             <div
@@ -212,7 +228,7 @@ export const UniversalFileDrop: React.FC<UniversalFileDropProps> = ({
                 'relative rounded-lg border border-dashed transition-all duration-200 cursor-pointer flex flex-col items-center justify-center text-center',
                 compact
                   ? 'flex-1 px-4 py-4'
-                  : 'px-4 py-5 sm:py-8 min-h-[clamp(132px,20vh,220px)]',
+                  : 'landscape-drop-zone flex-1 px-4 sm:px-7 py-4 sm:py-8 lg:py-10 min-h-[126px] sm:min-h-[168px] lg:min-h-[clamp(180px,24vh,340px)]',
                 isDragging
                   ? 'border-accent bg-accent-soft'
                   : 'border-strong/70 bg-surface-inset/60 hover:border-ink hover:bg-surface-raised/60'
@@ -220,34 +236,39 @@ export const UniversalFileDrop: React.FC<UniversalFileDropProps> = ({
             >
               <div
                 className={cn(
-                  'mb-3 inline-flex items-center justify-center rounded-lg border transition-transform duration-200 group-hover/drop:-translate-y-0.5',
-                  compact ? 'w-10 h-10' : 'w-11 h-11',
+                  'inline-flex items-center justify-center rounded-xl border transition-transform duration-200 group-hover/drop:-translate-y-0.5',
+                  compact ? 'mb-3 w-10 h-10' : 'landscape-drop-icon mb-2.5 sm:mb-3 lg:mb-4 w-10 h-10 sm:w-11 sm:h-11 lg:w-14 lg:h-14',
                   isDragging
                     ? 'border-accent bg-accent text-on-accent'
                     : 'border-hairline bg-surface text-ink'
                 )}
               >
-                <Upload className={cn(compact ? 'w-4 h-4' : 'w-5 h-5')} />
+                <Upload className={cn(compact ? 'w-4 h-4' : 'w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6')} />
               </div>
 
               <h2
                 className={cn(
                   'font-semibold tracking-[-0.02em] text-ink',
-                  compact ? 'text-sm sm:text-base' : 'text-base sm:text-xl'
+                  compact ? 'text-sm sm:text-base' : 'text-[15px] sm:text-xl lg:text-2xl xl:text-[1.65rem]'
                 )}
               >
                 {isDragging ? 'Release to preview locally' : 'Drop any file or click to browse'}
               </h2>
-              <p className="mt-1 text-xs text-ink-muted leading-relaxed max-w-sm">
+              <p
+                className={cn(
+                  'mt-1 sm:mt-1.5 text-ink-muted leading-relaxed',
+                  compact ? 'text-xs max-w-sm' : 'text-[11.5px] sm:text-sm lg:text-[15px] max-w-md'
+                )}
+              >
                 Instant preview for images, video, audio, PDFs, code, and links — zero uploads.
               </p>
 
               {!compact && (
-                <div className="mt-3.5 flex flex-wrap items-center justify-center gap-1.5 max-w-md">
+                <div className="landscape-drop-pills mt-3 sm:mt-4 lg:mt-6 flex flex-wrap items-center justify-center gap-1 sm:gap-1.5 lg:gap-2 max-w-lg">
                   {['IMG', 'VIDEO', 'AUDIO', 'PDF', 'JSON', 'ZIP', 'SVG', 'JWT'].map((fmt) => (
                     <span
                       key={fmt}
-                      className="rounded border border-hairline bg-surface px-2 py-0.5 font-mono text-[10px] tracking-wider text-ink-muted"
+                      className="rounded border border-hairline bg-surface px-1.5 sm:px-2 lg:px-2.5 py-0.5 lg:py-1 font-mono text-[9.5px] sm:text-[10px] lg:text-[11px] tracking-wider text-ink-muted"
                     >
                       {fmt}
                     </span>
@@ -258,30 +279,41 @@ export const UniversalFileDrop: React.FC<UniversalFileDropProps> = ({
 
             <div
               className={cn(
-                'flex flex-col gap-2 shrink-0',
+                'flex flex-col gap-2 lg:gap-2.5 shrink-0',
                 compact ? 'sm:min-w-[230px]' : 'w-full'
               )}
             >
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-2 gap-2 sm:gap-2.5 lg:gap-3">
                 <button
                   type="button"
                   onClick={() => inputRef.current?.click()}
-                  className="btn-editorial-primary !min-h-[42px] !px-3 sm:!px-4 !text-xs w-full"
+                  className={cn(
+                    'btn-editorial-primary !px-3 sm:!px-4 w-full',
+                    compact ? '!min-h-[42px] !text-xs' : 'landscape-drop-btn !min-h-[42px] sm:!min-h-[44px] lg:!min-h-[52px] !text-xs lg:!text-sm'
+                  )}
                 >
-                  <Upload className="w-3.5 h-3.5 shrink-0" />
+                  <Upload className="w-3.5 h-3.5 lg:w-4 lg:h-4 shrink-0" />
                   <span>Browse files</span>
                 </button>
                 <button
                   type="button"
                   onClick={handlePasteButton}
-                  className="btn-editorial-outline !min-h-[42px] !px-3 sm:!px-4 !text-xs w-full"
+                  className={cn(
+                    'btn-editorial-outline !px-3 sm:!px-4 w-full',
+                    compact ? '!min-h-[42px] !text-xs' : 'landscape-drop-btn !min-h-[42px] sm:!min-h-[44px] lg:!min-h-[52px] !text-xs lg:!text-sm'
+                  )}
                 >
-                  <ClipboardPaste className="w-3.5 h-3.5 shrink-0" />
+                  <ClipboardPaste className="w-3.5 h-3.5 lg:w-4 lg:h-4 shrink-0" />
                   <span className="sm:hidden">Paste</span>
                   <span className="hidden sm:inline">Paste clipboard</span>
                 </button>
               </div>
-              <div className="flex items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-[0.1em] text-ink-subtle px-0.5">
+              <div
+                className={cn(
+                  'flex items-center justify-between gap-2 font-mono uppercase tracking-[0.1em] text-ink-subtle px-0.5',
+                  compact ? 'text-[10px]' : 'text-[9.5px] sm:text-[10px] lg:text-[11px]'
+                )}
+              >
                 <span>Max 25 MB / file</span>
                 <span>Ctrl / Cmd + V</span>
               </div>

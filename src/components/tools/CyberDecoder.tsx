@@ -192,7 +192,7 @@ export const CyberDecoder: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3">
         <SegmentedControl
           ariaLabel="Transcoder direction"
           value={mode}
@@ -202,20 +202,22 @@ export const CyberDecoder: React.FC = () => {
             { value: 'encode', label: 'Encode' },
           ]}
         />
-        <SegmentedControl
-          ariaLabel="Encoding format"
-          value={format}
-          onChange={setFormat}
-          options={[
-            { value: 'Base64', label: 'Base64' },
-            { value: 'Base64URL', label: 'Base64URL' },
-            { value: 'Hex', label: 'Hex' },
-            { value: 'URL', label: 'URL' },
-            { value: 'Binary', label: 'Binary' },
-            { value: 'HTML', label: 'HTML' },
-            { value: 'ROT13', label: 'ROT13' },
-          ]}
-        />
+        <div className="overflow-x-auto no-scrollbar max-w-full pb-0.5">
+          <SegmentedControl
+            ariaLabel="Encoding format"
+            value={format}
+            onChange={setFormat}
+            options={[
+              { value: 'Base64', label: 'Base64' },
+              { value: 'Base64URL', label: 'Base64URL' },
+              { value: 'Hex', label: 'Hex' },
+              { value: 'URL', label: 'URL' },
+              { value: 'Binary', label: 'Binary' },
+              { value: 'HTML', label: 'HTML' },
+              { value: 'ROT13', label: 'ROT13' },
+            ]}
+          />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -223,7 +225,25 @@ export const CyberDecoder: React.FC = () => {
           <FieldLabel
             htmlFor="transcoder-input"
             right={
-              <div className="flex items-center gap-3 text-[11px] font-mono text-ink-muted">
+              <div className="flex items-center gap-2.5 text-[11px] font-mono text-ink-muted">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const samples: Record<Format, string> = {
+                      Base64: 'Q3JlZGVudGlhOiBsb2NhbC1maXJzdCBzZWN1cml0eSB3b3JrYmVuY2g=',
+                      Base64URL: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9',
+                      Hex: '43726564656e746961',
+                      URL: 'https%3A%2F%2Fexample.com%2Fsearch%3Fq%3Dzero%2520uploads',
+                      Binary: '01000011 01110010 01100101 01100100',
+                      HTML: '&lt;script&gt;alert(&quot;safe&quot;)&lt;/script&gt;',
+                      ROT13: 'Perqragvn ybpny-svefg',
+                    };
+                    setInput(mode === 'decode' ? samples[format] : 'Credentia local-first security workbench');
+                  }}
+                  className="text-accent-ink hover:underline cursor-pointer font-sans font-medium"
+                >
+                  Sample
+                </button>
                 <span>{new TextEncoder().encode(input).length} B</span>
                 {input && <ClearAction onConfirmClear={() => setInput('')} />}
               </div>

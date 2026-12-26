@@ -3,6 +3,7 @@ import { scanSecrets } from '../../utils/secretScanner';
 import { useFileDrop } from '../../context/FileDropContext';
 import {
   ClearAction,
+  CopyButton,
   DownloadButton,
   FieldLabel,
   InlineAlert,
@@ -43,7 +44,7 @@ export const SecretScanner: React.FC = () => {
           <button
             type="button"
             onClick={() => setText(SAMPLE_CONFIG)}
-            className="rounded-md border border-strong bg-surface-raised hover:bg-surface-hover px-3 py-1.5 text-xs text-ink cursor-pointer min-h-[34px]"
+            className="rounded-md border border-strong bg-surface-raised hover:bg-surface-hover px-3 py-1.5 text-xs text-ink cursor-pointer min-h-[36px]"
           >
             Load synthetic sample
           </button>
@@ -57,8 +58,13 @@ export const SecretScanner: React.FC = () => {
             <span>High-entropy assignment heuristic</span>
           </label>
         </div>
-        <div className="flex items-center gap-3">
-          <DownloadButton filename="secret-scan-masked.json" jsonData={findings} label="Export Masked JSON" />
+        <div className="flex flex-wrap items-center gap-2">
+          <CopyButton
+            text={JSON.stringify(findings, null, 2)}
+            label="Copy masked"
+            disabled={findings.length === 0}
+          />
+          <DownloadButton filename="secret-scan-masked.json" jsonData={findings} label="Export JSON" />
           <ClearAction onConfirmClear={() => setText('')} disabled={!text} />
         </div>
       </div>

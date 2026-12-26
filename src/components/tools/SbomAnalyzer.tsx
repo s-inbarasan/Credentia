@@ -1,6 +1,7 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Download, RotateCcw, Search, Upload } from 'lucide-react';
 import { toast } from 'sonner';
+import { useFileDrop } from '../../context/FileDropContext';
 import {
   SAMPLE_CYCLONEDX_SBOM,
   analyzeSbomJson,
@@ -15,11 +16,25 @@ import {
 } from '../ui/WorkbenchUI';
 
 export const SbomAnalyzer: React.FC = () => {
+  const { consumeForTool } = useFileDrop();
   const [raw, setRaw] = useState(SAMPLE_CYCLONEDX_SBOM);
   const [query, setQuery] = useState('');
   const [onlyRisky, setOnlyRisky] = useState(false);
   const [ecoFilter, setEcoFilter] = useState('all');
   const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const dropped = consumeForTool('sbom-analyzer');
+    if (!dropped) return;
+    if (dropped.text !== undefined) {
+      setRaw(dropped.text);
+    } else if (dropped.file && dropped.file.size <= 25 * 1024 * 1024) {
+      dropped.file.text().then((t) => {
+        setRaw(t);
+        toast.success(`Loaded ${dropped.file!.name} locally`);
+      }).catch(() => toast.error('Could not read dropped SBOM file.'));
+    }
+  }, [consumeForTool]);
 
   const result = useMemo(() => (raw.trim() ? analyzeSbomJson(raw) : null), [raw]);
 

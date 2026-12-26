@@ -1,8 +1,12 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { RotateCcw, Upload } from 'lucide-react';
 import { toast } from 'sonner';
+import { useFileDrop } from '../../context/FileDropContext';
 import { SAMPLE_YARA_RULE, lintYaraRules } from '../../utils/yaraLinter';
 import {
+  ClearAction,
+  CopyButton,
+  DownloadButton,
   InlineAlert,
   MetricTile,
   PanelCard,
@@ -10,8 +14,22 @@ import {
 } from '../ui/WorkbenchUI';
 
 export const YaraLinter: React.FC = () => {
+  const { consumeForTool } = useFileDrop();
   const [source, setSource] = useState(SAMPLE_YARA_RULE);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const dropped = consumeForTool('yara-linter');
+    if (!dropped) return;
+    if (dropped.text !== undefined) {
+      setSource(dropped.text);
+    } else if (dropped.file && dropped.file.size <= 5 * 1024 * 1024) {
+      dropped.file.text().then((t) => {
+        setSource(t);
+        toast.success(`Loaded ${dropped.file!.name} locally`);
+      }).catch(() => toast.error('Could not read dropped rule file.'));
+    }
+  }, [consumeForTool]);
 
   const report = useMemo(() => (source.trim() ? lintYaraRules(source) : null), [source]);
 
@@ -45,7 +63,7 @@ export const YaraLinter: React.FC = () => {
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-md border border-strong bg-surface hover:bg-surface-raised px-3 py-1.5 text-xs font-medium text-ink cursor-pointer min-h-[34px]"
+              className="inline-flex items-center gap-1.5 rounded-md border border-strong bg-surface hover:bg-surface-raised px-3 py-1.5 text-xs font-medium text-ink cursor-pointer min-h-[36px]"
             >
               <Upload className="w-3.5 h-3.5" />
               <span>Open .yar</span>
@@ -53,11 +71,19 @@ export const YaraLinter: React.FC = () => {
             <button
               type="button"
               onClick={() => setSource(SAMPLE_YARA_RULE)}
-              className="inline-flex items-center gap-1.5 rounded-md border border-hairline bg-surface hover:border-strong px-3 py-1.5 text-xs text-ink-3 hover:text-ink cursor-pointer min-h-[34px]"
+              className="inline-flex items-center gap-1.5 rounded-md border border-hairline bg-surface hover:border-strong px-3 py-1.5 text-xs text-ink-3 hover:text-ink cursor-pointer min-h-[36px]"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Sample</span>
             </button>
+            <CopyButton text={source} label="Copy" />
+            <DownloadButton
+              filename="rules.yar"
+              content={source}
+              mimeType="text/plain"
+              label=".yar"
+            />
+            <ClearAction onConfirmClear={() => setSource('')} disabled={!source} />
           </div>
         }
       >

@@ -133,10 +133,50 @@ export const CvssCalculator: React.FC = () => {
             </div>
             <div className="font-mono text-sm text-accent-ink break-all">{result.vector}</div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <CopyButton text={result.vector} label="Copy Vector" />
-            <DownloadButton filename="cvss-advisory.md" content={markdownSummary} label="Markdown" />
+            <CopyButton text={markdownSummary} label="Copy MD" />
+            <DownloadButton filename="cvss-advisory.md" content={markdownSummary} label="Save MD" />
           </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-hairline">
+          <span className="font-mono text-[10px] uppercase tracking-wider text-ink-muted mr-1">
+            Presets:
+          </span>
+          {[
+            { label: 'RCE (9.8)', vec: 'CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H' },
+            { label: 'SQLi (8.8)', vec: 'CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H' },
+            { label: 'Info Leak (7.5)', vec: 'CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N' },
+            { label: 'Stored XSS (5.4)', vec: 'CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:C/C:L/I:L/A:N' },
+          ].map((preset) => (
+            <button
+              key={preset.label}
+              type="button"
+              onClick={() => {
+                const parsed = parseCvssVector(preset.vec);
+                if (parsed.metrics) {
+                  setMetrics(parsed.metrics);
+                  setVectorInput(preset.vec);
+                  setParseError(null);
+                }
+              }}
+              className="rounded border border-hairline bg-surface hover:border-strong px-2.5 py-1 text-[11px] font-medium text-ink-2 hover:text-ink transition-colors cursor-pointer min-h-[32px]"
+            >
+              {preset.label}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => {
+              setMetrics(INITIAL_METRICS);
+              setVectorInput('');
+              setParseError(null);
+            }}
+            className="rounded border border-hairline bg-surface hover:border-strong px-2.5 py-1 text-[11px] text-ink-muted hover:text-ink transition-colors cursor-pointer min-h-[32px] ml-auto"
+          >
+            Reset
+          </button>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-2 pt-2 border-t border-hairline">

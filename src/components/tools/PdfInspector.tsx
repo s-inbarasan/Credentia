@@ -5,6 +5,7 @@ import { formatBytes } from '../../utils/fileDetect';
 import { useFileDrop } from '../../context/FileDropContext';
 import {
   ClearAction,
+  CopyButton,
   DownloadButton,
   EmptyState,
   InlineAlert,
@@ -68,7 +69,8 @@ export const PdfInspector: React.FC = () => {
           )}
         </div>
         {result && (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <CopyButton text={JSON.stringify(result, null, 2)} label="Copy report" />
             <DownloadButton filename={`${filename || 'document'}-report.json`} jsonData={result} label="Export report" />
             <ClearAction
               onConfirmClear={() => {

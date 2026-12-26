@@ -455,7 +455,7 @@ export const SocialMediaTool: React.FC = () => {
                   {embedSafe ? (
                     <div
                       className={`relative w-full overflow-hidden rounded-md border border-hairline bg-surface-inset ${
-                        isVerticalEmbed ? 'max-w-[400px] mx-auto aspect-[9/16] min-h-[380px] sm:min-h-[520px]' : 'aspect-video min-h-[200px] sm:min-h-[280px]'
+                        isVerticalEmbed ? 'w-full max-w-[400px] mx-auto aspect-[9/16] min-h-[340px] sm:min-h-[520px]' : 'w-full aspect-video min-h-[190px] sm:min-h-[280px]'
                       }`}
                     >
                       <iframe

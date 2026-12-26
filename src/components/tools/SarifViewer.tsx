@@ -1,6 +1,7 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Download, RotateCcw, Search, Upload } from 'lucide-react';
 import { toast } from 'sonner';
+import { useFileDrop } from '../../context/FileDropContext';
 import {
   SAMPLE_SARIF,
   parseSarifReport,
@@ -9,6 +10,7 @@ import {
 } from '../../utils/sarifViewer';
 import { downloadTextFile } from '../../utils/download';
 import {
+  CopyButton,
   InlineAlert,
   MetricTile,
   PanelCard,
@@ -19,10 +21,24 @@ import {
 type LevelFilter = 'all' | SarifLevel;
 
 export const SarifViewer: React.FC = () => {
+  const { consumeForTool } = useFileDrop();
   const [raw, setRaw] = useState(SAMPLE_SARIF);
   const [levelFilter, setLevelFilter] = useState<LevelFilter>('all');
   const [query, setQuery] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const dropped = consumeForTool('sarif-viewer');
+    if (!dropped) return;
+    if (dropped.text !== undefined) {
+      setRaw(dropped.text);
+    } else if (dropped.file && dropped.file.size <= 25 * 1024 * 1024) {
+      dropped.file.text().then((t) => {
+        setRaw(t);
+        toast.success(`Loaded ${dropped.file!.name} locally`);
+      }).catch(() => toast.error('Could not read dropped SARIF file.'));
+    }
+  }, [consumeForTool]);
 
   const result = useMemo(() => (raw.trim() ? parseSarifReport(raw) : null), [raw]);
 
@@ -145,14 +161,21 @@ export const SarifViewer: React.FC = () => {
             title="Findings Triage"
             subtitle={`Showing ${filtered.length} of ${result.data.totalFindings} results`}
             actions={
-              <button
-                type="button"
-                onClick={() => downloadTextFile('sarif-findings.csv', sarifFindingsToCsv(filtered), 'text/csv')}
-                className="inline-flex items-center gap-1.5 rounded-md border border-hairline bg-surface hover:border-strong px-2.5 py-1.5 text-xs text-ink-2 hover:text-ink cursor-pointer"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>Export CSV</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <CopyButton
+                  text={sarifFindingsToCsv(filtered)}
+                  label="Copy CSV"
+                  disabled={filtered.length === 0}
+                />
+                <button
+                  type="button"
+                  onClick={() => downloadTextFile('sarif-findings.csv', sarifFindingsToCsv(filtered), 'text/csv')}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-hairline bg-surface hover:border-strong px-2.5 py-1.5 text-xs text-ink-2 hover:text-ink cursor-pointer min-h-[36px]"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Export CSV</span>
+                </button>
+              </div>
             }
           >
             <div className="space-y-4">

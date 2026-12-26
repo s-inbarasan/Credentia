@@ -127,91 +127,93 @@ export const HomePage: React.FC = () => {
       {/* Dynamic Full-Viewport Hero with Docked Crimson Privacy Band */}
       <section className="hero-viewport bg-canvas bg-workbench-grid border-b border-black/15 overflow-x-clip">
         <div className="flex-1 flex items-center">
-          <div className="fluid-container py-6 sm:py-8 lg:py-10 xl:py-12 w-full">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 xl:gap-14 items-center">
-              <div className="lg:col-span-6 space-y-4 sm:space-y-5 min-w-0">
+          <div className="fluid-container landscape-hero-pad py-4 sm:py-7 lg:py-9 xl:py-11 w-full">
+            <div className="grid grid-cols-1 lg:grid-cols-12 landscape-hero-grid gap-5 sm:gap-7 lg:gap-10 xl:gap-14 lg:items-stretch lg:min-h-[clamp(480px,calc(100dvh-13.5rem),740px)]">
+              <div className="lg:col-span-6 landscape-hero-left flex flex-col justify-between gap-4 sm:gap-6 lg:gap-8 min-w-0 lg:py-1">
                 <div
                   data-hero-item
-                  className="flex items-center gap-3 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.16em] text-ink-muted"
+                  className="flex items-center gap-2.5 sm:gap-3 font-mono text-[10px] sm:text-xs lg:text-[13px] uppercase tracking-[0.16em] text-ink-muted lg:pt-2"
                 >
-                  <span className="inline-block w-6 h-px bg-accent shrink-0" aria-hidden="true" />
+                  <span className="inline-block w-6 sm:w-7 lg:w-9 h-px bg-accent shrink-0" aria-hidden="true" />
                   <span>Security &amp; File Workbench</span>
                 </div>
 
-                <h1
-                  data-hero-item
-                  className="fluid-hero-title font-semibold text-ink"
-                >
-                  Drop a file.
-                  <br />
-                  Finish it privately.
-                </h1>
-
-                <p
-                  data-hero-item
-                  className="text-[13px] sm:text-base text-ink-3 leading-relaxed max-w-xl"
-                >
-                  {TOOLS_REGISTRY.length} everyday file, media, developer, and network tools in one clean workspace.{' '}
-                  <strong className="font-semibold text-ink">{clientCount}</strong> run entirely on your device;{' '}
-                  <strong className="font-semibold text-ink">{proxyCount}</strong> optional stateless helpers check live web and DNS records.
-                </p>
-
-                <div
-                  data-hero-item
-                  className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-0.5"
-                >
-                  <button
-                    type="button"
-                    onClick={() => navigate('/tools')}
-                    className="btn-editorial-accent !px-4 sm:!px-5 !text-[13px] sm:!text-sm shrink-0"
+                <div className="landscape-hero-copy space-y-3.5 sm:space-y-5 lg:space-y-7 xl:space-y-8 my-auto">
+                  <h1
+                    data-hero-item
+                    className="fluid-hero-title landscape-hero-title font-semibold text-ink"
                   >
-                    <span>Browse {TOOLS_REGISTRY.length} tools</span>
-                    <ArrowUpRight className="w-4 h-4 arrow-diag shrink-0" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => navigate('/docs/getting-started')}
-                    className="btn-editorial-outline !px-4 sm:!px-5 !text-[13px] sm:!text-sm shrink-0"
+                    Drop a file.
+                    <br />
+                    Finish it privately.
+                  </h1>
+
+                  <p
+                    data-hero-item
+                    className="landscape-hero-body text-[13px] sm:text-base lg:text-[1.1rem] xl:text-[1.22rem] text-ink-3 leading-[1.52] sm:leading-[1.6] max-w-2xl"
                   >
-                    <span>Getting started</span>
-                    <ArrowUpRight className="w-4 h-4 arrow-diag shrink-0 text-ink-muted" />
-                  </button>
+                    {TOOLS_REGISTRY.length} everyday file, media, developer, and network tools in one clean workspace.{' '}
+                    <strong className="font-semibold text-ink">{clientCount}</strong> run entirely on your device;{' '}
+                    <strong className="font-semibold text-ink">{proxyCount}</strong> optional stateless helpers check live web and DNS records.
+                  </p>
+
+                  <div
+                    data-hero-item
+                    className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3.5 pt-0.5 sm:pt-1"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => navigate('/tools')}
+                      className="btn-editorial-accent landscape-hero-cta !px-2.5 sm:!px-5 lg:!px-7 !gap-1.5 sm:!gap-2 !min-h-[44px] sm:!min-h-[46px] lg:!min-h-[52px] !text-[12px] sm:!text-sm lg:!text-[15px] w-full sm:w-auto shrink-0"
+                    >
+                      <span>Browse {TOOLS_REGISTRY.length} tools</span>
+                      <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 lg:w-[18px] lg:h-[18px] arrow-diag shrink-0" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigate('/docs/getting-started')}
+                      className="btn-editorial-outline landscape-hero-cta !px-2.5 sm:!px-5 lg:!px-7 !gap-1.5 sm:!gap-2 !min-h-[44px] sm:!min-h-[46px] lg:!min-h-[52px] !text-[12px] sm:!text-sm lg:!text-[15px] w-full sm:w-auto shrink-0"
+                    >
+                      <span>Getting started</span>
+                      <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 lg:w-[18px] lg:h-[18px] arrow-diag shrink-0 text-ink-muted" />
+                    </button>
+                  </div>
                 </div>
 
                 <div
                   data-hero-item
-                  className="grid grid-cols-3 gap-3 sm:gap-8 pt-4 border-t border-hairline"
+                  className="landscape-hero-stats grid grid-cols-3 gap-3 sm:gap-8 lg:gap-10 pt-3.5 sm:pt-5 lg:pt-7 border-t border-hairline"
                 >
                   <div>
-                    <div className="text-xl sm:text-2xl font-semibold tracking-tight text-ink tabular-nums">
+                    <div className="landscape-hero-stat-num text-xl sm:text-3xl lg:text-[2.35rem] xl:text-[2.7rem] leading-none font-semibold tracking-tight text-ink tabular-nums">
                       {clientCount}
-                      <span className="text-ink-muted text-sm font-normal">/{TOOLS_REGISTRY.length}</span>
+                      <span className="text-ink-muted text-xs sm:text-sm lg:text-lg font-normal">/{TOOLS_REGISTRY.length}</span>
                     </div>
-                    <div className="font-mono text-[10px] uppercase tracking-wider text-ink-muted mt-0.5">
+                    <div className="font-mono text-[9.5px] sm:text-[10px] lg:text-[11px] uppercase tracking-[0.12em] sm:tracking-[0.14em] text-ink-muted mt-1 sm:mt-1.5">
                       On-device
                     </div>
                   </div>
                   <div>
-                    <div className="text-xl sm:text-2xl font-semibold tracking-tight text-ink tabular-nums">
+                    <div className="landscape-hero-stat-num text-xl sm:text-3xl lg:text-[2.35rem] xl:text-[2.7rem] leading-none font-semibold tracking-tight text-ink tabular-nums">
                       {TOTAL_ARSENAL_PROJECTS}
                     </div>
-                    <div className="font-mono text-[10px] uppercase tracking-wider text-ink-muted mt-0.5">
+                    <div className="font-mono text-[9.5px] sm:text-[10px] lg:text-[11px] uppercase tracking-[0.12em] sm:tracking-[0.14em] text-ink-muted mt-1 sm:mt-1.5">
                       Arsenal
                     </div>
                   </div>
                   <div>
-                    <div className="text-xl sm:text-2xl font-semibold tracking-tight text-ink tabular-nums">
+                    <div className="landscape-hero-stat-num text-xl sm:text-3xl lg:text-[2.35rem] xl:text-[2.7rem] leading-none font-semibold tracking-tight text-ink tabular-nums">
                       0
                     </div>
-                    <div className="font-mono text-[10px] uppercase tracking-wider text-ink-muted mt-0.5">
+                    <div className="font-mono text-[9.5px] sm:text-[10px] lg:text-[11px] uppercase tracking-[0.12em] sm:tracking-[0.14em] text-ink-muted mt-1 sm:mt-1.5">
                       Uploads
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div data-hero-item className="lg:col-span-6 min-w-0">
-                <UniversalFileDrop />
+              <div data-hero-item className="lg:col-span-6 min-w-0 flex flex-col">
+                <UniversalFileDrop className="flex-1" />
               </div>
             </div>
           </div>
@@ -219,15 +221,15 @@ export const HomePage: React.FC = () => {
 
         {/* Structural Crimson Accent Band — pinned flush to the bottom of the hero */}
         <div className="band-accent w-full shrink-0 mt-auto">
-          <div className="fluid-container py-3.5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
-            <p className="text-[13px] sm:text-sm md:text-base font-semibold tracking-tight text-white">
+          <div className="fluid-container landscape-privacy-band py-3 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
+            <p className="text-[12.5px] sm:text-sm md:text-base font-semibold tracking-tight text-white">
               Zero accounts. Zero tracking cookies. Files stay inside browser RAM.
             </p>
             <div className="flex flex-wrap items-center gap-3 shrink-0">
               <button
                 type="button"
                 onClick={() => navigate('/engine')}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/50 hover:border-white hover:bg-white hover:text-black text-white text-xs font-semibold px-3.5 py-2 min-h-[38px] whitespace-nowrap transition-colors cursor-pointer group"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/50 hover:border-white hover:bg-white hover:text-black text-white text-xs font-semibold px-3.5 py-2 min-h-[36px] whitespace-nowrap transition-colors cursor-pointer group"
               >
                 <span>Local Engine</span>
                 <ArrowUpRight className="w-3.5 h-3.5 arrow-diag shrink-0" />
@@ -235,7 +237,7 @@ export const HomePage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('/security')}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-white underline underline-offset-4 hover:opacity-85 transition-opacity whitespace-nowrap cursor-pointer min-h-[38px]"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-white underline underline-offset-4 hover:opacity-85 transition-opacity whitespace-nowrap cursor-pointer min-h-[36px]"
               >
                 <span>Privacy details</span>
                 <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />

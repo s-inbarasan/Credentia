@@ -304,7 +304,7 @@ html.dark {
 :root {
   --space-page-x: clamp(1rem, 0.45rem + 2.2vw, 3rem);
   --space-section-y: clamp(2.25rem, 1.4rem + 3vw, 5.25rem);
-  --fluid-hero-title: clamp(2rem, 1.2rem + 3.4vw, 4.75rem);
+  --fluid-hero-title: clamp(2.15rem, 0.9rem + 3.4vw, 5.15rem);
   --fluid-page-title: clamp(1.75rem, 1.15rem + 2.4vw, 3.6rem);
   --fluid-body: clamp(0.875rem, 0.82rem + 0.16vw, 1.05rem);
 }
@@ -318,7 +318,7 @@ html.dark {
 
 .fluid-hero-title {
   font-size: var(--fluid-hero-title);
-  line-height: 0.98;
+  line-height: 1.02;
   letter-spacing: -0.04em;
   text-wrap: balance;
 }
@@ -349,6 +349,117 @@ html.dark {
 @media (min-width: 1024px) {
   .hero-viewport {
     min-height: min(calc(100dvh - 4rem), 1040px);
+  }
+}
+
+/* Mobile & small-tablet landscape: compact header + true side-by-side 2-column hero */
+@media (orientation: landscape) and (max-height: 540px) {
+  .landscape-header {
+    height: 3.25rem !important;
+  }
+
+  .landscape-drawer {
+    top: 3.25rem !important;
+    max-height: calc(100dvh - 3.25rem) !important;
+  }
+
+  .hero-viewport {
+    min-height: calc(100dvh - 3.25rem);
+  }
+
+  .landscape-hero-pad {
+    padding-top: 0.75rem !important;
+    padding-bottom: 0.75rem !important;
+  }
+
+  .landscape-hero-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr) !important;
+    gap: 1rem !important;
+    align-items: center !important;
+    min-height: 0 !important;
+  }
+
+  .landscape-hero-left {
+    gap: 0.55rem !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  .landscape-hero-copy {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+
+  .landscape-hero-copy > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 0.5rem !important;
+  }
+
+  .landscape-hero-title {
+    font-size: clamp(1.45rem, 6.2vh, 2.25rem) !important;
+    line-height: 1.02 !important;
+  }
+
+  .landscape-hero-body {
+    font-size: 0.78rem !important;
+    line-height: 1.38 !important;
+  }
+
+  .landscape-hero-cta {
+    min-height: 38px !important;
+    padding-left: 0.85rem !important;
+    padding-right: 0.85rem !important;
+    font-size: 0.75rem !important;
+  }
+
+  .landscape-hero-stats {
+    padding-top: 0.55rem !important;
+    gap: 0.75rem !important;
+  }
+
+  .landscape-hero-stat-num {
+    font-size: 1.25rem !important;
+  }
+
+  .landscape-drop-bar {
+    padding: 0.4rem 0.75rem !important;
+  }
+
+  .landscape-drop-body {
+    padding: 0.65rem !important;
+    gap: 0.5rem !important;
+  }
+
+  .landscape-drop-zone {
+    min-height: 108px !important;
+    padding: 0.65rem 0.75rem !important;
+  }
+
+  .landscape-drop-icon {
+    width: 2.15rem !important;
+    height: 2.15rem !important;
+    margin-bottom: 0.35rem !important;
+  }
+
+  .landscape-drop-pills {
+    margin-top: 0.45rem !important;
+    gap: 0.25rem !important;
+  }
+
+  .landscape-drop-btn {
+    min-height: 36px !important;
+    font-size: 0.72rem !important;
+  }
+
+  .landscape-privacy-band {
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+  }
+}
+
+@media (pointer: coarse) {
+  .pill-filter {
+    min-height: 40px;
   }
 }
 

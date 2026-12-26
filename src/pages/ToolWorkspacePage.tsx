@@ -128,9 +128,9 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({ toolId, on
       </div>
 
       {/* Main Split Workspace Layout */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-5 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
         {/* Primary Tool Area */}
-        <div className="xl:col-span-9 space-y-4 min-w-0">
+        <div className="lg:col-span-8 xl:col-span-9 space-y-4 min-w-0">
           {/* Compact Tool Header */}
           <div data-hero-item className="rounded border border-hairline bg-surface p-4 sm:p-5 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
@@ -165,7 +165,7 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({ toolId, on
                   onClick={handleShareTool}
                   aria-label={`Share ${tool.name}`}
                   title="Share or copy direct tool link"
-                  className="pill-filter"
+                  className="pill-filter min-h-[40px]"
                 >
                   <Share2 aria-hidden="true" className="w-3.5 h-3.5" />
                   <span>Share</span>
@@ -178,7 +178,7 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({ toolId, on
                     toast.success(added ? `Pinned ${tool.shortName} locally` : `Unpinned ${tool.shortName}`);
                   }}
                   aria-pressed={pinned}
-                  className="pill-filter"
+                  className="pill-filter min-h-[40px]"
                 >
                   <Bookmark aria-hidden="true" className={cn('w-3.5 h-3.5', pinned && 'fill-current')} />
                   <span>{pinned ? 'Pinned' : 'Pin'}</span>
@@ -204,7 +204,7 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({ toolId, on
           {/* Interactive Workbench Panel (Lazy-loaded via Suspense) */}
           <section
             aria-label={`${tool.name} workspace`}
-            className="rounded-lg border border-hairline bg-surface p-3 sm:p-5 min-w-0 overflow-hidden"
+            className="rounded-lg border border-hairline bg-surface p-3.5 sm:p-5 min-w-0 overflow-x-auto"
           >
             <Suspense fallback={<ToolLoadingFallback />}>
               <ToolComponent />
@@ -217,7 +217,7 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({ toolId, on
               <button
                 type="button"
                 onClick={() => navigate(`/tools/${prevTool.id}`)}
-                className="card-editorial text-left p-4 cursor-pointer space-y-1"
+                className="card-editorial text-left p-4 cursor-pointer space-y-1 min-h-[56px]"
               >
                 <div className="inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider text-ink-muted">
                   <ArrowLeft aria-hidden="true" className="w-3 h-3" /> Previous
@@ -232,7 +232,7 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({ toolId, on
               <button
                 type="button"
                 onClick={() => navigate(`/tools/${nextTool.id}`)}
-                className="card-editorial text-left sm:text-right p-4 cursor-pointer space-y-1"
+                className="card-editorial text-left sm:text-right p-4 cursor-pointer space-y-1 min-h-[56px]"
               >
                 <div className="inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider text-ink-muted">
                   Next <ArrowRight aria-hidden="true" className="w-3 h-3" />
@@ -243,8 +243,8 @@ export const ToolWorkspacePage: React.FC<ToolWorkspacePageProps> = ({ toolId, on
           </div>
         </div>
 
-        {/* Supporting Rail (Desktop) */}
-        <aside className="xl:col-span-3 space-y-4">
+        {/* Supporting Rail (Tablet Landscape & Desktop) */}
+        <aside className="lg:col-span-4 xl:col-span-3 space-y-4 min-w-0">
           <div className="rounded-lg border border-hairline bg-surface p-4 space-y-3">
             <h2 className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
               Execution Boundary

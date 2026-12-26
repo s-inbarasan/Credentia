@@ -16,6 +16,7 @@ export const UuidGenerator: React.FC = () => {
   const [count, setCount] = useState(5);
   const [uppercase, setUppercase] = useState(false);
   const [stripHyphens, setStripHyphens] = useState(false);
+  const [wrapper, setWrapper] = useState<'plain' | 'braces' | 'urn'>('plain');
   const [nanoLen, setNanoLen] = useState(21);
   const [seed, setSeed] = useState(0);
 
@@ -31,11 +32,13 @@ export const UuidGenerator: React.FC = () => {
             ? generateUuidV7(Date.now() + i)
             : generateNanoId(nanoLen);
       if (mode !== 'nanoid' && stripHyphens) id = id.replace(/-/g, '');
+      if (mode !== 'nanoid' && wrapper === 'braces') id = `{${id}}`;
+      if (mode !== 'nanoid' && wrapper === 'urn') id = `urn:uuid:${id}`;
       if (uppercase) id = id.toUpperCase();
       list.push(id);
     }
     return list;
-  }, [mode, count, uppercase, stripHyphens, nanoLen, seed]);
+  }, [mode, count, uppercase, stripHyphens, wrapper, nanoLen, seed]);
 
   const joined = ids.join('\n');
 
@@ -55,7 +58,7 @@ export const UuidGenerator: React.FC = () => {
         <button
           type="button"
           onClick={() => setSeed((s) => s + 1)}
-          className="inline-flex items-center gap-2 rounded-md bg-accent hover:bg-accent-hover text-on-accent font-semibold text-xs px-4 py-2 cursor-pointer min-h-[38px]"
+          className="inline-flex items-center gap-2 rounded-md bg-accent hover:bg-accent-hover text-on-accent font-semibold text-xs px-4 py-2 cursor-pointer min-h-[40px]"
         >
           <RefreshCw className="w-3.5 h-3.5" />
           <span>Generate new batch</span>
@@ -72,7 +75,7 @@ export const UuidGenerator: React.FC = () => {
             max={100}
             value={count}
             onChange={(e) => setCount(Math.max(1, Math.min(100, Number(e.target.value) || 1)))}
-            className="w-full rounded border border-hairline bg-surface px-3 py-2 font-mono text-xs text-ink"
+            className="w-full rounded border border-hairline bg-surface px-3 py-2 font-mono text-xs text-ink min-h-[38px]"
           />
         </div>
         {mode === 'nanoid' ? (
@@ -85,32 +88,50 @@ export const UuidGenerator: React.FC = () => {
               max={64}
               value={nanoLen}
               onChange={(e) => setNanoLen(Math.max(8, Math.min(64, Number(e.target.value) || 21)))}
-              className="w-full rounded border border-hairline bg-surface px-3 py-2 font-mono text-xs text-ink"
+              className="w-full rounded border border-hairline bg-surface px-3 py-2 font-mono text-xs text-ink min-h-[38px]"
             />
           </div>
         ) : (
-          <label className="inline-flex items-center gap-2 text-xs text-ink-2 cursor-pointer pb-2">
+          <div className="space-y-1.5">
+            <FieldLabel htmlFor="uuid-wrap">Format</FieldLabel>
+            <select
+              id="uuid-wrap"
+              value={wrapper}
+              onChange={(e) => setWrapper(e.target.value as 'plain' | 'braces' | 'urn')}
+              className="w-full rounded border border-hairline bg-surface px-3 py-2 font-mono text-xs text-ink min-h-[38px] cursor-pointer"
+            >
+              <option value="plain">Plain UUID</option>
+              <option value="braces">{'{Braced}'}</option>
+              <option value="urn">urn:uuid:…</option>
+            </select>
+          </div>
+        )}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pb-1.5">
+          {mode !== 'nanoid' && (
+            <label className="inline-flex items-center gap-2 text-xs text-ink-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={stripHyphens}
+                onChange={(e) => setStripHyphens(e.target.checked)}
+                className="accent-[var(--accent)]"
+              />
+              <span>No hyphens</span>
+            </label>
+          )}
+          <label className="inline-flex items-center gap-2 text-xs text-ink-2 cursor-pointer">
             <input
               type="checkbox"
-              checked={stripHyphens}
-              onChange={(e) => setStripHyphens(e.target.checked)}
+              checked={uppercase}
+              onChange={(e) => setUppercase(e.target.checked)}
               className="accent-[var(--accent)]"
             />
-            <span>Remove hyphens</span>
+            <span>Uppercase</span>
           </label>
-        )}
-        <label className="inline-flex items-center gap-2 text-xs text-ink-2 cursor-pointer pb-2">
-          <input
-            type="checkbox"
-            checked={uppercase}
-            onChange={(e) => setUppercase(e.target.checked)}
-            className="accent-[var(--accent)]"
-          />
-          <span>Uppercase</span>
-        </label>
-        <div className="flex gap-2 justify-end">
+        </div>
+        <div className="flex flex-wrap gap-2 sm:justify-end">
           <CopyButton text={joined} label="Copy all" />
-          <DownloadButton filename={`${mode}-ids.txt`} content={joined} />
+          <DownloadButton filename={`${mode}-ids.txt`} content={joined} label="TXT" />
+          <DownloadButton filename={`${mode}-ids.json`} jsonData={ids} label="JSON" />
         </div>
       </div>
 

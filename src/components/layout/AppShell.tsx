@@ -335,7 +335,7 @@ export const AppShell: React.FC<AppShellProps> = ({ route, children }) => {
       {/* Sticky Top Navigation — minimal editorial bar with underline active indicator */}
       <header
         className={cn(
-          'sticky top-0 z-40 h-16 bg-header-bar backdrop-blur-md transition-[border-color,background-color] duration-200 border-b',
+          'sticky top-0 z-40 h-16 landscape-header bg-header-bar backdrop-blur-md transition-[border-color,background-color] duration-200 border-b',
           isScrolled ? 'border-strong' : 'border-hairline'
         )}
       >
@@ -549,7 +549,7 @@ export const AppShell: React.FC<AppShellProps> = ({ route, children }) => {
       {mobileMenuOpen && (
         <div
           id="mobile-nav-drawer"
-          className="lg:hidden fixed inset-x-0 top-16 z-30 border-b border-hairline bg-surface px-4 sm:px-6 py-4 shadow-popover space-y-4 max-h-[calc(100dvh-4rem)] overflow-y-auto"
+          className="lg:hidden landscape-drawer fixed inset-x-0 top-16 z-30 border-b border-hairline bg-surface px-4 sm:px-6 py-4 shadow-popover space-y-4 max-h-[calc(100dvh-4rem)] overflow-y-auto"
         >
           {/* Quick Find Drawer Search Button */}
           <button

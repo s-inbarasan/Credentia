@@ -22,11 +22,13 @@ const CASE_ACTIONS: Array<{ id: CaseAction; label: string }> = [
   { id: 'slug', label: 'url-slug' },
 ];
 
+const SAMPLE_TEXT =
+  '  Security Headers Report\n\nsecurity headers report\nCache Control Policy\nAccess Control Origin  ';
+
 export const CaseFormatter: React.FC = () => {
   const { consumeForTool } = useFileDrop();
-  const [text, setText] = useState(
-    '  Security Headers Report\n\nsecurity headers report\nCache Control Policy\nAccess Control Origin  '
-  );
+  const [text, setText] = useState(SAMPLE_TEXT);
+  const [history, setHistory] = useState<string[]>([]);
   const [lastAction, setLastAction] = useState<string>('Ready');
 
   useEffect(() => {
@@ -34,19 +36,38 @@ export const CaseFormatter: React.FC = () => {
     if (dropped) {
       if (dropped.text !== undefined) {
         setText(dropped.text);
+        setHistory([]);
       } else if (dropped.file) {
-        dropped.file.text().then((t) => setText(t)).catch(() => {});
+        dropped.file.text().then((t) => {
+          setText(t);
+          setHistory([]);
+        }).catch(() => {});
       }
     }
   }, [consumeForTool]);
 
-  const applyCase = (action: CaseAction, label: string) => {
-    setText((prev) => convertCase(prev, action));
+  const applyTransform = (fn: (prev: string) => string, label: string) => {
+    setHistory((h) => [...h.slice(-19), text]);
+    setText(fn(text));
     setLastAction(label);
   };
 
+  const handleUndo = () => {
+    setHistory((h) => {
+      if (h.length === 0) return h;
+      const prev = h[h.length - 1];
+      setText(prev);
+      setLastAction('Undone');
+      return h.slice(0, -1);
+    });
+  };
+
+  const applyCase = (action: CaseAction, label: string) => {
+    applyTransform((prev) => convertCase(prev, action), label);
+  };
+
   const applyLineOp = (op: 'trim' | 'sort-asc' | 'sort-desc' | 'reverse' | 'dedupe' | 'no-blanks', label: string) => {
-    setText((prev) => {
+    applyTransform((prev) => {
       const lines = prev.split(/\r?\n/);
       switch (op) {
         case 'trim':
@@ -71,8 +92,7 @@ export const CaseFormatter: React.FC = () => {
         case 'no-blanks':
           return lines.filter((l) => l.trim().length > 0).join('\n');
       }
-    });
-    setLastAction(label);
+    }, label);
   };
 
   const lineCount = text ? text.split(/\r?\n/).length : 0;
@@ -97,7 +117,7 @@ export const CaseFormatter: React.FC = () => {
                 type="button"
                 disabled={!text}
                 onClick={() => applyCase(a.id, a.label)}
-                className="rounded-md border border-hairline bg-surface-inset hover:bg-surface-raised hover:border-accent-border px-3 py-1.5 text-xs font-medium text-ink-2 hover:text-ink transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed min-h-[34px]"
+                className="rounded-md border border-hairline bg-surface-inset hover:bg-surface-raised hover:border-accent-border px-3 py-1.5 text-xs font-medium text-ink-2 hover:text-ink transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed min-h-[38px]"
               >
                 {a.label}
               </button>
@@ -121,7 +141,7 @@ export const CaseFormatter: React.FC = () => {
                 type="button"
                 disabled={!text}
                 onClick={() => applyLineOp(op.id, op.label)}
-                className="rounded-md border border-hairline bg-surface-inset hover:bg-surface-raised hover:border-strong px-3 py-1.5 text-xs text-ink-3 hover:text-ink transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed min-h-[34px]"
+                className="rounded-md border border-hairline bg-surface-inset hover:bg-surface-raised hover:border-strong px-3 py-1.5 text-xs text-ink-3 hover:text-ink transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed min-h-[38px]"
               >
                 {op.label}
               </button>
@@ -134,10 +154,28 @@ export const CaseFormatter: React.FC = () => {
         <FieldLabel
           htmlFor="case-formatter-input"
           right={
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleUndo}
+                disabled={history.length === 0}
+                className="rounded-md border border-hairline bg-surface hover:border-strong px-2.5 py-1 text-xs text-ink-2 hover:text-ink cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed min-h-[34px]"
+              >
+                Undo{history.length > 0 ? ` (${history.length})` : ''}
+              </button>
+              <button
+                type="button"
+                onClick={() => applyTransform(() => SAMPLE_TEXT, 'Sample loaded')}
+                className="rounded-md border border-hairline bg-surface hover:border-strong px-2.5 py-1 text-xs text-ink-3 hover:text-ink cursor-pointer min-h-[34px]"
+              >
+                Sample
+              </button>
               <CopyButton text={text} disabled={!text} />
               <DownloadButton filename="formatted-text.txt" content={text} mimeType="text/plain" disabled={!text} />
-              <ClearAction onConfirmClear={() => setText('')} disabled={!text} />
+              <ClearAction
+                onConfirmClear={() => applyTransform(() => '', 'Cleared')}
+                disabled={!text}
+              />
             </div>
           }
         >

@@ -403,6 +403,7 @@ export function getSecurityHeaders(isProd: boolean): Record<string, string> {
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com data:",
       "img-src 'self' data: blob:",
+      "media-src 'self' data: blob:",
       "connect-src 'self' https://cloudflare-dns.com http://127.0.0.1:47821 http://localhost:47821",
       "frame-src 'self' https://www.youtube-nocookie.com https://player.vimeo.com https://www.instagram.com https://www.facebook.com https://www.tiktok.com https://platform.twitter.com",
       "worker-src 'self' blob:",

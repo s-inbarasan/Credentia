@@ -39,8 +39,31 @@ import {
 import { ConfirmDialog, InlineAlert, SegmentedControl, StatusBadge } from '../ui/WorkbenchUI';
 
 const SAMPLE_VIDEO_URL = '/demos/ascii-pixel/eye-original.mp4';
+const SAMPLE_POSTER_URL = '/demos/ascii-pixel/eye-original-poster.jpg';
 const SAMPLE_FILENAME = 'eye-sample.mp4';
 const MAX_FILE_BYTES = 40 * 1024 * 1024;
+
+function revokeIfBlobUrl(url: string | null): void {
+  if (url && url.startsWith('blob:')) {
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function fetchSampleVideoFile(): Promise<File> {
+  const res = await fetch(SAMPLE_VIDEO_URL, { cache: 'default' });
+  if (!res.ok) {
+    throw new Error(`Sample video unavailable (HTTP ${res.status}).`);
+  }
+  const contentType = (res.headers.get('content-type') || '').toLowerCase();
+  if (contentType.includes('text/html')) {
+    throw new Error('Sample video returned an unexpected HTML page instead of MP4.');
+  }
+  const blob = await res.blob();
+  if (blob.size === 0) {
+    throw new Error('Sample video file is empty.');
+  }
+  return new File([blob], SAMPLE_FILENAME, { type: blob.type || 'video/mp4' });
+}
 
 type MobileViewMode = 'split' | 'ascii' | 'original';
 
@@ -126,6 +149,17 @@ export const AsciiPixelStudio: React.FC = () => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const lastDrawRef = useRef(0);
   const autoPlayOnLoadRef = useRef(false);
+  const sourceUrlRef = useRef<string | null>(null);
+  const isSampleRef = useRef(false);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    sourceUrlRef.current = sourceUrl;
+  }, [sourceUrl]);
+
+  useEffect(() => {
+    isSampleRef.current = isSample;
+  }, [isSample]);
 
   const defaultColsForMode = settings.mode === 'mono' ? 140 : 110;
   const outDims = useMemo(
@@ -164,12 +198,14 @@ export const AsciiPixelStudio: React.FC = () => {
   }, [connected, engineUrl, token]);
 
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
-      if (sourceUrl) URL.revokeObjectURL(sourceUrl);
+      mountedRef.current = false;
+      revokeIfBlobUrl(sourceUrlRef.current);
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
       cancelExportRef.current = true;
     };
-  }, [sourceUrl]);
+  }, []);
 
   const handleSelectFile = useCallback(
     (file: File, opts?: { sample?: boolean; autoPlay?: boolean }) => {
@@ -186,20 +222,24 @@ export const AsciiPixelStudio: React.FC = () => {
         return;
       }
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
-      if (sourceUrl) URL.revokeObjectURL(sourceUrl);
+      revokeIfBlobUrl(sourceUrlRef.current);
 
       autoPlayOnLoadRef.current = Boolean(opts?.autoPlay && isVideo);
+      const nextUrl = URL.createObjectURL(file);
+      const nextSample = Boolean(opts?.sample);
+      sourceUrlRef.current = nextUrl;
+      isSampleRef.current = nextSample;
       setSourceFile(file);
       setSourceKind(isVideo ? 'video' : 'image');
-      setSourceUrl(URL.createObjectURL(file));
-      setIsSample(Boolean(opts?.sample));
+      setSourceUrl(nextUrl);
+      setIsSample(nextSample);
       setPlaying(false);
       setProgress(0);
       setCurrentTime(0);
       setDuration(0);
       if (fileInputRef.current) fileInputRef.current.value = '';
     },
-    [sourceUrl]
+    []
   );
 
   useEffect(() => {
@@ -213,19 +253,43 @@ export const AsciiPixelStudio: React.FC = () => {
   const handleLoadSample = useCallback(async () => {
     setError(null);
     setLoadingSample(true);
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    revokeIfBlobUrl(sourceUrlRef.current);
+
+    // Stream directly from the same-origin sample MP4 so playback begins immediately.
+    autoPlayOnLoadRef.current = true;
+    sourceUrlRef.current = SAMPLE_VIDEO_URL;
+    isSampleRef.current = true;
+    setMuted(true);
+    setSourceFile(null);
+    setSourceKind('video');
+    setSourceUrl(SAMPLE_VIDEO_URL);
+    setIsSample(true);
+    setPlaying(false);
+    setProgress(0);
+    setCurrentTime(0);
+    setDuration(0);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+
+    // Hydrate the File object in the background so Local Engine exports work without re-downloading.
     try {
-      const res = await fetch(SAMPLE_VIDEO_URL);
-      if (!res.ok) throw new Error(`Sample video unavailable (HTTP ${res.status}).`);
-      const blob = await res.blob();
-      const sampleFile = new File([blob], SAMPLE_FILENAME, { type: blob.type || 'video/mp4' });
-      setMuted(true);
-      handleSelectFile(sampleFile, { sample: true, autoPlay: true });
+      const sampleFile = await fetchSampleVideoFile();
+      if (!mountedRef.current || !isSampleRef.current || sourceUrlRef.current !== SAMPLE_VIDEO_URL) {
+        return;
+      }
+      setSourceFile(sampleFile);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load sample video.');
+      if (!mountedRef.current || !isSampleRef.current || sourceUrlRef.current !== SAMPLE_VIDEO_URL) {
+        return;
+      }
+      const videoEl = videoRef.current;
+      if (!videoEl || videoEl.readyState < 1) {
+        setError(err instanceof Error ? err.message : 'Failed to load sample video.');
+      }
     } finally {
-      setLoadingSample(false);
+      if (mountedRef.current) setLoadingSample(false);
     }
-  }, [handleSelectFile]);
+  }, []);
 
   const drawCurrentFrame = useCallback(() => {
     const canvas = canvasRef.current;
@@ -310,7 +374,9 @@ export const AsciiPixelStudio: React.FC = () => {
       videoRef.current.removeAttribute('src');
       videoRef.current.load();
     }
-    if (sourceUrl) URL.revokeObjectURL(sourceUrl);
+    revokeIfBlobUrl(sourceUrlRef.current);
+    sourceUrlRef.current = null;
+    isSampleRef.current = false;
     setSourceFile(null);
     setSourceUrl(null);
     setSourceKind(null);
@@ -503,14 +569,19 @@ export const AsciiPixelStudio: React.FC = () => {
   };
 
   const exportViaPythonEngine = async (format: 'mp4' | 'gif' | 'png') => {
-    if (!connected || !engineUrl || !token || !sourceFile) return;
+    if (!connected || !engineUrl || !token) return;
+    if (!sourceFile && !isSample) return;
     setExporting(true);
     setExportLabel(`Rendering ${format.toUpperCase()} via Local Engine…`);
     setExportProgress(30);
     setError(null);
     try {
-      const b64 = await fileToBase64(sourceFile);
-      const ext = sourceFile.name.split('.').pop() || (sourceKind === 'video' ? 'mp4' : 'png');
+      const targetFile = sourceFile ?? (await fetchSampleVideoFile());
+      if (!sourceFile && mountedRef.current && isSampleRef.current) {
+        setSourceFile(targetFile);
+      }
+      const b64 = await fileToBase64(targetFile);
+      const ext = targetFile.name.split('.').pop() || (sourceKind === 'video' ? 'mp4' : 'png');
       const { blob, filename } = await engineAsciiPixelRender(engineUrl, token, {
         inputBase64: b64,
         inputExt: ext,
@@ -855,7 +926,7 @@ export const AsciiPixelStudio: React.FC = () => {
                 <Terminal className="w-4 h-4 text-ink-muted shrink-0" />
               )}
               <span className="text-xs font-semibold text-ink truncate">
-                {sourceFile ? sourceFile.name : 'Workspace'}
+                {sourceFile ? sourceFile.name : isSample ? SAMPLE_FILENAME : 'Workspace'}
               </span>
               {sourceUrl && (
                 <span className="hidden md:inline font-mono text-[11px] text-ink-muted shrink-0">
@@ -985,6 +1056,8 @@ export const AsciiPixelStudio: React.FC = () => {
                         <video
                           ref={videoRef}
                           src={sourceUrl}
+                          poster={isSample ? SAMPLE_POSTER_URL : undefined}
+                          preload="auto"
                           muted={muted}
                           playsInline
                           loop
@@ -1006,6 +1079,15 @@ export const AsciiPixelStudio: React.FC = () => {
                           onSeeked={drawCurrentFrame}
                           onPlay={() => setPlaying(true)}
                           onPause={() => setPlaying(false)}
+                          onError={() => {
+                            autoPlayOnLoadRef.current = false;
+                            setPlaying(false);
+                            setError(
+                              isSample
+                                ? 'Could not load or decode the sample video (/demos/ascii-pixel/eye-original.mp4). Refresh and try again, or upload your own MP4/WebM file.'
+                                : 'Could not load or decode this video. Try a standard H.264 MP4 or WebM file.'
+                            );
+                          }}
                           className="w-full h-full object-contain bg-black"
                         />
                       ) : (
@@ -1017,6 +1099,9 @@ export const AsciiPixelStudio: React.FC = () => {
                             const img = e.currentTarget;
                             setSrcDims({ w: img.naturalWidth || 640, h: img.naturalHeight || 480 });
                             setTimeout(drawCurrentFrame, 30);
+                          }}
+                          onError={() => {
+                            setError('Could not load or decode this image. Try PNG, JPEG, WebP, or GIF.');
                           }}
                           className="w-full h-full object-contain bg-black"
                         />
@@ -1252,7 +1337,7 @@ export const AsciiPixelStudio: React.FC = () => {
       <ConfirmDialog
         open={confirmRemoveOpen}
         title="Remove media?"
-        description={`Clear "${sourceFile?.name || 'the current file'}" from the preview and stop playback. Your original file on disk will not be touched.`}
+        description={`Clear "${sourceFile?.name || (isSample ? SAMPLE_FILENAME : 'the current file')}" from the preview and stop playback. Your original file on disk will not be touched.`}
         confirmLabel="Remove"
         cancelLabel="Cancel"
         destructive
